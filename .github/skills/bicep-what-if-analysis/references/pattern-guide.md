@@ -136,7 +136,7 @@ ARM 参照式は、その存在だけでは変更前後の値が等しいと判�
 
 ### 1. 外部知識で調査
 
-- ARM スキーマ: Azure MCP Server の bicepschema で対象リソースタイプの属性を確認する。
+- ARM スキーマ: 利用可能なリソースタイプのスキーマ取得ツール、または Microsoft Learn の [ARM テンプレートリファレンス](https://learn.microsoft.com/azure/templates/)で対象リソースタイプの属性を確認する。
 - 既定値: Microsoft Learn の文書検索で、対象属性の設定条件を確認する。
 - 既知ノイズ: `Azure/arm-template-whatif` の公開 Issue で、同じ変更と発生条件かを確認する。
 

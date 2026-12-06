@@ -75,11 +75,11 @@ Azure認証と対象subscriptionが必要な照会では、既存の認証と指
 
 #### API versionの情報源
 
-Azure MCP Serverの`bicepschema`と`az provider show`では、APIバージョンの取得元が異なる。
+Bicepの型定義と`az provider show`では、APIバージョンの取得元が異なる。スキーマ取得ツールを使う場合は、そのツールがどの情報源を参照し、preview版を含むかを確認する。
 
-| ツール | データソース | 更新タイミング |
+| 情報源 | データソース | 更新タイミング |
 |--------|-------------|---------------|
-| `bicepschema` | Bicep CLIに同梱された型定義（[Azure/bicep-types-az](https://github.com/Azure/bicep-types-az)） | Bicep CLIのリリース時 |
+| Bicepの型定義 | Bicep CLIに同梱された型定義（[Azure/bicep-types-az](https://github.com/Azure/bicep-types-az)） | Bicep CLIのリリース時 |
 | `az provider show` | Azureリソースプロバイダーへの問い合わせ | 照会時 |
 
 型定義の対応状況だけで公開候補の新しさを判断しない。`az provider show`と公開API仕様を照合する。
