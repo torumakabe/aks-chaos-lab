@@ -75,9 +75,9 @@
                 {"pattern": "^hostedSystemProfile$", "description": "Hosted system profile は preview API のシステムプロファイルで Azure が自動付与"}
             ],
             "custom_patterns": [
-                {"pattern": "^kubernetesVersion$", "description": "K8s バージョン要確認（マイナーまで一致ならOK、パッチは AKS 自動適用）"},
-                {"pattern": "^agentPoolProfiles\\.\\d+\\.orchestratorVersion$", "description": "K8s バージョン要確認（マイナーまで一致ならOK、パッチは AKS 自動適用）"},
-                {"pattern": "^agentPoolProfiles\\[\\d+\\]\\.orchestratorVersion$", "description": "K8s バージョン要確認（マイナーまで一致ならOK、パッチは AKS 自動適用）"}
+                {"pattern": "^kubernetesVersion$", "description": "K8s バージョン差分。Bicep 指定の粒度（major.minor またはパッチ）と Azure が返す実際の版を比較して確認"},
+                {"pattern": "^agentPoolProfiles\\.\\d+\\.orchestratorVersion$", "description": "K8s バージョン差分。Bicep 指定の粒度（major.minor またはパッチ）と Azure が返す実際の版を比較して確認"},
+                {"pattern": "^agentPoolProfiles\\[\\d+\\]\\.orchestratorVersion$", "description": "K8s バージョン差分。Bicep 指定の粒度（major.minor またはパッチ）と Azure が返す実際の版を比較して確認"}
             ],
             "known_defaults": [
                 {"path": "enableRBAC", "value": true, "description": "RBAC 有効化は AKS デフォルト"},

@@ -221,6 +221,8 @@ __marimo__/
 
 # Local AI assistant settings (do not commit)
 .claude/
+.copilot/evals/
+vally-results/
 .mcp.json
 
 .azure/

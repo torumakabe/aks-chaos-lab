@@ -1,0 +1,3251 @@
+{
+  "metadata": {
+    "template": "./infra/main.bicep",
+    "location": "japaneast",
+    "bicepDir": "./infra",
+    "timestamp": "2026-11-23T02:41:27+00:00"
+  },
+  "summary": {
+    "create": 0,
+    "modify": 10,
+    "delete": 3,
+    "noChange": 3,
+    "ignore": 0,
+    "detach": 0,
+    "unsupported": 2
+  },
+  "createFalsePositives": 0,
+  "evaluationSummary": {
+    "noise_confirmed": 2,
+    "pending": 56,
+    "drift_candidate": 0
+  },
+  "bicepSearchSummary": {
+    "singleMatch": 6,
+    "multipleMatches": 6,
+    "noMatch": 46,
+    "notSearched": 0
+  },
+  "changes": [
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledQueryRules/aks-nodeos-autoupgrade",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledQueryRules/aks-nodeos-autoupgrade",
+      "resourceType": "Microsoft.Insights/scheduledQueryRules",
+      "resourceName": "aks-nodeos-autoupgrade",
+      "propertyChanges": [
+        {
+          "path": "properties.windowSize",
+          "changeType": "Modify",
+          "before": "PT1H",
+          "after": "PT60M",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "multipleMatches",
+            "file": "infra/modules/aks.bicep",
+            "line": 342,
+            "context": "    scopes: [aksCluster.id]\n    evaluationFrequency: 'PT30M'\n    windowSize: 'PT60M'\n    severity: 3\n    autoMitigate: true",
+            "matchCount": 2,
+            "searchTerm": "windowSize",
+            "reason": "Multiple matches found (2)"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2026-03-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledqueryrules/aks-nodeos-autoupgrade",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "kind": "LogAlert",
+        "location": "japaneast",
+        "name": "aks-nodeos-autoupgrade",
+        "properties": {
+          "autoMitigate": true,
+          "criteria": {
+            "allOf": [
+              {
+                "dimensions": [
+                  {
+                    "name": "status",
+                    "operator": "Include",
+                    "values": [
+                      "*"
+                    ]
+                  }
+                ],
+                "operator": "GreaterThan",
+                "query": "arg(\"\").containerserviceeventresources\n| where type == \"microsoft.containerservice/managedclusters/scheduledevents\"\n| where id contains \"/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval\"\n| where properties has \"eventStatus\"\n| extend status = substring(properties, indexof(properties, \"eventStatus\") + strlen(\"eventStatus\") + 3, 50)\n| extend status = substring(status, 0, indexof(status, \",\") - 1)\n| where status != \"\"\n| where properties has \"eventDetails\"\n| extend upgradeType = case(\n                          properties has \"K8sVersionUpgrade\",\n                          \"K8sVersionUpgrade\",\n                          properties has \"NodeOSUpgrade\",\n                          \"NodeOSUpgrade\",\n                          status == \"Completed\" or status == \"Failed\",\n                          case(\n   properties has '\"type\":1',\n   \"K8sVersionUpgrade\",\n   properties has '\"type\":2',\n   \"NodeOSUpgrade\",\n   \"\"\n),\n                          \"\"\n                      )\n| where properties has \"lastUpdateTime\"\n| extend eventTime = substring(properties, indexof(properties, \"lastUpdateTime\") + strlen(\"lastUpdateTime\") + 3, 50)\n| extend eventTime = substring(eventTime, 0, indexof(eventTime, \",\") - 1)\n| extend eventTime = todatetime(tostring(eventTime))\n| where eventTime >= ago(1h)\n| where upgradeType == \"NodeOSUpgrade\"\n| project\n   eventTime,\n   upgradeType,\n   status,\n   properties\n| order by eventTime asc\n",
+                "threshold": 0,
+                "timeAggregation": "Count"
+              }
+            ]
+          },
+          "description": "AKS Node OS auto-upgrade detected via ARG events",
+          "displayName": "aks-nodeos-autoupgrade",
+          "enabled": true,
+          "evaluationFrequency": "PT30M",
+          "scopes": [
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+          ],
+          "severity": 3,
+          "windowSize": "PT1H"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Insights/scheduledQueryRules"
+      },
+      "afterState": {
+        "apiVersion": "2026-03-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledqueryrules/aks-nodeos-autoupgrade",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "kind": "LogAlert",
+        "location": "japaneast",
+        "name": "aks-nodeos-autoupgrade",
+        "properties": {
+          "autoMitigate": true,
+          "criteria": {
+            "allOf": [
+              {
+                "dimensions": [
+                  {
+                    "name": "status",
+                    "operator": "Include",
+                    "values": [
+                      "*"
+                    ]
+                  }
+                ],
+                "operator": "GreaterThan",
+                "query": "arg(\"\").containerserviceeventresources\n| where type == \"microsoft.containerservice/managedclusters/scheduledevents\"\n| where id contains \"/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval\"\n| where properties has \"eventStatus\"\n| extend status = substring(properties, indexof(properties, \"eventStatus\") + strlen(\"eventStatus\") + 3, 50)\n| extend status = substring(status, 0, indexof(status, \",\") - 1)\n| where status != \"\"\n| where properties has \"eventDetails\"\n| extend upgradeType = case(\n                          properties has \"K8sVersionUpgrade\",\n                          \"K8sVersionUpgrade\",\n                          properties has \"NodeOSUpgrade\",\n                          \"NodeOSUpgrade\",\n                          status == \"Completed\" or status == \"Failed\",\n                          case(\n   properties has '\"type\":1',\n   \"K8sVersionUpgrade\",\n   properties has '\"type\":2',\n   \"NodeOSUpgrade\",\n   \"\"\n),\n                          \"\"\n                      )\n| where properties has \"lastUpdateTime\"\n| extend eventTime = substring(properties, indexof(properties, \"lastUpdateTime\") + strlen(\"lastUpdateTime\") + 3, 50)\n| extend eventTime = substring(eventTime, 0, indexof(eventTime, \",\") - 1)\n| extend eventTime = todatetime(tostring(eventTime))\n| where eventTime >= ago(1h)\n| where upgradeType == \"NodeOSUpgrade\"\n| project\n   eventTime,\n   upgradeType,\n   status,\n   properties\n| order by eventTime asc\n",
+                "threshold": 0,
+                "timeAggregation": "Count"
+              }
+            ]
+          },
+          "description": "AKS Node OS auto-upgrade detected via ARG events",
+          "displayName": "aks-nodeos-autoupgrade",
+          "enabled": true,
+          "evaluationFrequency": "PT30M",
+          "scopes": [
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+          ],
+          "severity": 3,
+          "windowSize": "PT60M"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Insights/scheduledQueryRules"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+      "resourceType": "Microsoft.Chaos/experiments",
+      "resourceName": "exp-aks-dns",
+      "propertyChanges": [
+        {
+          "path": "properties.steps.0.branches.0.actions.0.parameters.0.value",
+          "changeType": "Modify",
+          "before": "{\"action\":\"error\",\"mode\":\"all\",\"patterns\":[\"redis-uq000000000000.japaneast.redis.azure.net\"],\"scope\":\"cluster\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}}}",
+          "after": "[string(createObject('action', 'error', 'mode', 'all', 'patterns', createArray(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000', '2025-07-01').hostName), 'scope', 'cluster', 'duration', '300s', 'selector', createObject('namespaces', createArray('chaos-lab'), 'labelSelectors', createObject('app', 'chaos-app'))))]",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "multipleMatches",
+            "file": "infra/modules/chaos/experiments.bicep",
+            "line": 268,
+            "context": "                  {\n                    key: 'jsonSpec'\n                    value: string(podChaosSpec)\n                  }\n                ]",
+            "matchCount": 9,
+            "searchTerm": "value",
+            "parentContext": [
+              "steps",
+              "branches",
+              "actions",
+              "parameters"
+            ],
+            "reason": "Multiple context matches found (9)"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "tags",
+          "changeType": "Create",
+          "before": null,
+          "after": {
+            "azd-env-name": "eval"
+          },
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "multipleMatches",
+            "file": "infra/modules/chaos/experiments.bicep",
+            "line": 250,
+            "context": "    type: 'SystemAssigned'\n  }\n  tags: tags\n  properties: {\n    selectors: [selector]",
+            "matchCount": 9,
+            "searchTerm": "tags",
+            "reason": "Multiple matches found (9)"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2025-01-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "location": "japaneast",
+        "name": "exp-aks-dns",
+        "properties": {
+          "selectors": [
+            {
+              "id": "aks",
+              "targets": [
+                {
+                  "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                  "resourceGroup": "rg-aks-chaos-lab-eval",
+                  "type": "ChaosTarget"
+                }
+              ],
+              "type": "List"
+            }
+          ],
+          "steps": [
+            {
+              "branches": [
+                {
+                  "actions": [
+                    {
+                      "duration": "PT5M",
+                      "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:dnsChaos/2.2",
+                      "parameters": [
+                        {
+                          "key": "jsonSpec",
+                          "value": "{\"action\":\"error\",\"mode\":\"all\",\"patterns\":[\"redis-uq000000000000.japaneast.redis.azure.net\"],\"scope\":\"cluster\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}}}"
+                        }
+                      ],
+                      "selectorId": "aks",
+                      "type": "continuous"
+                    }
+                  ],
+                  "name": "branch1"
+                }
+              ],
+              "name": "step1"
+            }
+          ]
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.Chaos/experiments"
+      },
+      "afterState": {
+        "apiVersion": "2025-01-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "location": "japaneast",
+        "name": "exp-aks-dns",
+        "properties": {
+          "selectors": [
+            {
+              "id": "aks",
+              "targets": [
+                {
+                  "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                  "resourceGroup": "rg-aks-chaos-lab-eval",
+                  "type": "ChaosTarget"
+                }
+              ],
+              "type": "List"
+            }
+          ],
+          "steps": [
+            {
+              "branches": [
+                {
+                  "actions": [
+                    {
+                      "duration": "PT5M",
+                      "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:dnsChaos/2.2",
+                      "parameters": [
+                        {
+                          "key": "jsonSpec",
+                          "value": "[string(createObject('action', 'error', 'mode', 'all', 'patterns', createArray(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000', '2025-07-01').hostName), 'scope', 'cluster', 'duration', '300s', 'selector', createObject('namespaces', createArray('chaos-lab'), 'labelSelectors', createObject('app', 'chaos-app'))))]"
+                        }
+                      ],
+                      "selectorId": "aks",
+                      "type": "continuous"
+                    }
+                  ],
+                  "name": "branch1"
+                }
+              ],
+              "name": "step1"
+            }
+          ]
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Chaos/experiments"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+      "resourceType": "Microsoft.Chaos/experiments",
+      "resourceName": "exp-aks-http",
+      "propertyChanges": [
+        {
+          "path": "tags",
+          "changeType": "Create",
+          "before": null,
+          "after": {
+            "azd-env-name": "eval"
+          },
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "multipleMatches",
+            "file": "infra/modules/chaos/experiments.bicep",
+            "line": 250,
+            "context": "    type: 'SystemAssigned'\n  }\n  tags: tags\n  properties: {\n    selectors: [selector]",
+            "matchCount": 9,
+            "searchTerm": "tags",
+            "reason": "Multiple matches found (9)"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2025-01-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "location": "japaneast",
+        "name": "exp-aks-http",
+        "properties": {
+          "selectors": [
+            {
+              "id": "aks",
+              "targets": [
+                {
+                  "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                  "resourceGroup": "rg-aks-chaos-lab-eval",
+                  "type": "ChaosTarget"
+                }
+              ],
+              "type": "List"
+            }
+          ],
+          "steps": [
+            {
+              "branches": [
+                {
+                  "actions": [
+                    {
+                      "duration": "PT5M",
+                      "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:httpChaos/2.2",
+                      "parameters": [
+                        {
+                          "key": "jsonSpec",
+                          "value": "{\"mode\":\"one\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}},\"target\":\"Request\",\"port\":8000,\"method\":\"GET\",\"path\":\"/\",\"abort\":true}"
+                        }
+                      ],
+                      "selectorId": "aks",
+                      "type": "continuous"
+                    }
+                  ],
+                  "name": "branch1"
+                }
+              ],
+              "name": "step1"
+            }
+          ]
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.Chaos/experiments"
+      },
+      "afterState": {
+        "apiVersion": "2025-01-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "location": "japaneast",
+        "name": "exp-aks-http",
+        "properties": {
+          "selectors": [
+            {
+              "id": "aks",
+              "targets": [
+                {
+                  "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                  "resourceGroup": "rg-aks-chaos-lab-eval",
+                  "type": "ChaosTarget"
+                }
+              ],
+              "type": "List"
+            }
+          ],
+          "steps": [
+            {
+              "branches": [
+                {
+                  "actions": [
+                    {
+                      "duration": "PT5M",
+                      "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:httpChaos/2.2",
+                      "parameters": [
+                        {
+                          "key": "jsonSpec",
+                          "value": "{\"mode\":\"one\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}},\"target\":\"Request\",\"port\":8000,\"method\":\"GET\",\"path\":\"/\",\"abort\":true}"
+                        }
+                      ],
+                      "selectorId": "aks",
+                      "type": "continuous"
+                    }
+                  ],
+                  "name": "branch1"
+                }
+              ],
+              "name": "step1"
+            }
+          ]
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Chaos/experiments"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+      "resourceType": "Microsoft.ContainerService/managedClusters",
+      "resourceName": "aks-aks-chaos-lab-eval",
+      "propertyChanges": [
+        {
+          "path": "kind",
+          "changeType": "Delete",
+          "before": "Base",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "kind",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "❓ Bicep の文字列検索では候補なし。未管理とは断定できません"
+        },
+        {
+          "path": "properties.aadProfile.tenantID",
+          "changeType": "Delete",
+          "before": "00000000-0000-0000-0000-0000000000bb",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "tenantID",
+            "parentContext": [
+              "aadProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.addonProfiles.extensionManager",
+          "changeType": "Delete",
+          "before": {
+            "enabled": true
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "extensionManager",
+            "parentContext": [
+              "addonProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.addonProfiles.omsagent",
+          "changeType": "Delete",
+          "before": {
+            "config": {
+              "enableRetinaNetworkFlags": "true",
+              "logAnalyticsWorkspaceResourceID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+              "useAADAuth": "true"
+            },
+            "enabled": true
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "omsagent",
+            "parentContext": [
+              "addonProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.enableFIPS",
+          "changeType": "Delete",
+          "before": false,
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "enableFIPS",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: FIPS のデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.enableNodePublicIP",
+          "changeType": "Delete",
+          "before": false,
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "enableNodePublicIP",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: ノード Public IP のデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.kubeletDiskType",
+          "changeType": "Delete",
+          "before": "OS",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "kubeletDiskType",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: Kubelet ディスクタイプのデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.localDNSProfile.state",
+          "changeType": "Delete",
+          "before": "Enabled",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "state",
+            "parentContext": [
+              "agentPoolProfiles",
+              "localDNSProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "❓ Bicep の文字列検索では候補なし。未管理とは断定できません"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.maxPods",
+          "changeType": "Delete",
+          "before": 250,
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "maxPods",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: maxPods のデフォルト（Azure CNI Overlay）。差分は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.osDiskSizeGB",
+          "changeType": "Delete",
+          "before": 220,
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "osDiskSizeGB",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.osDiskType",
+          "changeType": "Delete",
+          "before": "Ephemeral",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "osDiskType",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.powerState",
+          "changeType": "Delete",
+          "before": {
+            "code": "Running"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "powerState",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.scaleDownMode",
+          "changeType": "Delete",
+          "before": "Delete",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "scaleDownMode",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: スケールダウンモードのデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.securityProfile",
+          "changeType": "Delete",
+          "before": {
+            "enableSecureBoot": false,
+            "enableVTPM": false,
+            "sshAccess": "LocalUser"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "securityProfile",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.type",
+          "changeType": "Delete",
+          "before": "VirtualMachineScaleSets",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "type",
+            "parentContext": [
+              "agentPoolProfiles"
+            ],
+            "reason": "Found 1 match(es) but none in ['agentPoolProfiles'] context"
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: エージェントプールタイプのデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles.0.upgradeSettings",
+          "changeType": "Delete",
+          "before": {
+            "maxSurge": "10%",
+            "maxUnavailable": "0"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "upgradeSettings",
+            "parentContext": [
+              "agentPoolProfiles"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.controlPlanePluginProfiles",
+          "changeType": "Delete",
+          "before": {
+            "azure-monitor-metrics-ccp": {
+              "enableV2": true
+            },
+            "gpu-provisioner": {
+              "enableV2": true
+            },
+            "karpenter": {
+              "enableV2": true
+            },
+            "kubelet-serving-csr-approver": {
+              "enableV2": true
+            },
+            "live-patching-controller": {
+              "enableV2": true
+            },
+            "static-egress-controller": {
+              "enableV2": true
+            }
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "controlPlanePluginProfiles",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.enableRBAC",
+          "changeType": "Delete",
+          "before": true,
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "enableRBAC",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: RBAC 有効化は AKS デフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.healthMonitorProfile",
+          "changeType": "Delete",
+          "before": {
+            "enableContinuousControlPlaneAndAddonMonitor": false,
+            "enableOnDemandMonitor": false
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "healthMonitorProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.hostedSystemProfile",
+          "changeType": "Delete",
+          "before": {
+            "enabled": false
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "hostedSystemProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.identityProfile",
+          "changeType": "Delete",
+          "before": {
+            "kubeletidentity": {
+              "clientId": "00000000-0000-4000-8000-000000000001",
+              "objectId": "00000000-0000-4000-8000-000000000002",
+              "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/rg-aks-chaos-lab-eval-node/providers/Microsoft.ManagedIdentity/userAssignedIdentities/aks-aks-chaos-lab-eval-agentpool"
+            }
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "identityProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.ingressProfile.webAppRouting.defaultDomain",
+          "changeType": "Delete",
+          "before": {
+            "enabled": false
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "defaultDomain",
+            "parentContext": [
+              "ingressProfile",
+              "webAppRouting"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.ingressProfile.webAppRouting.nginx.mode",
+          "changeType": "Delete",
+          "before": "Enabled",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "mode",
+            "parentContext": [
+              "ingressProfile",
+              "webAppRouting",
+              "nginx"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.networkProfile.advancedNetworking.performance",
+          "changeType": "Delete",
+          "before": {
+            "accelerationMode": "None"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "performance",
+            "parentContext": [
+              "networkProfile",
+              "advancedNetworking"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.networkProfile.advancedNetworking.security.transitEncryption",
+          "changeType": "Delete",
+          "before": {
+            "type": "None"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "transitEncryption",
+            "parentContext": [
+              "networkProfile",
+              "advancedNetworking",
+              "security"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.networkProfile.ipFamilies",
+          "changeType": "Delete",
+          "before": [
+            "IPv4"
+          ],
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "ipFamilies",
+            "parentContext": [
+              "networkProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: IP ファミリーのデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.networkProfile.loadBalancerProfile.effectiveOutboundIPs",
+          "changeType": "Delete",
+          "before": [
+            {}
+          ],
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "effectiveOutboundIPs",
+            "parentContext": [
+              "networkProfile",
+              "loadBalancerProfile"
+            ]
+          },
+          "localClassification": {
+            "category": "readOnlyPattern",
+            "status": "candidate",
+            "scope": "Microsoft.ContainerService/managedClusters",
+            "pattern": "^networkProfile\\.loadBalancerProfile\\.effectiveOutboundIPs$"
+          },
+          "referenceInfo": "❓ Bicep の文字列検索では候補なし。未管理とは断定できません"
+        },
+        {
+          "path": "properties.networkProfile.loadBalancerSku",
+          "changeType": "Delete",
+          "before": "standard",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "loadBalancerSku",
+            "parentContext": [
+              "networkProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: Load Balancer SKU のデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.networkProfile.podCidrs",
+          "changeType": "Delete",
+          "before": [
+            "10.244.0.0/16"
+          ],
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "podCidrs",
+            "parentContext": [
+              "networkProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.networkProfile.podLinkLocalAccess",
+          "changeType": "Delete",
+          "before": "IMDS",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "podLinkLocalAccess",
+            "parentContext": [
+              "networkProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: Pod Link Local Access のデフォルト。差分は要確認"
+        },
+        {
+          "path": "properties.networkProfile.serviceCidrs",
+          "changeType": "Delete",
+          "before": [
+            "10.0.0.0/16"
+          ],
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "serviceCidrs",
+            "parentContext": [
+              "networkProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.nodeDisruptionProfile",
+          "changeType": "Delete",
+          "before": {
+            "nodeDisruptionPolicy": "Allow"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "nodeDisruptionProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.securityProfile.defender",
+          "changeType": "Delete",
+          "before": {
+            "antimalware": {
+              "enabled": false
+            },
+            "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/DefaultResourceGroup-EJP/providers/Microsoft.OperationalInsights/workspaces/DefaultWorkspace-00000000-0000-0000-0000-0000000000aa-EJP",
+            "securityGating": {
+              "allowSecretAccess": false,
+              "enabled": true
+            },
+            "securityMonitoring": {
+              "enabled": true
+            }
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "defender",
+            "parentContext": [
+              "securityProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.securityProfile.imageCleaner",
+          "changeType": "Delete",
+          "before": {
+            "enabled": false,
+            "intervalHours": 0
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "imageCleaner",
+            "parentContext": [
+              "securityProfile"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.serviceMeshProfile",
+          "changeType": "Delete",
+          "before": {
+            "mode": "Disabled"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "serviceMeshProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.servicePrincipalProfile",
+          "changeType": "Delete",
+          "before": {
+            "clientId": "msi"
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "servicePrincipalProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.storageProfile",
+          "changeType": "Delete",
+          "before": {
+            "diskCSIDriver": {
+              "enabled": true
+            },
+            "fileCSIDriver": {
+              "enabled": true
+            },
+            "snapshotController": {
+              "enabled": true
+            }
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "storageProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.supportPlan",
+          "changeType": "Delete",
+          "before": "KubernetesOfficial",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "supportPlan",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更前が既定値: サポートプランのデフォルト値。差分は要確認"
+        },
+        {
+          "path": "properties.windowsProfile",
+          "changeType": "Delete",
+          "before": {
+            "adminUsername": "azureuser",
+            "enableCSIProxy": true
+          },
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "windowsProfile",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        },
+        {
+          "path": "properties.agentPoolProfiles[0].orchestratorVersion",
+          "changeType": "NoEffect",
+          "before": null,
+          "after": "1.36",
+          "evaluation": {
+            "status": "noise_confirmed",
+            "reason": "noEffect",
+            "confidence": "high"
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "orchestratorVersion",
+            "parentContext": [
+              "agentPoolProfiles[0]"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ K8s バージョン差分。Bicep 指定の粒度（major.minor またはパッチ）と Azure が返す実際の版を比較して確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2026-05-02-preview",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+        "identity": {
+          "type": "UserAssigned",
+          "userAssignedIdentities": {
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval": {}
+          }
+        },
+        "kind": "Base",
+        "location": "japaneast",
+        "name": "aks-aks-chaos-lab-eval",
+        "properties": {
+          "aadProfile": {
+            "enableAzureRBAC": true,
+            "managed": true,
+            "tenantID": "00000000-0000-0000-0000-0000000000bb"
+          },
+          "addonProfiles": {
+            "azurepolicy": {
+              "enabled": true
+            },
+            "extensionManager": {
+              "enabled": true
+            },
+            "omsagent": {
+              "config": {
+                "enableRetinaNetworkFlags": "true",
+                "logAnalyticsWorkspaceResourceID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+                "useAADAuth": "true"
+              },
+              "enabled": true
+            }
+          },
+          "agentPoolProfiles": [
+            {
+              "availabilityZones": [
+                "1",
+                "2",
+                "3"
+              ],
+              "count": 2,
+              "enableAutoScaling": false,
+              "enableFIPS": false,
+              "enableNodePublicIP": false,
+              "kubeletDiskType": "OS",
+              "localDNSProfile": {
+                "kubeDNSOverrides": {
+                  ".": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "ClusterCoreDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "PreferUDP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  },
+                  "cluster.local": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "ClusterCoreDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "ForceTCP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  }
+                },
+                "mode": "Required",
+                "state": "Enabled",
+                "vnetDNSOverrides": {
+                  ".": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "VnetDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "PreferUDP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  },
+                  "cluster.local": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "ClusterCoreDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "ForceTCP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  }
+                }
+              },
+              "maxPods": 250,
+              "mode": "System",
+              "name": "default",
+              "osDiskSizeGB": 220,
+              "osDiskType": "Ephemeral",
+              "osSKU": "Ubuntu2404",
+              "osType": "Linux",
+              "powerState": {
+                "code": "Running"
+              },
+              "scaleDownMode": "Delete",
+              "securityProfile": {
+                "enableSecureBoot": false,
+                "enableVTPM": false,
+                "sshAccess": "LocalUser"
+              },
+              "type": "VirtualMachineScaleSets",
+              "upgradeSettings": {
+                "maxSurge": "10%",
+                "maxUnavailable": "0"
+              },
+              "upgradeSettingsBlueGreen": {
+                "batchSoakDurationInMinutes": 15,
+                "drainBatchSize": "50%",
+                "drainTimeoutInMinutes": 30,
+                "finalSoakDurationInMinutes": 60
+              },
+              "upgradeStrategy": "BlueGreen",
+              "vmSize": "Standard_D4pds_v6",
+              "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks"
+            }
+          ],
+          "apiServerAccessProfile": {
+            "enablePrivateCluster": false,
+            "enableVnetIntegration": true,
+            "subnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks-api"
+          },
+          "autoUpgradeProfile": {
+            "nodeOSUpgradeChannel": "NodeImage"
+          },
+          "azureMonitorProfile": {
+            "appMonitoring": {
+              "autoInstrumentation": {
+                "enabled": true
+              },
+              "openTelemetryLogsAndTraces": {
+                "enabled": true
+              },
+              "openTelemetryMetrics": {
+                "enabled": true
+              }
+            },
+            "containerInsights": {
+              "containerNetworkLogs": "Enabled",
+              "enabled": true,
+              "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000"
+            },
+            "metrics": {
+              "controlPlane": {
+                "enabled": true
+              },
+              "enabled": true
+            }
+          },
+          "bootstrapProfile": {
+            "artifactSource": "Direct"
+          },
+          "controlPlanePluginProfiles": {
+            "azure-monitor-metrics-ccp": {
+              "enableV2": true
+            },
+            "gpu-provisioner": {
+              "enableV2": true
+            },
+            "karpenter": {
+              "enableV2": true
+            },
+            "kubelet-serving-csr-approver": {
+              "enableV2": true
+            },
+            "live-patching-controller": {
+              "enableV2": true
+            },
+            "static-egress-controller": {
+              "enableV2": true
+            }
+          },
+          "disableLocalAccounts": true,
+          "dnsPrefix": "dnsdebrfssu",
+          "enableFIPS": false,
+          "enableRBAC": true,
+          "healthMonitorProfile": {
+            "enableContinuousControlPlaneAndAddonMonitor": false,
+            "enableOnDemandMonitor": false
+          },
+          "hostedSystemProfile": {
+            "enabled": false
+          },
+          "identityProfile": {
+            "kubeletidentity": {
+              "clientId": "00000000-0000-4000-8000-000000000001",
+              "objectId": "00000000-0000-4000-8000-000000000002",
+              "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/rg-aks-chaos-lab-eval-node/providers/Microsoft.ManagedIdentity/userAssignedIdentities/aks-aks-chaos-lab-eval-agentpool"
+            }
+          },
+          "ingressProfile": {
+            "gatewayAPI": {
+              "installation": "Standard"
+            },
+            "webAppRouting": {
+              "defaultDomain": {
+                "enabled": false
+              },
+              "enabled": true,
+              "gatewayAPIImplementations": {
+                "appRoutingIstio": {
+                  "mode": "Enabled"
+                }
+              },
+              "nginx": {
+                "defaultIngressControllerType": "None",
+                "mode": "Enabled"
+              }
+            }
+          },
+          "kubernetesVersion": "1.36",
+          "metricsProfile": {
+            "costAnalysis": {
+              "enabled": true
+            }
+          },
+          "networkProfile": {
+            "advancedNetworking": {
+              "enabled": true,
+              "observability": {
+                "enabled": true
+              },
+              "performance": {
+                "accelerationMode": "None"
+              },
+              "security": {
+                "advancedNetworkPolicies": "L7",
+                "enabled": true,
+                "transitEncryption": {
+                  "type": "None"
+                }
+              }
+            },
+            "dnsServiceIP": "10.0.0.10",
+            "ipFamilies": [
+              "IPv4"
+            ],
+            "loadBalancerProfile": {
+              "backendPoolType": "nodeIPConfiguration",
+              "effectiveOutboundIPs": [
+                {}
+              ],
+              "managedOutboundIPs": {
+                "count": 1
+              }
+            },
+            "loadBalancerSku": "standard",
+            "networkDataplane": "cilium",
+            "networkPlugin": "azure",
+            "networkPluginMode": "overlay",
+            "networkPolicy": "cilium",
+            "outboundType": "loadBalancer",
+            "podCidr": "10.244.0.0/16",
+            "podCidrs": [
+              "10.244.0.0/16"
+            ],
+            "podLinkLocalAccess": "IMDS",
+            "serviceCidr": "10.0.0.0/16",
+            "serviceCidrs": [
+              "10.0.0.0/16"
+            ]
+          },
+          "nodeDisruptionProfile": {
+            "nodeDisruptionPolicy": "Allow"
+          },
+          "nodeProvisioningProfile": {
+            "defaultNodePools": "None",
+            "mode": "Auto"
+          },
+          "nodeResourceGroup": "rg-aks-chaos-lab-eval-node",
+          "oidcIssuerProfile": {
+            "enabled": true
+          },
+          "securityProfile": {
+            "defender": {
+              "antimalware": {
+                "enabled": false
+              },
+              "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/DefaultResourceGroup-EJP/providers/Microsoft.OperationalInsights/workspaces/DefaultWorkspace-00000000-0000-0000-0000-0000000000aa-EJP",
+              "securityGating": {
+                "allowSecretAccess": false,
+                "enabled": true
+              },
+              "securityMonitoring": {
+                "enabled": true
+              }
+            },
+            "imageCleaner": {
+              "enabled": false,
+              "intervalHours": 0
+            },
+            "workloadIdentity": {
+              "enabled": true
+            }
+          },
+          "serviceMeshProfile": {
+            "mode": "Disabled"
+          },
+          "servicePrincipalProfile": {
+            "clientId": "msi"
+          },
+          "storageProfile": {
+            "diskCSIDriver": {
+              "enabled": true
+            },
+            "fileCSIDriver": {
+              "enabled": true
+            },
+            "snapshotController": {
+              "enabled": true
+            }
+          },
+          "supportPlan": "KubernetesOfficial",
+          "windowsProfile": {
+            "adminUsername": "azureuser",
+            "enableCSIProxy": true
+          },
+          "workloadAutoScalerProfile": {
+            "verticalPodAutoscaler": {
+              "addonAutoscaling": "Enabled",
+              "enabled": true
+            }
+          }
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "sku": {
+          "name": "Base",
+          "tier": "Standard"
+        },
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.ContainerService/managedClusters"
+      },
+      "afterState": {
+        "apiVersion": "2026-05-02-preview",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+        "identity": {
+          "type": "UserAssigned",
+          "userAssignedIdentities": {
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval": {}
+          }
+        },
+        "location": "japaneast",
+        "name": "aks-aks-chaos-lab-eval",
+        "properties": {
+          "aadProfile": {
+            "enableAzureRBAC": true,
+            "managed": true
+          },
+          "addonProfiles": {
+            "azurepolicy": {
+              "enabled": true
+            }
+          },
+          "agentPoolProfiles": [
+            {
+              "availabilityZones": [
+                "1",
+                "2",
+                "3"
+              ],
+              "count": 2,
+              "enableAutoScaling": false,
+              "localDNSProfile": {
+                "kubeDNSOverrides": {
+                  ".": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "ClusterCoreDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "PreferUDP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  },
+                  "cluster.local": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "ClusterCoreDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "ForceTCP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  }
+                },
+                "mode": "Required",
+                "vnetDNSOverrides": {
+                  ".": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "VnetDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "PreferUDP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  },
+                  "cluster.local": {
+                    "cacheDurationInSeconds": 3600,
+                    "forwardDestination": "ClusterCoreDNS",
+                    "forwardPolicy": "Sequential",
+                    "maxConcurrent": 1000,
+                    "protocol": "ForceTCP",
+                    "queryLogging": "Error",
+                    "serveStale": "Immediate",
+                    "serveStaleDurationInSeconds": 3600
+                  }
+                }
+              },
+              "mode": "System",
+              "name": "default",
+              "osSKU": "Ubuntu2404",
+              "osType": "Linux",
+              "upgradeSettingsBlueGreen": {
+                "batchSoakDurationInMinutes": 15,
+                "drainBatchSize": "50%",
+                "drainTimeoutInMinutes": 30,
+                "finalSoakDurationInMinutes": 60
+              },
+              "upgradeStrategy": "BlueGreen",
+              "vmSize": "Standard_D4pds_v6",
+              "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks"
+            }
+          ],
+          "apiServerAccessProfile": {
+            "enablePrivateCluster": false,
+            "enableVnetIntegration": true,
+            "subnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks-api"
+          },
+          "autoUpgradeProfile": {
+            "nodeOSUpgradeChannel": "NodeImage"
+          },
+          "azureMonitorProfile": {
+            "appMonitoring": {
+              "autoInstrumentation": {
+                "enabled": true
+              },
+              "openTelemetryLogsAndTraces": {
+                "enabled": true
+              },
+              "openTelemetryMetrics": {
+                "enabled": true
+              }
+            },
+            "containerInsights": {
+              "containerNetworkLogs": "Enabled",
+              "enabled": true,
+              "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000"
+            },
+            "metrics": {
+              "controlPlane": {
+                "enabled": true
+              },
+              "enabled": true
+            }
+          },
+          "bootstrapProfile": {
+            "artifactSource": "Direct"
+          },
+          "disableLocalAccounts": true,
+          "dnsPrefix": "dnsdebrfssu",
+          "enableFIPS": false,
+          "ingressProfile": {
+            "gatewayAPI": {
+              "installation": "Standard"
+            },
+            "webAppRouting": {
+              "enabled": true,
+              "gatewayAPIImplementations": {
+                "appRoutingIstio": {
+                  "mode": "Enabled"
+                }
+              },
+              "nginx": {
+                "defaultIngressControllerType": "None"
+              }
+            }
+          },
+          "kubernetesVersion": "1.36",
+          "metricsProfile": {
+            "costAnalysis": {
+              "enabled": true
+            }
+          },
+          "networkProfile": {
+            "advancedNetworking": {
+              "enabled": true,
+              "observability": {
+                "enabled": true
+              },
+              "security": {
+                "advancedNetworkPolicies": "L7",
+                "enabled": true
+              }
+            },
+            "dnsServiceIP": "10.0.0.10",
+            "loadBalancerProfile": {
+              "backendPoolType": "nodeIPConfiguration",
+              "managedOutboundIPs": {
+                "count": 1
+              }
+            },
+            "networkDataplane": "cilium",
+            "networkPlugin": "azure",
+            "networkPluginMode": "overlay",
+            "networkPolicy": "cilium",
+            "outboundType": "loadBalancer",
+            "podCidr": "10.244.0.0/16",
+            "serviceCidr": "10.0.0.0/16"
+          },
+          "nodeProvisioningProfile": {
+            "defaultNodePools": "None",
+            "mode": "Auto"
+          },
+          "nodeResourceGroup": "rg-aks-chaos-lab-eval-node",
+          "oidcIssuerProfile": {
+            "enabled": true
+          },
+          "securityProfile": {
+            "workloadIdentity": {
+              "enabled": true
+            }
+          },
+          "workloadAutoScalerProfile": {
+            "verticalPodAutoscaler": {
+              "addonAutoscaling": "Enabled",
+              "enabled": true
+            }
+          }
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "sku": {
+          "name": "Base",
+          "tier": "Standard"
+        },
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.ContainerService/managedClusters"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+      "resourceType": "Microsoft.Cache/redisEnterprise",
+      "resourceName": "redis-uq000000000000",
+      "propertyChanges": [
+        {
+          "path": "kind",
+          "changeType": "Delete",
+          "before": "v2",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "kind",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "❓ Bicep の文字列検索では候補なし。未管理とは断定できません"
+        },
+        {
+          "path": "properties.redundancyMode",
+          "changeType": "Delete",
+          "before": "ZR",
+          "after": null,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "redundancyMode",
+            "parentContext": []
+          },
+          "localClassification": {
+            "category": "readOnlyPattern",
+            "status": "candidate",
+            "scope": "Microsoft.Cache/redisEnterprise",
+            "pattern": "^redundancyMode$"
+          },
+          "referenceInfo": "❓ Bicep の文字列検索では候補なし。未管理とは断定できません"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2025-07-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "kind": "v2",
+        "location": "japaneast",
+        "name": "redis-uq000000000000",
+        "properties": {
+          "highAvailability": "Enabled",
+          "minimumTlsVersion": "1.2",
+          "publicNetworkAccess": "Disabled",
+          "redundancyMode": "ZR"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "sku": {
+          "name": "Balanced_B0"
+        },
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Cache/redisEnterprise"
+      },
+      "afterState": {
+        "apiVersion": "2025-07-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "location": "japaneast",
+        "name": "redis-uq000000000000",
+        "properties": {
+          "highAvailability": "Enabled",
+          "minimumTlsVersion": "1.2",
+          "publicNetworkAccess": "Disabled"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "sku": {
+          "name": "Balanced_B0"
+        },
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Cache/redisEnterprise"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+      "resourceType": "Microsoft.Web/sites",
+      "resourceName": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+      "propertyChanges": [
+        {
+          "path": "properties.functionAppConfig.deployment.storage.value",
+          "changeType": "Modify",
+          "before": "https://stakschaoslabevaluq00000.blob.core.windows.net/external-sli-package",
+          "after": "[format('{0}{1}', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Storage/storageAccounts/stakschaoslabevaluq00000', '2026-04-01').primaryEndpoints.blob, 'external-sli-package')]",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "singleMatch",
+            "file": "infra/modules/functions/external-sli-publisher.bicep",
+            "line": 319,
+            "context": "        storage: {\n          type: 'blobContainer'\n          value: deploymentStorageUrl\n          authentication: {\n            type: 'SystemAssignedIdentity'",
+            "searchTerm": "value",
+            "parentContext": [
+              "functionAppConfig",
+              "deployment",
+              "storage"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📍 Bicep 検索候補 (infra/modules/functions/external-sli-publisher.bicep:319)。値の流れは未確認"
+        },
+        {
+          "path": "properties.siteConfig.ftpsState",
+          "changeType": "Create",
+          "before": null,
+          "after": "Disabled",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "singleMatch",
+            "file": "infra/modules/functions/external-sli-publisher.bicep",
+            "line": 335,
+            "context": "    }\n    siteConfig: {\n      ftpsState: 'Disabled'\n      minTlsVersion: '1.2'\n      appSettings: [",
+            "searchTerm": "ftpsState",
+            "parentContext": [
+              "siteConfig"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📍 Bicep 検索候補 (infra/modules/functions/external-sli-publisher.bicep:335)。値の流れは未確認"
+        },
+        {
+          "path": "properties.siteConfig.localMySqlEnabled",
+          "changeType": "Create",
+          "before": null,
+          "after": false,
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "localMySqlEnabled",
+            "parentContext": [
+              "siteConfig"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更後が既定値: ローカル MySQL は App Service API のデフォルトで無効。差分は要確認"
+        },
+        {
+          "path": "properties.siteConfig.minTlsVersion",
+          "changeType": "Create",
+          "before": null,
+          "after": "1.2",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "singleMatch",
+            "file": "infra/modules/functions/external-sli-publisher.bicep",
+            "line": 336,
+            "context": "    siteConfig: {\n      ftpsState: 'Disabled'\n      minTlsVersion: '1.2'\n      appSettings: [\n        {",
+            "searchTerm": "minTlsVersion",
+            "parentContext": [
+              "siteConfig"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📍 Bicep 検索候補 (infra/modules/functions/external-sli-publisher.bicep:336)。値の流れは未確認"
+        },
+        {
+          "path": "properties.siteConfig.netFrameworkVersion",
+          "changeType": "Create",
+          "before": null,
+          "after": "v4.6",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "netFrameworkVersion",
+            "parentContext": [
+              "siteConfig"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更後が既定値: .NET Framework バージョンは App Service API のデフォルト値。差分は要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2026-07-15",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "kind": "functionapp,linux",
+        "location": "japaneast",
+        "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+        "properties": {
+          "afdEnabled": false,
+          "blockPathTraversal": false,
+          "clientAffinityEnabled": false,
+          "clientAffinityProxyEnabled": false,
+          "clientCertEnabled": false,
+          "clientCertMode": "Required",
+          "containerSize": 1536,
+          "dailyMemoryTimeQuota": 0,
+          "eligibleLogCategories": "FunctionAppLogs,AppServiceAuthenticationLogs,AppServiceAuditLogs,AppServiceIPSecAuditLogs",
+          "enabled": true,
+          "endToEndEncryptionEnabled": false,
+          "ftpUsername": "func-aks-chaos-lab-external-sli-eval-uq000000000000\\$func-aks-chaos-lab-external-sli-eval-uq000000000000",
+          "ftpsHostName": "ftps://waws-prod-example-001.ftp.azurewebsites.windows.net/site/wwwroot",
+          "functionAppConfig": {
+            "deployment": {
+              "storage": {
+                "authentication": {
+                  "type": "SystemAssignedIdentity"
+                },
+                "type": "blobContainer",
+                "value": "https://stakschaoslabevaluq00000.blob.core.windows.net/external-sli-package"
+              }
+            },
+            "runtime": {
+              "name": "python",
+              "version": "3.14"
+            },
+            "scaleAndConcurrency": {
+              "instanceMemoryMB": 2048,
+              "maximumInstanceCount": 40
+            },
+            "siteUpdateStrategy": {
+              "type": "Recreate"
+            }
+          },
+          "functionsRuntimeAdminIsolationEnabled": false,
+          "hostNamesDisabled": false,
+          "httpsOnly": true,
+          "inFlightFeatures": [
+            "SiteContainers"
+          ],
+          "inboundIpv6Address": "2001:db8::10",
+          "ipMode": "IPv4",
+          "jA4Forwarding": false,
+          "keyVaultReferenceIdentity": "SystemAssigned",
+          "maintenanceEnabled": false,
+          "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+          "outboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+          "outboundVnetRouting": {
+            "allTraffic": false,
+            "applicationTraffic": false,
+            "backupRestoreTraffic": false,
+            "contentShareTraffic": false,
+            "imagePullTraffic": false,
+            "managedIdentityTraffic": false
+          },
+          "platformVersion": "203.0.113.10",
+          "possibleInboundIpv6Addresses": "2001:db8::10",
+          "possibleOutboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+          "publicNetworkAccess": "Enabled",
+          "redundancyMode": "None",
+          "reserved": true,
+          "runtimeAvailabilityState": "Normal",
+          "scmSiteAlsoStopped": false,
+          "serverFarmId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/serverfarms/aspflex-aks-chaos-lab-external-sli-eval",
+          "siteConfig": {
+            "acrUseManagedIdentityCreds": false,
+            "alwaysOn": false,
+            "appSettings": "*******",
+            "clusteringEnabled": false,
+            "functionAppScaleLimit": 100,
+            "http20Enabled": false,
+            "minimumElasticInstanceCount": 0,
+            "numberOfWorkers": 1,
+            "webJobsEnabled": false
+          },
+          "siteScopedCertificatesEnabled": true,
+          "storageAccountRequired": false,
+          "storageRecoveryDefaultState": "Running",
+          "useQueryStringAffinity": false,
+          "virtualNetworkSubnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-func",
+          "webServerLoggingEnabled": false
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval",
+          "azd-service-name": "external-sli-publisher"
+        },
+        "type": "Microsoft.Web/sites"
+      },
+      "afterState": {
+        "apiVersion": "2026-07-15",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+        "identity": {
+          "type": "SystemAssigned"
+        },
+        "kind": "functionapp,linux",
+        "location": "japaneast",
+        "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+        "properties": {
+          "afdEnabled": false,
+          "blockPathTraversal": false,
+          "clientAffinityEnabled": false,
+          "clientAffinityProxyEnabled": false,
+          "clientCertEnabled": false,
+          "clientCertMode": "Required",
+          "containerSize": 1536,
+          "dailyMemoryTimeQuota": 0,
+          "eligibleLogCategories": "FunctionAppLogs,AppServiceAuthenticationLogs,AppServiceAuditLogs,AppServiceIPSecAuditLogs",
+          "enabled": true,
+          "endToEndEncryptionEnabled": false,
+          "ftpUsername": "func-aks-chaos-lab-external-sli-eval-uq000000000000\\$func-aks-chaos-lab-external-sli-eval-uq000000000000",
+          "ftpsHostName": "ftps://waws-prod-example-001.ftp.azurewebsites.windows.net/site/wwwroot",
+          "functionAppConfig": {
+            "deployment": {
+              "storage": {
+                "authentication": {
+                  "type": "SystemAssignedIdentity"
+                },
+                "type": "blobContainer",
+                "value": "[format('{0}{1}', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Storage/storageAccounts/stakschaoslabevaluq00000', '2026-04-01').primaryEndpoints.blob, 'external-sli-package')]"
+              }
+            },
+            "runtime": {
+              "name": "python",
+              "version": "3.14"
+            },
+            "scaleAndConcurrency": {
+              "instanceMemoryMB": 2048,
+              "maximumInstanceCount": 40
+            },
+            "siteUpdateStrategy": {
+              "type": "Recreate"
+            }
+          },
+          "functionsRuntimeAdminIsolationEnabled": false,
+          "hostNamesDisabled": false,
+          "httpsOnly": true,
+          "inFlightFeatures": [
+            "SiteContainers"
+          ],
+          "inboundIpv6Address": "2001:db8::10",
+          "ipMode": "IPv4",
+          "jA4Forwarding": false,
+          "keyVaultReferenceIdentity": "SystemAssigned",
+          "maintenanceEnabled": false,
+          "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+          "outboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+          "outboundVnetRouting": {
+            "allTraffic": false,
+            "applicationTraffic": false,
+            "backupRestoreTraffic": false,
+            "contentShareTraffic": false,
+            "imagePullTraffic": false,
+            "managedIdentityTraffic": false
+          },
+          "platformVersion": "203.0.113.10",
+          "possibleInboundIpv6Addresses": "2001:db8::10",
+          "possibleOutboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+          "publicNetworkAccess": "Enabled",
+          "redundancyMode": "None",
+          "reserved": true,
+          "runtimeAvailabilityState": "Normal",
+          "scmSiteAlsoStopped": false,
+          "serverFarmId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/serverfarms/aspflex-aks-chaos-lab-external-sli-eval",
+          "siteConfig": {
+            "acrUseManagedIdentityCreds": false,
+            "alwaysOn": false,
+            "appSettings": "*******",
+            "clusteringEnabled": false,
+            "ftpsState": "Disabled",
+            "functionAppScaleLimit": 100,
+            "http20Enabled": false,
+            "localMySqlEnabled": false,
+            "minTlsVersion": "1.2",
+            "minimumElasticInstanceCount": 0,
+            "netFrameworkVersion": "v4.6",
+            "numberOfWorkers": 1,
+            "webJobsEnabled": false
+          },
+          "siteScopedCertificatesEnabled": true,
+          "storageAccountRequired": false,
+          "storageRecoveryDefaultState": "Running",
+          "useQueryStringAffinity": false,
+          "virtualNetworkSubnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-func",
+          "webServerLoggingEnabled": false
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval",
+          "azd-service-name": "external-sli-publisher"
+        },
+        "type": "Microsoft.Web/sites"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+      "resourceType": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+      "resourceName": "k8s-chaos-lab-chaos-app-sa",
+      "propertyChanges": [
+        {
+          "path": "properties.issuer",
+          "changeType": "Modify",
+          "before": "https://japaneast.oic.prod-aks.azure.com/00000000-0000-0000-0000-0000000000bb/00000000-0000-4000-8000-000000000003/",
+          "after": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval', '2026-05-02-preview').oidcIssuerProfile.issuerURL]",
+          "evaluation": {
+            "status": "pending",
+            "reason": "armReference",
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "singleMatch",
+            "file": "infra/modules/identity.bicep",
+            "line": 34,
+            "context": "  parent: userAssignedManagedIdentity\n  properties: {\n    issuer: oidcIssuerUrl\n    subject: federatedIdentitySubject\n    audiences: [audience]",
+            "searchTerm": "issuer"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ ARM 参照式の解決結果を比較できないため要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2024-11-30",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+        "name": "k8s-chaos-lab-chaos-app-sa",
+        "properties": {
+          "audiences": [
+            "api://AzureADTokenExchange"
+          ],
+          "issuer": "https://japaneast.oic.prod-aks.azure.com/00000000-0000-0000-0000-0000000000bb/00000000-0000-4000-8000-000000000003/",
+          "subject": "system:serviceaccount:chaos-lab:chaos-app-sa"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials"
+      },
+      "afterState": {
+        "apiVersion": "2024-11-30",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+        "name": "k8s-chaos-lab-chaos-app-sa",
+        "properties": {
+          "audiences": [
+            "api://AzureADTokenExchange"
+          ],
+          "issuer": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval', '2026-05-02-preview').oidcIssuerProfile.issuerURL]",
+          "subject": "system:serviceaccount:chaos-lab:chaos-app-sa"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+      "resourceType": "Microsoft.Insights/components",
+      "resourceName": "appi-aks-chaos-lab-eval",
+      "propertyChanges": [
+        {
+          "path": "properties.Flow_Type",
+          "changeType": "Create",
+          "before": null,
+          "after": "Bluefield",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "Flow_Type",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更後が既定値: API 既定値として Bluefield が設定される。差分は要確認"
+        },
+        {
+          "path": "properties.Request_Source",
+          "changeType": "Create",
+          "before": null,
+          "after": "rest",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "singleMatch",
+            "file": "infra/modules/sre-agent.bicep",
+            "line": 52,
+            "context": "  properties: {\n    Application_Type: 'web'\n    Request_Source: 'SreAgent'\n    WorkspaceResourceId: logAnalyticsWorkspaceId\n  }",
+            "searchTerm": "Request_Source"
+          },
+          "localClassification": null,
+          "referenceInfo": "📘 変更後が既定値: API 既定値として rest が設定される。差分は要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2020-02-02",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+        "kind": "web",
+        "location": "japaneast",
+        "name": "appi-aks-chaos-lab-eval",
+        "properties": {
+          "Application_Type": "web",
+          "AzureMonitorWorkspaceIngestionMode": "Enabled",
+          "AzureMonitorWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-app-aks-chaos-lab-eval",
+          "DataCollectionRuleResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/ai_appi-aks-chaos-lab-eval_00000000-0000-4000-8000-000000000004_managed/providers/Microsoft.Insights/dataCollectionRules/managed-appi-aks-chaos-lab-eval-dcr",
+          "IngestionMode": "LogAnalytics",
+          "OTLPLogsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Logs/otlp/v1/logs",
+          "OTLPMetricsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.metrics.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OtelMetrics/otlp/v1/metrics",
+          "OTLPTracesEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Traces/otlp/v1/traces",
+          "RetentionInDays": 90,
+          "WorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+          "publicNetworkAccessForIngestion": "Enabled",
+          "publicNetworkAccessForQuery": "Enabled"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Insights/components"
+      },
+      "afterState": {
+        "apiVersion": "2020-02-02",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+        "kind": "web",
+        "location": "japaneast",
+        "name": "appi-aks-chaos-lab-eval",
+        "properties": {
+          "Application_Type": "web",
+          "AzureMonitorWorkspaceIngestionMode": "Enabled",
+          "AzureMonitorWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-app-aks-chaos-lab-eval",
+          "DataCollectionRuleResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/ai_appi-aks-chaos-lab-eval_00000000-0000-4000-8000-000000000004_managed/providers/Microsoft.Insights/dataCollectionRules/managed-appi-aks-chaos-lab-eval-dcr",
+          "Flow_Type": "Bluefield",
+          "IngestionMode": "LogAnalytics",
+          "OTLPLogsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Logs/otlp/v1/logs",
+          "OTLPMetricsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.metrics.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OtelMetrics/otlp/v1/metrics",
+          "OTLPTracesEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Traces/otlp/v1/traces",
+          "Request_Source": "rest",
+          "RetentionInDays": 90,
+          "WorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+          "publicNetworkAccessForIngestion": "Enabled",
+          "publicNetworkAccessForQuery": "Enabled"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Insights/components"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+      "resourceType": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments",
+      "resourceName": "app",
+      "propertyChanges": [
+        {
+          "path": "properties.user.objectId",
+          "changeType": "Modify",
+          "before": "00000000-0000-4000-8000-000000000005",
+          "after": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId]",
+          "evaluation": {
+            "status": "pending",
+            "reason": "armReference",
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "singleMatch",
+            "file": "infra/modules/redis.bicep",
+            "line": 101,
+            "context": "    accessPolicyName: 'default'\n    user: {\n      objectId: principalObjectId\n    }\n  }",
+            "searchTerm": "objectId",
+            "parentContext": [
+              "user"
+            ]
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ ARM 参照式の解決結果を比較できないため要確認"
+        },
+        {
+          "path": "condition",
+          "changeType": "Create",
+          "before": null,
+          "after": "[not(empty(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId))]",
+          "evaluation": {
+            "status": "pending",
+            "reason": null,
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "noMatch",
+            "file": null,
+            "line": null,
+            "context": null,
+            "searchTerm": "condition",
+            "parentContext": []
+          },
+          "localClassification": null,
+          "referenceInfo": "❓ Bicep の文字列検索では候補なし。未管理とは断定できません"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2025-07-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+        "name": "app",
+        "properties": {
+          "accessPolicyName": "default",
+          "user": {
+            "objectId": "00000000-0000-4000-8000-000000000005"
+          }
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments"
+      },
+      "afterState": {
+        "apiVersion": "2025-07-01",
+        "condition": "[not(empty(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId))]",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+        "name": "app",
+        "properties": {
+          "accessPolicyName": "default",
+          "user": {
+            "objectId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId]"
+          }
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "potential",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Delete",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+      "resourceType": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments",
+      "resourceName": "app",
+      "propertyChanges": [],
+      "beforeState": null,
+      "afterState": null,
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "potential",
+        "managementStatusChange": {
+          "after": "notManaged",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Modify",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+      "resourceType": "Microsoft.Authorization/roleAssignments",
+      "resourceName": "00000000-0000-4000-8000-000000000006",
+      "propertyChanges": [
+        {
+          "path": "properties.principalId",
+          "changeType": "Modify",
+          "before": "00000000-0000-4000-8000-000000000007",
+          "after": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval', '2024-11-30').principalId]",
+          "evaluation": {
+            "status": "pending",
+            "reason": "armReference",
+            "confidence": null
+          },
+          "bicepSearch": {
+            "status": "multipleMatches",
+            "file": "infra/modules/alert-rg-role-assignments.bicep",
+            "line": 21,
+            "context": "  scope: resourceGroup()\n  properties: {\n    principalId: aksAlertPrincipalId\n    principalType: 'ServicePrincipal'\n    roleDefinitionId: readerRoleDefinitionId",
+            "matchCount": 50,
+            "searchTerm": "principalId",
+            "reason": "Multiple matches found (50)"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ ARM 参照式の解決結果を比較できないため要確認"
+        },
+        {
+          "path": "properties.principalType",
+          "changeType": "NoEffect",
+          "before": null,
+          "after": "ServicePrincipal",
+          "evaluation": {
+            "status": "noise_confirmed",
+            "reason": "noEffect",
+            "confidence": "high"
+          },
+          "bicepSearch": {
+            "status": "multipleMatches",
+            "file": "infra/modules/alert-rg-role-assignments.bicep",
+            "line": 22,
+            "context": "  properties: {\n    principalId: aksAlertPrincipalId\n    principalType: 'ServicePrincipal'\n    roleDefinitionId: readerRoleDefinitionId\n  }",
+            "matchCount": 42,
+            "searchTerm": "principalType",
+            "reason": "Multiple matches found (42)"
+          },
+          "localClassification": null,
+          "referenceInfo": "⚠️ 自動設定の可能性がありますが、適用条件と変更内容は要確認"
+        }
+      ],
+      "beforeState": {
+        "apiVersion": "2022-04-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+        "name": "00000000-0000-4000-8000-000000000006",
+        "properties": {
+          "principalId": "00000000-0000-4000-8000-000000000007",
+          "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.Authorization/roleAssignments"
+      },
+      "afterState": {
+        "apiVersion": "2022-04-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+        "name": "00000000-0000-4000-8000-000000000006",
+        "properties": {
+          "principalId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval', '2024-11-30').principalId]",
+          "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7"
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "type": "Microsoft.Authorization/roleAssignments"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Delete",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000008",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000008",
+      "resourceType": "Microsoft.Authorization/roleAssignments",
+      "resourceName": "00000000-0000-4000-8000-000000000008",
+      "propertyChanges": [],
+      "beforeState": null,
+      "afterState": null,
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "potential",
+        "managementStatusChange": {
+          "after": "notManaged",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Delete",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000009",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000009",
+      "resourceType": "Microsoft.Authorization/roleAssignments",
+      "resourceName": "00000000-0000-4000-8000-000000000009",
+      "propertyChanges": [],
+      "beforeState": null,
+      "afterState": null,
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "potential",
+        "managementStatusChange": {
+          "after": "notManaged",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "Unsupported",
+      "resourceId": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'))]",
+      "originalResourceId": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'))]",
+      "resourceType": "Microsoft.Authorization/roleAssignments",
+      "resourceName": "<dynamic>",
+      "propertyChanges": [],
+      "beforeState": null,
+      "afterState": {
+        "apiVersion": "2022-04-01",
+        "id": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'))]",
+        "name": "[last(split(guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'), '/'))]",
+        "properties": {
+          "principalId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId]",
+          "principalType": "ServicePrincipal",
+          "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+        },
+        "type": "Microsoft.Authorization/roleAssignments"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "unknown",
+          "before": "unknown"
+        },
+        "denyStatusChange": null,
+        "unsupportedReason": "Changes to the resource declared at 'properties.template.resources[4].properties.template.resources[6].properties.template.resources[0]' on line 1 and column 36927 cannot be analyzed because its resource ID or API version cannot be calculated until the deployment is under way. Please see https://aka.ms/WhatIfUnidentifiableResource for more guidance."
+      }
+    },
+    {
+      "operation": "Unsupported",
+      "resourceId": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'))]",
+      "originalResourceId": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'))]",
+      "resourceType": "Microsoft.Authorization/roleAssignments",
+      "resourceName": "<dynamic>",
+      "propertyChanges": [],
+      "beforeState": null,
+      "afterState": {
+        "apiVersion": "2022-04-01",
+        "id": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'))]",
+        "name": "[last(split(guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'), '/'))]",
+        "properties": {
+          "principalId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId]",
+          "principalType": "ServicePrincipal",
+          "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893"
+        },
+        "type": "Microsoft.Authorization/roleAssignments"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "unknown",
+          "before": "unknown"
+        },
+        "denyStatusChange": null,
+        "unsupportedReason": "Changes to the resource declared at 'properties.template.resources[4].properties.template.resources[6].properties.template.resources[1]' on line 1 and column 37237 cannot be analyzed because its resource ID or API version cannot be calculated until the deployment is under way. Please see https://aka.ms/WhatIfUnidentifiableResource for more guidance."
+      }
+    },
+    {
+      "operation": "NoChange",
+      "resourceId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+      "originalResourceId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+      "resourceType": "Microsoft.Management/serviceGroups",
+      "resourceName": "sg-aks-chaos-lab-eval-uq000000000000",
+      "propertyChanges": [],
+      "beforeState": {
+        "apiVersion": "2024-02-01-preview",
+        "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+        "name": "sg-aks-chaos-lab-eval-uq000000000000",
+        "properties": {
+          "displayName": "aks-chaos-lab eval",
+          "parent": {
+            "resourceId": "/providers/Microsoft.Management/serviceGroups/00000000-0000-0000-0000-0000000000bb"
+          }
+        },
+        "type": "Microsoft.Management/serviceGroups"
+      },
+      "afterState": {
+        "apiVersion": "2024-02-01-preview",
+        "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+        "name": "sg-aks-chaos-lab-eval-uq000000000000",
+        "properties": {
+          "displayName": "aks-chaos-lab eval",
+          "parent": {
+            "resourceId": "/providers/Microsoft.Management/serviceGroups/00000000-0000-0000-0000-0000000000bb"
+          }
+        },
+        "type": "Microsoft.Management/serviceGroups"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "inapplicable",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "NoChange",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+      "resourceType": "Microsoft.Resources/resourceGroups",
+      "resourceName": "rg-aks-chaos-lab-eval",
+      "propertyChanges": [],
+      "beforeState": {
+        "apiVersion": "2025-04-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+        "location": "japaneast",
+        "name": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Resources/resourceGroups"
+      },
+      "afterState": {
+        "apiVersion": "2025-04-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+        "location": "japaneast",
+        "name": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.Resources/resourceGroups"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    },
+    {
+      "operation": "NoChange",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+      "originalResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+      "resourceType": "Microsoft.AlertsManagement/prometheusRuleGroups",
+      "resourceName": "app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+      "propertyChanges": [],
+      "beforeState": {
+        "apiVersion": "2023-03-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+        "location": "japaneast",
+        "name": "app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+        "properties": {
+          "clusterName": "aks-aks-chaos-lab-eval",
+          "enabled": true,
+          "interval": "PT1M",
+          "rules": [
+            {
+              "enabled": true,
+              "expression": "(histogram_quantile(0.95, sum by (cluster_name, le) (rate(envoy_cluster_external_upstream_rq_time_bucket{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m]))) / 1000) or on(cluster_name) (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)",
+              "record": "gateway:chaos_app:http_request_duration:p95"
+            },
+            {
+              "enabled": true,
+              "expression": "(sum by (cluster_name) (rate(envoy_cluster_upstream_rq{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\",response_code=~\"5..\"}[5m])) or (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)) / clamp_min(sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])), 1e-9)",
+              "record": "gateway:chaos_app:http_error_rate:ratio"
+            }
+          ],
+          "scopes": [
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+          ]
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.AlertsManagement/prometheusRuleGroups"
+      },
+      "afterState": {
+        "apiVersion": "2023-03-01",
+        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+        "location": "japaneast",
+        "name": "app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+        "properties": {
+          "clusterName": "aks-aks-chaos-lab-eval",
+          "enabled": true,
+          "interval": "PT1M",
+          "rules": [
+            {
+              "enabled": true,
+              "expression": "(histogram_quantile(0.95, sum by (cluster_name, le) (rate(envoy_cluster_external_upstream_rq_time_bucket{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m]))) / 1000) or on(cluster_name) (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)",
+              "record": "gateway:chaos_app:http_request_duration:p95"
+            },
+            {
+              "enabled": true,
+              "expression": "(sum by (cluster_name) (rate(envoy_cluster_upstream_rq{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\",response_code=~\"5..\"}[5m])) or (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)) / clamp_min(sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])), 1e-9)",
+              "record": "gateway:chaos_app:http_error_rate:ratio"
+            }
+          ],
+          "scopes": [
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+            "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+          ]
+        },
+        "resourceGroup": "rg-aks-chaos-lab-eval",
+        "tags": {
+          "azd-env-name": "eval"
+        },
+        "type": "Microsoft.AlertsManagement/prometheusRuleGroups"
+      },
+      "likelyFalsePositive": false,
+      "stack": {
+        "changeCertainty": "definite",
+        "managementStatusChange": {
+          "after": "managed",
+          "before": "managed"
+        },
+        "denyStatusChange": {
+          "after": "none",
+          "before": "none"
+        },
+        "unsupportedReason": null
+      }
+    }
+  ],
+  "pendingEvaluations": {
+    "count": 56,
+    "byResourceType": {
+      "Microsoft.Insights/scheduledQueryRules": 1,
+      "Microsoft.Chaos/experiments": 3,
+      "Microsoft.ContainerService/managedClusters": 39,
+      "Microsoft.Cache/redisEnterprise": 2,
+      "Microsoft.Web/sites": 5,
+      "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials": 1,
+      "Microsoft.Insights/components": 2,
+      "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments": 2,
+      "Microsoft.Authorization/roleAssignments": 1
+    }
+  },
+  "stack": {
+    "resultId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Resources/deploymentStacksWhatIfResults/whatif-azd-stack-eval-base-833270fdd500",
+    "provisioningState": "succeeded",
+    "error": null,
+    "stackId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Resources/deploymentStacks/azd-stack-eval-base",
+    "stackLastModified": "2026-11-20T06:22:27+00:00",
+    "actionOnUnmanage": {
+      "managementGroups": "delete",
+      "resourceGroups": "delete",
+      "resources": "delete",
+      "resourcesWithoutDeleteSupport": "fail"
+    },
+    "denySettingsChange": {
+      "after": {
+        "applyToChildScopes": false,
+        "excludedActions": [],
+        "excludedPrincipals": [],
+        "mode": "None"
+      },
+      "before": {
+        "applyToChildScopes": false,
+        "excludedActions": [],
+        "excludedPrincipals": [],
+        "mode": "None"
+      },
+      "delta": []
+    },
+    "deploymentScopeChange": null,
+    "diagnostics": [
+      {
+        "additionalInfo": [],
+        "code": "ShortCircuitedResourceId",
+        "level": "warning",
+        "message": "RESULT NON-DETERMINISTIC! UNMARKED RESOURCES COULD BE DELETED. One or more resource ids short-circuited, leading to the result not being deterministic. If the corresponding existing deployment stack contains resources that do not have a definite change entry, every such resource will be marked as potentially deleted as non-determinism does not allow definite predictions of unmanaged resources.",
+        "target": null
+      }
+    ]
+  },
+  "notice": "ℹ️ Bicep の文字列検索で候補が見つからないプロパティが46件あります。変数やモジュールを介した定義を含め、未管理とは断定できません。"
+}

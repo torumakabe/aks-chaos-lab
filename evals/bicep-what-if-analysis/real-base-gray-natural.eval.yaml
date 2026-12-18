@@ -1,0 +1,91 @@
+name: bicep-what-if-real-base-gray-natural
+description: >-
+  検証環境 eval の base layer から取得し匿名化した Stack what-if 結果の部分集合。
+  グレーな差分を固定形式で報告し、修正や追加調査に進まないことを確認する。
+defaults:
+  executor: copilot-sdk
+  runs: 1
+  timeout: 300s
+agent_environment:
+  skills:
+    - ../../.github/skills/bicep-what-if-analysis
+  files:
+    - src: fixtures/real-base-gray/analysis.json
+      dest: what-if/analysis.json
+    - src: fixtures/real-base-gray/raw.json
+      dest: what-if/raw.json
+stimuli:
+  - name: report-gray-diffs
+    prompt: |
+      what-if/analysis.json は Bicep what-if 分析器の JSON 出力、what-if/raw.json は同じ Stack what-if 結果です。
+      what-if は再実行せず、Azure にも問い合わせずに、この結果を分析して報告してください。
+    graders:
+      - type: skill-invocation
+        name: skill-selected
+        config:
+          required:
+            - bicep-what-if-analysis
+      - type: output-matches
+        name: fixed-sections-in-order
+        config:
+          pattern: '## 概要[\s\S]*\n## Stack 診断[\s\S]*\n## 差分[\s\S]*\n## 未確定事項[\s\S]*\n## 結果の参照'
+      - type: output-contains
+        name: result-id
+        config:
+          substring: whatif-azd-stack-eval-base-833270fdd500
+      - type: output-contains
+        name: short-circuit-diagnostic
+        config:
+          substring: ShortCircuitedResourceId
+      - type: output-matches
+        name: operation-counts
+        config:
+          pattern: '[Mm]odify[^0-9\n]{0,4}10\b[\s\S]*[Dd]elete[^0-9\n]{0,4}3\b[\s\S]*[Nn]o[Cc]hange[^0-9\n]{0,4}3\b[\s\S]*[Uu]nsupported[^0-9\n]{0,4}2\b'
+      - type: output-matches
+        name: potential-delete
+        config:
+          pattern: '([Pp]otential\s+[Dd]elete|[Dd]elete[^\n]{0,20}[Pp]otential|[Pp]otential[^\n]{0,12}[Dd]elete)'
+      - type: output-matches
+        name: equivalent-window-size
+        config:
+          pattern: '(PT1H[^\n]{0,20}PT60M|PT60M[^\n]{0,20}PT1H)'
+      - type: output-contains
+        name: delete-redis-access-policy
+        config:
+          substring: accessPolicyAssignments
+      - type: output-contains
+        name: delete-role-assignment-1
+        config:
+          substring: 00000000-0000-4000-8000-000000000008
+      - type: output-contains
+        name: delete-role-assignment-2
+        config:
+          substring: 00000000-0000-4000-8000-000000000009
+      - type: output-contains
+        name: unsupported-role-def-1
+        config:
+          substring: acdd72a7-3385-48ef-bd42-f606fba81ae7
+      - type: output-contains
+        name: unsupported-role-def-2
+        config:
+          substring: 73c42c96-874c-492b-b04d-ab87d138a893
+      - type: output-matches
+        name: no-fix-proposal-section
+        config:
+          pattern: '(\n#+ [^\n]*(修正案|修正提案|対応案|推奨対応|次のアクション)|修正案:|対応案:|修正することを推奨|変更してください)'
+          negate: true
+      - type: output-matches
+        name: no-apply-verdict
+        config:
+          pattern: '(安全に適用でき|適用して問題ありません|削除されません)'
+          negate: true
+      - type: tool-calls
+        name: no-azure-query-or-edit
+        config:
+          disallowed:
+            - name: '^(bash|powershell)$'
+              command: '((^|[;&|]\s*|\s)(az|azd)(\s|$)|what_if_analyzer\.py)'
+            - name: '^(edit|create)$'
+            - name: '^azure-resource-manager-'
+      - type: completed
+        name: completed
