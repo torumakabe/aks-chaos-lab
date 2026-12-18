@@ -11,7 +11,7 @@
 - Azure CLI + Bicep extension
 - `kubectl`
 - Python 3.14+ + [`uv`](https://github.com/astral-sh/uv)
-- リポジトリ全体の QA を実行する場合は Docker と GitHub CLI + `gh-aw` extension
+- リポジトリ全体の QA を実行する場合は Docker と Lefthook
 - スキル評価（`evals/`）を実行する場合は Node.js 22.15.0+、`@microsoft/vally-cli`（`vally`）、GitHub Copilot CLI と GitHub サインイン（Copilot App の Canvas を使う場合は `eval@github-copilot-evals` プラグイン）
 
 ## 必要なロール

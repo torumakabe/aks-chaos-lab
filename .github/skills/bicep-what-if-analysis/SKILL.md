@@ -68,7 +68,7 @@ what-if は予測であり、適用可否は判定しない。noise pattern、`p
 
 ## 結果の読み方
 
-出力先頭の操作件数、Delete の予測確度、Stack 診断を確認する。その後 Create、Modify、Delete、Detach、Unsupported の対象リソースと、プロパティ差分を含む NoChange や Ignore の対象リソースを確認する。Stack の管理状態や deny 設定の変更は、リソースプロパティと分けて記載する。
+出力先頭の操作件数、Delete の予測確度、Stack 診断を確認する。その後 Create、Modify、Delete、Detach、Unsupported の対象リソースと、プロパティ差分を含む NoChange や Ignore の対象リソースを確認する。Modify の各差分は、リソース名、プロパティパス、変更前値、変更後値を示す。Modify が多い場合も先頭 N 件の抜粋で打ち切らず、分析器 JSON の `modifySummary` を確認して全 Modify リソースを把握する。特に、プロパティの `Delete` 差分を含む Modify と、ネットワーク、権限、セキュリティに関わるプロパティ差分（サブネットの `networkSecurityGroup` 紐付け削除など）は全件を省略せず報告に含める。Stack の管理状態や deny 設定の変更は、リソースプロパティと分けて記載する。
 
 Stack what-if では、分析器 JSON の `stack.resultId` を報告に含める。同じ結果は `az stack-whatif sub show --id <resultId> --with-property-changes true --no-pretty-print --output json` で取得でき、保持期間は1時間である。取得する場合も標準出力と標準エラーをアクセス制限したファイルに保存する。`resultId` を取得できない場合や保持期間が過ぎた場合は、その旨と確認できない詳細を報告する。件数や診断が一致しても、別の結果を同じ結果として扱わない。分析器を再実行すると別の what-if が作成され、結果が異なる場合がある。
 
@@ -79,6 +79,8 @@ Stack what-if に `ShortCircuitedResourceId` がある場合、ARM は実行時�
 Azure が返した `NoEffect` は Azure の評価として、readOnly などのパターン一致はローカル分類候補として記載し、両者を混同しない。どちらも変更前後の値を示し、分類だけを理由に差分を省略しない。
 
 `bicepSearch.status` の `singleMatch` と `multipleMatches` は文字列検索の候補であり、実効値を確定しない。`noMatch` は検索範囲に候補がないこと、`notSearched` は検索できなかったことを示す。いずれも「Bicep で管理されていない」と断定しない。
+
+他リソースのプロパティに現れる差分や生 JSON の `resourceConfigurationChanges.delta` を含む詳細な解釈が必要な場合は、[詳細解釈ガイド](references/interpretation-guide.md)に従う。
 
 Stack の失敗状態、エラーまたは error 診断と `resourceChanges` の両方を受け取った場合、分析器は差分と診断を出力して非ゼロで終了する。失敗終了でも出力済みの差分を捨てず、診断を報告する。
 
