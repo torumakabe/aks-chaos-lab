@@ -192,3 +192,12 @@ az stack sub show --subscription "$SUBSCRIPTION_ID" --name "$STACK_NAME" \
 ```
 
 Stack の `state` が `succeeded`、対象リソースの `status` が `managed` であることを確認する。再実行でも同じ404になる場合は、反復せず `azd --debug` のログと deployment の correlation ID を保存して調査する。
+
+### D-17. Copilot App の worktree セッションで Evals チャットツールが未接続扱いになる
+
+- **対象範囲**: Copilot App の worktree セッション（`~/.copilot/copilot-worktrees/<repo>/<worktree>`）で `eval@github-copilot-evals` プラグイン（`0.31.153` で確認）のチャット側ツール（`run_eval`、`configure_eval_runner` 等）や Canvas の `follow_context` を呼ぶ場合。
+- **対応**: Canvas のフォルダ選択（`discover_project`）でワークツリーパスを明示指定して実行するか、`~/.copilot` 外にチェックアウトを持つ `branch` セッションを使う。CLI から `vally` を直接実行する手順はこの制約を受けない。
+- **理由**: プラグインの `workbench.mjs` にある `isScratchHostDirectory`（`isUnmappedHostFolder` から呼び出される）は、`~/.copilot` 配下をすべて未接続チャット用ディレクトリとみなし、例外を `skills/<name>` と `evals/workspaces/<name>` のみに限定している。そのため `~/.copilot/copilot-worktrees/...` が誤って拒否される。
+- **追跡**: [github/evals#18](https://github.com/github/evals/issues/18)
+- **解消条件**: `eval@github-copilot-evals` プラグイン側で `~/.copilot/copilot-worktrees/<repo>/<worktree>` がローカルプロジェクトフォルダとして受理されるようになる。
+- **確認方法**: 更新後の `eval@github-copilot-evals` プラグインを導入した Copilot App の worktree セッションで、Canvas の `follow_context` およびチャット側の `run_eval` が `not attached to a project folder` エラーなしで対象 eval を解決できることを確認する。

@@ -1,0 +1,2425 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Resources/deploymentStacksWhatIfResults/whatif-azd-stack-eval-base-833270fdd500",
+  "name": "whatif-azd-stack-eval-base-833270fdd500",
+  "type": "Microsoft.Resources/deploymentStacksWhatIfResults",
+  "properties": {
+    "actionOnUnmanage": {
+      "managementGroups": "delete",
+      "resourceGroups": "delete",
+      "resources": "delete",
+      "resourcesWithoutDeleteSupport": "fail"
+    },
+    "denySettings": {
+      "applyToChildScopes": false,
+      "excludedActions": [],
+      "excludedPrincipals": [],
+      "mode": "none"
+    },
+    "deploymentStackResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Resources/deploymentStacks/azd-stack-eval-base",
+    "deploymentStackLastModified": "2026-11-20T06:22:27+00:00",
+    "diagnostics": [
+      {
+        "additionalInfo": [],
+        "code": "ShortCircuitedResourceId",
+        "level": "warning",
+        "message": "RESULT NON-DETERMINISTIC! UNMARKED RESOURCES COULD BE DELETED. One or more resource ids short-circuited, leading to the result not being deterministic. If the corresponding existing deployment stack contains resources that do not have a definite change entry, every such resource will be marked as potentially deleted as non-determinism does not allow definite predictions of unmanaged resources.",
+        "target": null
+      }
+    ],
+    "error": null,
+    "provisioningState": "succeeded",
+    "retentionInterval": "1:00:00",
+    "changes": {
+      "denySettingsChange": {
+        "after": {
+          "applyToChildScopes": false,
+          "excludedActions": [],
+          "excludedPrincipals": [],
+          "mode": "None"
+        },
+        "before": {
+          "applyToChildScopes": false,
+          "excludedActions": [],
+          "excludedPrincipals": [],
+          "mode": "None"
+        },
+        "delta": []
+      },
+      "deploymentScopeChange": null,
+      "resourceChanges": [
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledQueryRules/aks-nodeos-autoupgrade",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-03-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledqueryrules/aks-nodeos-autoupgrade",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "kind": "LogAlert",
+              "location": "japaneast",
+              "name": "aks-nodeos-autoupgrade",
+              "properties": {
+                "autoMitigate": true,
+                "criteria": {
+                  "allOf": [
+                    {
+                      "dimensions": [
+                        {
+                          "name": "status",
+                          "operator": "Include",
+                          "values": [
+                            "*"
+                          ]
+                        }
+                      ],
+                      "operator": "GreaterThan",
+                      "query": "arg(\"\").containerserviceeventresources\n| where type == \"microsoft.containerservice/managedclusters/scheduledevents\"\n| where id contains \"/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval\"\n| where properties has \"eventStatus\"\n| extend status = substring(properties, indexof(properties, \"eventStatus\") + strlen(\"eventStatus\") + 3, 50)\n| extend status = substring(status, 0, indexof(status, \",\") - 1)\n| where status != \"\"\n| where properties has \"eventDetails\"\n| extend upgradeType = case(\n                          properties has \"K8sVersionUpgrade\",\n                          \"K8sVersionUpgrade\",\n                          properties has \"NodeOSUpgrade\",\n                          \"NodeOSUpgrade\",\n                          status == \"Completed\" or status == \"Failed\",\n                          case(\n   properties has '\"type\":1',\n   \"K8sVersionUpgrade\",\n   properties has '\"type\":2',\n   \"NodeOSUpgrade\",\n   \"\"\n),\n                          \"\"\n                      )\n| where properties has \"lastUpdateTime\"\n| extend eventTime = substring(properties, indexof(properties, \"lastUpdateTime\") + strlen(\"lastUpdateTime\") + 3, 50)\n| extend eventTime = substring(eventTime, 0, indexof(eventTime, \",\") - 1)\n| extend eventTime = todatetime(tostring(eventTime))\n| where eventTime >= ago(1h)\n| where upgradeType == \"NodeOSUpgrade\"\n| project\n   eventTime,\n   upgradeType,\n   status,\n   properties\n| order by eventTime asc\n",
+                      "threshold": 0,
+                      "timeAggregation": "Count"
+                    }
+                  ]
+                },
+                "description": "AKS Node OS auto-upgrade detected via ARG events",
+                "displayName": "aks-nodeos-autoupgrade",
+                "enabled": true,
+                "evaluationFrequency": "PT30M",
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "windowSize": "PT60M"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/scheduledQueryRules"
+            },
+            "before": {
+              "apiVersion": "2026-03-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/scheduledqueryrules/aks-nodeos-autoupgrade",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "kind": "LogAlert",
+              "location": "japaneast",
+              "name": "aks-nodeos-autoupgrade",
+              "properties": {
+                "autoMitigate": true,
+                "criteria": {
+                  "allOf": [
+                    {
+                      "dimensions": [
+                        {
+                          "name": "status",
+                          "operator": "Include",
+                          "values": [
+                            "*"
+                          ]
+                        }
+                      ],
+                      "operator": "GreaterThan",
+                      "query": "arg(\"\").containerserviceeventresources\n| where type == \"microsoft.containerservice/managedclusters/scheduledevents\"\n| where id contains \"/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval\"\n| where properties has \"eventStatus\"\n| extend status = substring(properties, indexof(properties, \"eventStatus\") + strlen(\"eventStatus\") + 3, 50)\n| extend status = substring(status, 0, indexof(status, \",\") - 1)\n| where status != \"\"\n| where properties has \"eventDetails\"\n| extend upgradeType = case(\n                          properties has \"K8sVersionUpgrade\",\n                          \"K8sVersionUpgrade\",\n                          properties has \"NodeOSUpgrade\",\n                          \"NodeOSUpgrade\",\n                          status == \"Completed\" or status == \"Failed\",\n                          case(\n   properties has '\"type\":1',\n   \"K8sVersionUpgrade\",\n   properties has '\"type\":2',\n   \"NodeOSUpgrade\",\n   \"\"\n),\n                          \"\"\n                      )\n| where properties has \"lastUpdateTime\"\n| extend eventTime = substring(properties, indexof(properties, \"lastUpdateTime\") + strlen(\"lastUpdateTime\") + 3, 50)\n| extend eventTime = substring(eventTime, 0, indexof(eventTime, \",\") - 1)\n| extend eventTime = todatetime(tostring(eventTime))\n| where eventTime >= ago(1h)\n| where upgradeType == \"NodeOSUpgrade\"\n| project\n   eventTime,\n   upgradeType,\n   status,\n   properties\n| order by eventTime asc\n",
+                      "threshold": 0,
+                      "timeAggregation": "Count"
+                    }
+                  ]
+                },
+                "description": "AKS Node OS auto-upgrade detected via ARG events",
+                "displayName": "aks-nodeos-autoupgrade",
+                "enabled": true,
+                "evaluationFrequency": "PT30M",
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "windowSize": "PT1H"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/scheduledQueryRules"
+            },
+            "delta": [
+              {
+                "after": "PT60M",
+                "before": "PT1H",
+                "changeType": "modify",
+                "children": [],
+                "path": "properties.windowSize"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/scheduledQueryRules",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "location": "japaneast",
+              "name": "exp-aks-dns",
+              "properties": {
+                "selectors": [
+                  {
+                    "id": "aks",
+                    "targets": [
+                      {
+                        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                        "resourceGroup": "rg-aks-chaos-lab-eval",
+                        "type": "ChaosTarget"
+                      }
+                    ],
+                    "type": "List"
+                  }
+                ],
+                "steps": [
+                  {
+                    "branches": [
+                      {
+                        "actions": [
+                          {
+                            "duration": "PT5M",
+                            "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:dnsChaos/2.2",
+                            "parameters": [
+                              {
+                                "key": "jsonSpec",
+                                "value": "[string(createObject('action', 'error', 'mode', 'all', 'patterns', createArray(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000', '2025-07-01').hostName), 'scope', 'cluster', 'duration', '300s', 'selector', createObject('namespaces', createArray('chaos-lab'), 'labelSelectors', createObject('app', 'chaos-app'))))]"
+                              }
+                            ],
+                            "selectorId": "aks",
+                            "type": "continuous"
+                          }
+                        ],
+                        "name": "branch1"
+                      }
+                    ],
+                    "name": "step1"
+                  }
+                ]
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Chaos/experiments"
+            },
+            "before": {
+              "apiVersion": "2025-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-dns",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "location": "japaneast",
+              "name": "exp-aks-dns",
+              "properties": {
+                "selectors": [
+                  {
+                    "id": "aks",
+                    "targets": [
+                      {
+                        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                        "resourceGroup": "rg-aks-chaos-lab-eval",
+                        "type": "ChaosTarget"
+                      }
+                    ],
+                    "type": "List"
+                  }
+                ],
+                "steps": [
+                  {
+                    "branches": [
+                      {
+                        "actions": [
+                          {
+                            "duration": "PT5M",
+                            "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:dnsChaos/2.2",
+                            "parameters": [
+                              {
+                                "key": "jsonSpec",
+                                "value": "{\"action\":\"error\",\"mode\":\"all\",\"patterns\":[\"redis-uq000000000000.japaneast.redis.azure.net\"],\"scope\":\"cluster\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}}}"
+                              }
+                            ],
+                            "selectorId": "aks",
+                            "type": "continuous"
+                          }
+                        ],
+                        "name": "branch1"
+                      }
+                    ],
+                    "name": "step1"
+                  }
+                ]
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.Chaos/experiments"
+            },
+            "delta": [
+              {
+                "after": null,
+                "before": null,
+                "changeType": "array",
+                "children": [
+                  {
+                    "after": null,
+                    "before": null,
+                    "changeType": "modify",
+                    "children": [
+                      {
+                        "after": null,
+                        "before": null,
+                        "changeType": "array",
+                        "children": [
+                          {
+                            "after": null,
+                            "before": null,
+                            "changeType": "modify",
+                            "children": [
+                              {
+                                "after": null,
+                                "before": null,
+                                "changeType": "array",
+                                "children": [
+                                  {
+                                    "after": null,
+                                    "before": null,
+                                    "changeType": "modify",
+                                    "children": [
+                                      {
+                                        "after": null,
+                                        "before": null,
+                                        "changeType": "array",
+                                        "children": [
+                                          {
+                                            "after": null,
+                                            "before": null,
+                                            "changeType": "modify",
+                                            "children": [
+                                              {
+                                                "after": "[string(createObject('action', 'error', 'mode', 'all', 'patterns', createArray(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000', '2025-07-01').hostName), 'scope', 'cluster', 'duration', '300s', 'selector', createObject('namespaces', createArray('chaos-lab'), 'labelSelectors', createObject('app', 'chaos-app'))))]",
+                                                "before": "{\"action\":\"error\",\"mode\":\"all\",\"patterns\":[\"redis-uq000000000000.japaneast.redis.azure.net\"],\"scope\":\"cluster\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}}}",
+                                                "changeType": "modify",
+                                                "children": [],
+                                                "path": "value"
+                                              }
+                                            ],
+                                            "path": "0"
+                                          }
+                                        ],
+                                        "path": "parameters"
+                                      }
+                                    ],
+                                    "path": "0"
+                                  }
+                                ],
+                                "path": "actions"
+                              }
+                            ],
+                            "path": "0"
+                          }
+                        ],
+                        "path": "branches"
+                      }
+                    ],
+                    "path": "0"
+                  }
+                ],
+                "path": "properties.steps"
+              },
+              {
+                "after": {
+                  "azd-env-name": "eval"
+                },
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "tags"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Chaos/experiments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "location": "japaneast",
+              "name": "exp-aks-http",
+              "properties": {
+                "selectors": [
+                  {
+                    "id": "aks",
+                    "targets": [
+                      {
+                        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                        "resourceGroup": "rg-aks-chaos-lab-eval",
+                        "type": "ChaosTarget"
+                      }
+                    ],
+                    "type": "List"
+                  }
+                ],
+                "steps": [
+                  {
+                    "branches": [
+                      {
+                        "actions": [
+                          {
+                            "duration": "PT5M",
+                            "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:httpChaos/2.2",
+                            "parameters": [
+                              {
+                                "key": "jsonSpec",
+                                "value": "{\"mode\":\"one\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}},\"target\":\"Request\",\"port\":8000,\"method\":\"GET\",\"path\":\"/\",\"abort\":true}"
+                              }
+                            ],
+                            "selectorId": "aks",
+                            "type": "continuous"
+                          }
+                        ],
+                        "name": "branch1"
+                      }
+                    ],
+                    "name": "step1"
+                  }
+                ]
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Chaos/experiments"
+            },
+            "before": {
+              "apiVersion": "2025-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Chaos/experiments/exp-aks-http",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "location": "japaneast",
+              "name": "exp-aks-http",
+              "properties": {
+                "selectors": [
+                  {
+                    "id": "aks",
+                    "targets": [
+                      {
+                        "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval/providers/Microsoft.Chaos/targets/microsoft-azurekubernetesservicechaosmesh",
+                        "resourceGroup": "rg-aks-chaos-lab-eval",
+                        "type": "ChaosTarget"
+                      }
+                    ],
+                    "type": "List"
+                  }
+                ],
+                "steps": [
+                  {
+                    "branches": [
+                      {
+                        "actions": [
+                          {
+                            "duration": "PT5M",
+                            "name": "urn:csci:microsoft:azureKubernetesServiceChaosMesh:httpChaos/2.2",
+                            "parameters": [
+                              {
+                                "key": "jsonSpec",
+                                "value": "{\"mode\":\"one\",\"duration\":\"300s\",\"selector\":{\"namespaces\":[\"chaos-lab\"],\"labelSelectors\":{\"app\":\"chaos-app\"}},\"target\":\"Request\",\"port\":8000,\"method\":\"GET\",\"path\":\"/\",\"abort\":true}"
+                              }
+                            ],
+                            "selectorId": "aks",
+                            "type": "continuous"
+                          }
+                        ],
+                        "name": "branch1"
+                      }
+                    ],
+                    "name": "step1"
+                  }
+                ]
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.Chaos/experiments"
+            },
+            "delta": [
+              {
+                "after": {
+                  "azd-env-name": "eval"
+                },
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "tags"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Chaos/experiments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-05-02-preview",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "aks-aks-chaos-lab-eval",
+              "properties": {
+                "aadProfile": {
+                  "enableAzureRBAC": true,
+                  "managed": true
+                },
+                "addonProfiles": {
+                  "azurepolicy": {
+                    "enabled": true
+                  }
+                },
+                "agentPoolProfiles": [
+                  {
+                    "availabilityZones": [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    "count": 2,
+                    "enableAutoScaling": false,
+                    "localDNSProfile": {
+                      "kubeDNSOverrides": {
+                        ".": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "ClusterCoreDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "PreferUDP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        },
+                        "cluster.local": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "ClusterCoreDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "ForceTCP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        }
+                      },
+                      "mode": "Required",
+                      "vnetDNSOverrides": {
+                        ".": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "VnetDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "PreferUDP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        },
+                        "cluster.local": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "ClusterCoreDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "ForceTCP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        }
+                      }
+                    },
+                    "mode": "System",
+                    "name": "default",
+                    "osSKU": "Ubuntu2404",
+                    "osType": "Linux",
+                    "upgradeSettingsBlueGreen": {
+                      "batchSoakDurationInMinutes": 15,
+                      "drainBatchSize": "50%",
+                      "drainTimeoutInMinutes": 30,
+                      "finalSoakDurationInMinutes": 60
+                    },
+                    "upgradeStrategy": "BlueGreen",
+                    "vmSize": "Standard_D4pds_v6",
+                    "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks"
+                  }
+                ],
+                "apiServerAccessProfile": {
+                  "enablePrivateCluster": false,
+                  "enableVnetIntegration": true,
+                  "subnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks-api"
+                },
+                "autoUpgradeProfile": {
+                  "nodeOSUpgradeChannel": "NodeImage"
+                },
+                "azureMonitorProfile": {
+                  "appMonitoring": {
+                    "autoInstrumentation": {
+                      "enabled": true
+                    },
+                    "openTelemetryLogsAndTraces": {
+                      "enabled": true
+                    },
+                    "openTelemetryMetrics": {
+                      "enabled": true
+                    }
+                  },
+                  "containerInsights": {
+                    "containerNetworkLogs": "Enabled",
+                    "enabled": true,
+                    "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  "metrics": {
+                    "controlPlane": {
+                      "enabled": true
+                    },
+                    "enabled": true
+                  }
+                },
+                "bootstrapProfile": {
+                  "artifactSource": "Direct"
+                },
+                "disableLocalAccounts": true,
+                "dnsPrefix": "dnsdebrfssu",
+                "enableFIPS": false,
+                "ingressProfile": {
+                  "gatewayAPI": {
+                    "installation": "Standard"
+                  },
+                  "webAppRouting": {
+                    "enabled": true,
+                    "gatewayAPIImplementations": {
+                      "appRoutingIstio": {
+                        "mode": "Enabled"
+                      }
+                    },
+                    "nginx": {
+                      "defaultIngressControllerType": "None"
+                    }
+                  }
+                },
+                "kubernetesVersion": "1.36",
+                "metricsProfile": {
+                  "costAnalysis": {
+                    "enabled": true
+                  }
+                },
+                "networkProfile": {
+                  "advancedNetworking": {
+                    "enabled": true,
+                    "observability": {
+                      "enabled": true
+                    },
+                    "security": {
+                      "advancedNetworkPolicies": "L7",
+                      "enabled": true
+                    }
+                  },
+                  "dnsServiceIP": "10.0.0.10",
+                  "loadBalancerProfile": {
+                    "backendPoolType": "nodeIPConfiguration",
+                    "managedOutboundIPs": {
+                      "count": 1
+                    }
+                  },
+                  "networkDataplane": "cilium",
+                  "networkPlugin": "azure",
+                  "networkPluginMode": "overlay",
+                  "networkPolicy": "cilium",
+                  "outboundType": "loadBalancer",
+                  "podCidr": "10.244.0.0/16",
+                  "serviceCidr": "10.0.0.0/16"
+                },
+                "nodeProvisioningProfile": {
+                  "defaultNodePools": "None",
+                  "mode": "Auto"
+                },
+                "nodeResourceGroup": "rg-aks-chaos-lab-eval-node",
+                "oidcIssuerProfile": {
+                  "enabled": true
+                },
+                "securityProfile": {
+                  "workloadIdentity": {
+                    "enabled": true
+                  }
+                },
+                "workloadAutoScalerProfile": {
+                  "verticalPodAutoscaler": {
+                    "addonAutoscaling": "Enabled",
+                    "enabled": true
+                  }
+                }
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "sku": {
+                "name": "Base",
+                "tier": "Standard"
+              },
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.ContainerService/managedClusters"
+            },
+            "before": {
+              "apiVersion": "2026-05-02-preview",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval": {}
+                }
+              },
+              "kind": "Base",
+              "location": "japaneast",
+              "name": "aks-aks-chaos-lab-eval",
+              "properties": {
+                "aadProfile": {
+                  "enableAzureRBAC": true,
+                  "managed": true,
+                  "tenantID": "00000000-0000-0000-0000-0000000000bb"
+                },
+                "addonProfiles": {
+                  "azurepolicy": {
+                    "enabled": true
+                  },
+                  "extensionManager": {
+                    "enabled": true
+                  },
+                  "omsagent": {
+                    "config": {
+                      "enableRetinaNetworkFlags": "true",
+                      "logAnalyticsWorkspaceResourceID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+                      "useAADAuth": "true"
+                    },
+                    "enabled": true
+                  }
+                },
+                "agentPoolProfiles": [
+                  {
+                    "availabilityZones": [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    "count": 2,
+                    "enableAutoScaling": false,
+                    "enableFIPS": false,
+                    "enableNodePublicIP": false,
+                    "kubeletDiskType": "OS",
+                    "localDNSProfile": {
+                      "kubeDNSOverrides": {
+                        ".": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "ClusterCoreDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "PreferUDP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        },
+                        "cluster.local": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "ClusterCoreDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "ForceTCP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        }
+                      },
+                      "mode": "Required",
+                      "state": "Enabled",
+                      "vnetDNSOverrides": {
+                        ".": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "VnetDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "PreferUDP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        },
+                        "cluster.local": {
+                          "cacheDurationInSeconds": 3600,
+                          "forwardDestination": "ClusterCoreDNS",
+                          "forwardPolicy": "Sequential",
+                          "maxConcurrent": 1000,
+                          "protocol": "ForceTCP",
+                          "queryLogging": "Error",
+                          "serveStale": "Immediate",
+                          "serveStaleDurationInSeconds": 3600
+                        }
+                      }
+                    },
+                    "maxPods": 250,
+                    "mode": "System",
+                    "name": "default",
+                    "osDiskSizeGB": 220,
+                    "osDiskType": "Ephemeral",
+                    "osSKU": "Ubuntu2404",
+                    "osType": "Linux",
+                    "powerState": {
+                      "code": "Running"
+                    },
+                    "scaleDownMode": "Delete",
+                    "securityProfile": {
+                      "enableSecureBoot": false,
+                      "enableVTPM": false,
+                      "sshAccess": "LocalUser"
+                    },
+                    "type": "VirtualMachineScaleSets",
+                    "upgradeSettings": {
+                      "maxSurge": "10%",
+                      "maxUnavailable": "0"
+                    },
+                    "upgradeSettingsBlueGreen": {
+                      "batchSoakDurationInMinutes": 15,
+                      "drainBatchSize": "50%",
+                      "drainTimeoutInMinutes": 30,
+                      "finalSoakDurationInMinutes": 60
+                    },
+                    "upgradeStrategy": "BlueGreen",
+                    "vmSize": "Standard_D4pds_v6",
+                    "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks"
+                  }
+                ],
+                "apiServerAccessProfile": {
+                  "enablePrivateCluster": false,
+                  "enableVnetIntegration": true,
+                  "subnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-aks-api"
+                },
+                "autoUpgradeProfile": {
+                  "nodeOSUpgradeChannel": "NodeImage"
+                },
+                "azureMonitorProfile": {
+                  "appMonitoring": {
+                    "autoInstrumentation": {
+                      "enabled": true
+                    },
+                    "openTelemetryLogsAndTraces": {
+                      "enabled": true
+                    },
+                    "openTelemetryMetrics": {
+                      "enabled": true
+                    }
+                  },
+                  "containerInsights": {
+                    "containerNetworkLogs": "Enabled",
+                    "enabled": true,
+                    "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  "metrics": {
+                    "controlPlane": {
+                      "enabled": true
+                    },
+                    "enabled": true
+                  }
+                },
+                "bootstrapProfile": {
+                  "artifactSource": "Direct"
+                },
+                "controlPlanePluginProfiles": {
+                  "azure-monitor-metrics-ccp": {
+                    "enableV2": true
+                  },
+                  "gpu-provisioner": {
+                    "enableV2": true
+                  },
+                  "karpenter": {
+                    "enableV2": true
+                  },
+                  "kubelet-serving-csr-approver": {
+                    "enableV2": true
+                  },
+                  "live-patching-controller": {
+                    "enableV2": true
+                  },
+                  "static-egress-controller": {
+                    "enableV2": true
+                  }
+                },
+                "disableLocalAccounts": true,
+                "dnsPrefix": "dnsdebrfssu",
+                "enableFIPS": false,
+                "enableRBAC": true,
+                "healthMonitorProfile": {
+                  "enableContinuousControlPlaneAndAddonMonitor": false,
+                  "enableOnDemandMonitor": false
+                },
+                "hostedSystemProfile": {
+                  "enabled": false
+                },
+                "identityProfile": {
+                  "kubeletidentity": {
+                    "clientId": "00000000-0000-4000-8000-000000000001",
+                    "objectId": "00000000-0000-4000-8000-000000000002",
+                    "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/rg-aks-chaos-lab-eval-node/providers/Microsoft.ManagedIdentity/userAssignedIdentities/aks-aks-chaos-lab-eval-agentpool"
+                  }
+                },
+                "ingressProfile": {
+                  "gatewayAPI": {
+                    "installation": "Standard"
+                  },
+                  "webAppRouting": {
+                    "defaultDomain": {
+                      "enabled": false
+                    },
+                    "enabled": true,
+                    "gatewayAPIImplementations": {
+                      "appRoutingIstio": {
+                        "mode": "Enabled"
+                      }
+                    },
+                    "nginx": {
+                      "defaultIngressControllerType": "None",
+                      "mode": "Enabled"
+                    }
+                  }
+                },
+                "kubernetesVersion": "1.36",
+                "metricsProfile": {
+                  "costAnalysis": {
+                    "enabled": true
+                  }
+                },
+                "networkProfile": {
+                  "advancedNetworking": {
+                    "enabled": true,
+                    "observability": {
+                      "enabled": true
+                    },
+                    "performance": {
+                      "accelerationMode": "None"
+                    },
+                    "security": {
+                      "advancedNetworkPolicies": "L7",
+                      "enabled": true,
+                      "transitEncryption": {
+                        "type": "None"
+                      }
+                    }
+                  },
+                  "dnsServiceIP": "10.0.0.10",
+                  "ipFamilies": [
+                    "IPv4"
+                  ],
+                  "loadBalancerProfile": {
+                    "backendPoolType": "nodeIPConfiguration",
+                    "effectiveOutboundIPs": [
+                      {}
+                    ],
+                    "managedOutboundIPs": {
+                      "count": 1
+                    }
+                  },
+                  "loadBalancerSku": "standard",
+                  "networkDataplane": "cilium",
+                  "networkPlugin": "azure",
+                  "networkPluginMode": "overlay",
+                  "networkPolicy": "cilium",
+                  "outboundType": "loadBalancer",
+                  "podCidr": "10.244.0.0/16",
+                  "podCidrs": [
+                    "10.244.0.0/16"
+                  ],
+                  "podLinkLocalAccess": "IMDS",
+                  "serviceCidr": "10.0.0.0/16",
+                  "serviceCidrs": [
+                    "10.0.0.0/16"
+                  ]
+                },
+                "nodeDisruptionProfile": {
+                  "nodeDisruptionPolicy": "Allow"
+                },
+                "nodeProvisioningProfile": {
+                  "defaultNodePools": "None",
+                  "mode": "Auto"
+                },
+                "nodeResourceGroup": "rg-aks-chaos-lab-eval-node",
+                "oidcIssuerProfile": {
+                  "enabled": true
+                },
+                "securityProfile": {
+                  "defender": {
+                    "antimalware": {
+                      "enabled": false
+                    },
+                    "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/DefaultResourceGroup-EJP/providers/Microsoft.OperationalInsights/workspaces/DefaultWorkspace-00000000-0000-0000-0000-0000000000aa-EJP",
+                    "securityGating": {
+                      "allowSecretAccess": false,
+                      "enabled": true
+                    },
+                    "securityMonitoring": {
+                      "enabled": true
+                    }
+                  },
+                  "imageCleaner": {
+                    "enabled": false,
+                    "intervalHours": 0
+                  },
+                  "workloadIdentity": {
+                    "enabled": true
+                  }
+                },
+                "serviceMeshProfile": {
+                  "mode": "Disabled"
+                },
+                "servicePrincipalProfile": {
+                  "clientId": "msi"
+                },
+                "storageProfile": {
+                  "diskCSIDriver": {
+                    "enabled": true
+                  },
+                  "fileCSIDriver": {
+                    "enabled": true
+                  },
+                  "snapshotController": {
+                    "enabled": true
+                  }
+                },
+                "supportPlan": "KubernetesOfficial",
+                "windowsProfile": {
+                  "adminUsername": "azureuser",
+                  "enableCSIProxy": true
+                },
+                "workloadAutoScalerProfile": {
+                  "verticalPodAutoscaler": {
+                    "addonAutoscaling": "Enabled",
+                    "enabled": true
+                  }
+                }
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "sku": {
+                "name": "Base",
+                "tier": "Standard"
+              },
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.ContainerService/managedClusters"
+            },
+            "delta": [
+              {
+                "after": null,
+                "before": "Base",
+                "changeType": "delete",
+                "children": [],
+                "path": "kind"
+              },
+              {
+                "after": null,
+                "before": "00000000-0000-0000-0000-0000000000bb",
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.aadProfile.tenantID"
+              },
+              {
+                "after": null,
+                "before": {
+                  "enabled": true
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.addonProfiles.extensionManager"
+              },
+              {
+                "after": null,
+                "before": {
+                  "config": {
+                    "enableRetinaNetworkFlags": "true",
+                    "logAnalyticsWorkspaceResourceID": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+                    "useAADAuth": "true"
+                  },
+                  "enabled": true
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.addonProfiles.omsagent"
+              },
+              {
+                "after": null,
+                "before": null,
+                "changeType": "array",
+                "children": [
+                  {
+                    "after": null,
+                    "before": null,
+                    "changeType": "modify",
+                    "children": [
+                      {
+                        "after": null,
+                        "before": false,
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "enableFIPS"
+                      },
+                      {
+                        "after": null,
+                        "before": false,
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "enableNodePublicIP"
+                      },
+                      {
+                        "after": null,
+                        "before": "OS",
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "kubeletDiskType"
+                      },
+                      {
+                        "after": null,
+                        "before": "Enabled",
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "localDNSProfile.state"
+                      },
+                      {
+                        "after": null,
+                        "before": 250,
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "maxPods"
+                      },
+                      {
+                        "after": null,
+                        "before": 220,
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "osDiskSizeGB"
+                      },
+                      {
+                        "after": null,
+                        "before": "Ephemeral",
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "osDiskType"
+                      },
+                      {
+                        "after": null,
+                        "before": {
+                          "code": "Running"
+                        },
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "powerState"
+                      },
+                      {
+                        "after": null,
+                        "before": "Delete",
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "scaleDownMode"
+                      },
+                      {
+                        "after": null,
+                        "before": {
+                          "enableSecureBoot": false,
+                          "enableVTPM": false,
+                          "sshAccess": "LocalUser"
+                        },
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "securityProfile"
+                      },
+                      {
+                        "after": null,
+                        "before": "VirtualMachineScaleSets",
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "type"
+                      },
+                      {
+                        "after": null,
+                        "before": {
+                          "maxSurge": "10%",
+                          "maxUnavailable": "0"
+                        },
+                        "changeType": "delete",
+                        "children": [],
+                        "path": "upgradeSettings"
+                      }
+                    ],
+                    "path": "0"
+                  }
+                ],
+                "path": "properties.agentPoolProfiles"
+              },
+              {
+                "after": null,
+                "before": {
+                  "azure-monitor-metrics-ccp": {
+                    "enableV2": true
+                  },
+                  "gpu-provisioner": {
+                    "enableV2": true
+                  },
+                  "karpenter": {
+                    "enableV2": true
+                  },
+                  "kubelet-serving-csr-approver": {
+                    "enableV2": true
+                  },
+                  "live-patching-controller": {
+                    "enableV2": true
+                  },
+                  "static-egress-controller": {
+                    "enableV2": true
+                  }
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.controlPlanePluginProfiles"
+              },
+              {
+                "after": null,
+                "before": true,
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.enableRBAC"
+              },
+              {
+                "after": null,
+                "before": {
+                  "enableContinuousControlPlaneAndAddonMonitor": false,
+                  "enableOnDemandMonitor": false
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.healthMonitorProfile"
+              },
+              {
+                "after": null,
+                "before": {
+                  "enabled": false
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.hostedSystemProfile"
+              },
+              {
+                "after": null,
+                "before": {
+                  "kubeletidentity": {
+                    "clientId": "00000000-0000-4000-8000-000000000001",
+                    "objectId": "00000000-0000-4000-8000-000000000002",
+                    "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/rg-aks-chaos-lab-eval-node/providers/Microsoft.ManagedIdentity/userAssignedIdentities/aks-aks-chaos-lab-eval-agentpool"
+                  }
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.identityProfile"
+              },
+              {
+                "after": null,
+                "before": {
+                  "enabled": false
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.ingressProfile.webAppRouting.defaultDomain"
+              },
+              {
+                "after": null,
+                "before": "Enabled",
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.ingressProfile.webAppRouting.nginx.mode"
+              },
+              {
+                "after": null,
+                "before": {
+                  "accelerationMode": "None"
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.advancedNetworking.performance"
+              },
+              {
+                "after": null,
+                "before": {
+                  "type": "None"
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.advancedNetworking.security.transitEncryption"
+              },
+              {
+                "after": null,
+                "before": [
+                  "IPv4"
+                ],
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.ipFamilies"
+              },
+              {
+                "after": null,
+                "before": [
+                  {}
+                ],
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.loadBalancerProfile.effectiveOutboundIPs"
+              },
+              {
+                "after": null,
+                "before": "standard",
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.loadBalancerSku"
+              },
+              {
+                "after": null,
+                "before": [
+                  "10.244.0.0/16"
+                ],
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.podCidrs"
+              },
+              {
+                "after": null,
+                "before": "IMDS",
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.podLinkLocalAccess"
+              },
+              {
+                "after": null,
+                "before": [
+                  "10.0.0.0/16"
+                ],
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.networkProfile.serviceCidrs"
+              },
+              {
+                "after": null,
+                "before": {
+                  "nodeDisruptionPolicy": "Allow"
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.nodeDisruptionProfile"
+              },
+              {
+                "after": null,
+                "before": {
+                  "antimalware": {
+                    "enabled": false
+                  },
+                  "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourcegroups/DefaultResourceGroup-EJP/providers/Microsoft.OperationalInsights/workspaces/DefaultWorkspace-00000000-0000-0000-0000-0000000000aa-EJP",
+                  "securityGating": {
+                    "allowSecretAccess": false,
+                    "enabled": true
+                  },
+                  "securityMonitoring": {
+                    "enabled": true
+                  }
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.securityProfile.defender"
+              },
+              {
+                "after": null,
+                "before": {
+                  "enabled": false,
+                  "intervalHours": 0
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.securityProfile.imageCleaner"
+              },
+              {
+                "after": null,
+                "before": {
+                  "mode": "Disabled"
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.serviceMeshProfile"
+              },
+              {
+                "after": null,
+                "before": {
+                  "clientId": "msi"
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.servicePrincipalProfile"
+              },
+              {
+                "after": null,
+                "before": {
+                  "diskCSIDriver": {
+                    "enabled": true
+                  },
+                  "fileCSIDriver": {
+                    "enabled": true
+                  },
+                  "snapshotController": {
+                    "enabled": true
+                  }
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.storageProfile"
+              },
+              {
+                "after": null,
+                "before": "KubernetesOfficial",
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.supportPlan"
+              },
+              {
+                "after": null,
+                "before": {
+                  "adminUsername": "azureuser",
+                  "enableCSIProxy": true
+                },
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.windowsProfile"
+              },
+              {
+                "after": "1.36",
+                "before": null,
+                "changeType": "noEffect",
+                "children": [],
+                "path": "properties.agentPoolProfiles[0].orchestratorVersion"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.ContainerService/managedClusters",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-07-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "location": "japaneast",
+              "name": "redis-uq000000000000",
+              "properties": {
+                "highAvailability": "Enabled",
+                "minimumTlsVersion": "1.2",
+                "publicNetworkAccess": "Disabled"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "sku": {
+                "name": "Balanced_B0"
+              },
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Cache/redisEnterprise"
+            },
+            "before": {
+              "apiVersion": "2025-07-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "kind": "v2",
+              "location": "japaneast",
+              "name": "redis-uq000000000000",
+              "properties": {
+                "highAvailability": "Enabled",
+                "minimumTlsVersion": "1.2",
+                "publicNetworkAccess": "Disabled",
+                "redundancyMode": "ZR"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "sku": {
+                "name": "Balanced_B0"
+              },
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Cache/redisEnterprise"
+            },
+            "delta": [
+              {
+                "after": null,
+                "before": "v2",
+                "changeType": "delete",
+                "children": [],
+                "path": "kind"
+              },
+              {
+                "after": null,
+                "before": "ZR",
+                "changeType": "delete",
+                "children": [],
+                "path": "properties.redundancyMode"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Cache/redisEnterprise",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-07-15",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "kind": "functionapp,linux",
+              "location": "japaneast",
+              "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+              "properties": {
+                "afdEnabled": false,
+                "blockPathTraversal": false,
+                "clientAffinityEnabled": false,
+                "clientAffinityProxyEnabled": false,
+                "clientCertEnabled": false,
+                "clientCertMode": "Required",
+                "containerSize": 1536,
+                "dailyMemoryTimeQuota": 0,
+                "eligibleLogCategories": "FunctionAppLogs,AppServiceAuthenticationLogs,AppServiceAuditLogs,AppServiceIPSecAuditLogs",
+                "enabled": true,
+                "endToEndEncryptionEnabled": false,
+                "ftpUsername": "func-aks-chaos-lab-external-sli-eval-uq000000000000\\$func-aks-chaos-lab-external-sli-eval-uq000000000000",
+                "ftpsHostName": "ftps://waws-prod-example-001.ftp.azurewebsites.windows.net/site/wwwroot",
+                "functionAppConfig": {
+                  "deployment": {
+                    "storage": {
+                      "authentication": {
+                        "type": "SystemAssignedIdentity"
+                      },
+                      "type": "blobContainer",
+                      "value": "[format('{0}{1}', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Storage/storageAccounts/stakschaoslabevaluq00000', '2026-04-01').primaryEndpoints.blob, 'external-sli-package')]"
+                    }
+                  },
+                  "runtime": {
+                    "name": "python",
+                    "version": "3.14"
+                  },
+                  "scaleAndConcurrency": {
+                    "instanceMemoryMB": 2048,
+                    "maximumInstanceCount": 40
+                  },
+                  "siteUpdateStrategy": {
+                    "type": "Recreate"
+                  }
+                },
+                "functionsRuntimeAdminIsolationEnabled": false,
+                "hostNamesDisabled": false,
+                "httpsOnly": true,
+                "inFlightFeatures": [
+                  "SiteContainers"
+                ],
+                "inboundIpv6Address": "2001:db8::10",
+                "ipMode": "IPv4",
+                "jA4Forwarding": false,
+                "keyVaultReferenceIdentity": "SystemAssigned",
+                "maintenanceEnabled": false,
+                "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+                "outboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+                "outboundVnetRouting": {
+                  "allTraffic": false,
+                  "applicationTraffic": false,
+                  "backupRestoreTraffic": false,
+                  "contentShareTraffic": false,
+                  "imagePullTraffic": false,
+                  "managedIdentityTraffic": false
+                },
+                "platformVersion": "203.0.113.10",
+                "possibleInboundIpv6Addresses": "2001:db8::10",
+                "possibleOutboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+                "publicNetworkAccess": "Enabled",
+                "redundancyMode": "None",
+                "reserved": true,
+                "runtimeAvailabilityState": "Normal",
+                "scmSiteAlsoStopped": false,
+                "serverFarmId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/serverfarms/aspflex-aks-chaos-lab-external-sli-eval",
+                "siteConfig": {
+                  "acrUseManagedIdentityCreds": false,
+                  "alwaysOn": false,
+                  "appSettings": "*******",
+                  "clusteringEnabled": false,
+                  "ftpsState": "Disabled",
+                  "functionAppScaleLimit": 100,
+                  "http20Enabled": false,
+                  "localMySqlEnabled": false,
+                  "minTlsVersion": "1.2",
+                  "minimumElasticInstanceCount": 0,
+                  "netFrameworkVersion": "v4.6",
+                  "numberOfWorkers": 1,
+                  "webJobsEnabled": false
+                },
+                "siteScopedCertificatesEnabled": true,
+                "storageAccountRequired": false,
+                "storageRecoveryDefaultState": "Running",
+                "useQueryStringAffinity": false,
+                "virtualNetworkSubnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-func",
+                "webServerLoggingEnabled": false
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval",
+                "azd-service-name": "external-sli-publisher"
+              },
+              "type": "Microsoft.Web/sites"
+            },
+            "before": {
+              "apiVersion": "2026-07-15",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/sites/func-aks-chaos-lab-external-sli-eval-uq000000000000",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "kind": "functionapp,linux",
+              "location": "japaneast",
+              "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+              "properties": {
+                "afdEnabled": false,
+                "blockPathTraversal": false,
+                "clientAffinityEnabled": false,
+                "clientAffinityProxyEnabled": false,
+                "clientCertEnabled": false,
+                "clientCertMode": "Required",
+                "containerSize": 1536,
+                "dailyMemoryTimeQuota": 0,
+                "eligibleLogCategories": "FunctionAppLogs,AppServiceAuthenticationLogs,AppServiceAuditLogs,AppServiceIPSecAuditLogs",
+                "enabled": true,
+                "endToEndEncryptionEnabled": false,
+                "ftpUsername": "func-aks-chaos-lab-external-sli-eval-uq000000000000\\$func-aks-chaos-lab-external-sli-eval-uq000000000000",
+                "ftpsHostName": "ftps://waws-prod-example-001.ftp.azurewebsites.windows.net/site/wwwroot",
+                "functionAppConfig": {
+                  "deployment": {
+                    "storage": {
+                      "authentication": {
+                        "type": "SystemAssignedIdentity"
+                      },
+                      "type": "blobContainer",
+                      "value": "https://stakschaoslabevaluq00000.blob.core.windows.net/external-sli-package"
+                    }
+                  },
+                  "runtime": {
+                    "name": "python",
+                    "version": "3.14"
+                  },
+                  "scaleAndConcurrency": {
+                    "instanceMemoryMB": 2048,
+                    "maximumInstanceCount": 40
+                  },
+                  "siteUpdateStrategy": {
+                    "type": "Recreate"
+                  }
+                },
+                "functionsRuntimeAdminIsolationEnabled": false,
+                "hostNamesDisabled": false,
+                "httpsOnly": true,
+                "inFlightFeatures": [
+                  "SiteContainers"
+                ],
+                "inboundIpv6Address": "2001:db8::10",
+                "ipMode": "IPv4",
+                "jA4Forwarding": false,
+                "keyVaultReferenceIdentity": "SystemAssigned",
+                "maintenanceEnabled": false,
+                "name": "func-aks-chaos-lab-external-sli-eval-uq000000000000",
+                "outboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+                "outboundVnetRouting": {
+                  "allTraffic": false,
+                  "applicationTraffic": false,
+                  "backupRestoreTraffic": false,
+                  "contentShareTraffic": false,
+                  "imagePullTraffic": false,
+                  "managedIdentityTraffic": false
+                },
+                "platformVersion": "203.0.113.10",
+                "possibleInboundIpv6Addresses": "2001:db8::10",
+                "possibleOutboundIpv6Addresses": "2001:db8::20,2001:db8::21",
+                "publicNetworkAccess": "Enabled",
+                "redundancyMode": "None",
+                "reserved": true,
+                "runtimeAvailabilityState": "Normal",
+                "scmSiteAlsoStopped": false,
+                "serverFarmId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Web/serverfarms/aspflex-aks-chaos-lab-external-sli-eval",
+                "siteConfig": {
+                  "acrUseManagedIdentityCreds": false,
+                  "alwaysOn": false,
+                  "appSettings": "*******",
+                  "clusteringEnabled": false,
+                  "functionAppScaleLimit": 100,
+                  "http20Enabled": false,
+                  "minimumElasticInstanceCount": 0,
+                  "numberOfWorkers": 1,
+                  "webJobsEnabled": false
+                },
+                "siteScopedCertificatesEnabled": true,
+                "storageAccountRequired": false,
+                "storageRecoveryDefaultState": "Running",
+                "useQueryStringAffinity": false,
+                "virtualNetworkSubnetId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Network/virtualNetworks/vnet-aks-chaos-lab-eval/subnets/snet-func",
+                "webServerLoggingEnabled": false
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval",
+                "azd-service-name": "external-sli-publisher"
+              },
+              "type": "Microsoft.Web/sites"
+            },
+            "delta": [
+              {
+                "after": "[format('{0}{1}', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Storage/storageAccounts/stakschaoslabevaluq00000', '2026-04-01').primaryEndpoints.blob, 'external-sli-package')]",
+                "before": "https://stakschaoslabevaluq00000.blob.core.windows.net/external-sli-package",
+                "changeType": "modify",
+                "children": [],
+                "path": "properties.functionAppConfig.deployment.storage.value"
+              },
+              {
+                "after": "Disabled",
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "properties.siteConfig.ftpsState"
+              },
+              {
+                "after": false,
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "properties.siteConfig.localMySqlEnabled"
+              },
+              {
+                "after": "1.2",
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "properties.siteConfig.minTlsVersion"
+              },
+              {
+                "after": "v4.6",
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "properties.siteConfig.netFrameworkVersion"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Web/sites",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2024-11-30",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+              "name": "k8s-chaos-lab-chaos-app-sa",
+              "properties": {
+                "audiences": [
+                  "api://AzureADTokenExchange"
+                ],
+                "issuer": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval', '2026-05-02-preview').oidcIssuerProfile.issuerURL]",
+                "subject": "system:serviceaccount:chaos-lab:chaos-app-sa"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials"
+            },
+            "before": {
+              "apiVersion": "2024-11-30",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval/federatedIdentityCredentials/k8s-chaos-lab-chaos-app-sa",
+              "name": "k8s-chaos-lab-chaos-app-sa",
+              "properties": {
+                "audiences": [
+                  "api://AzureADTokenExchange"
+                ],
+                "issuer": "https://japaneast.oic.prod-aks.azure.com/00000000-0000-0000-0000-0000000000bb/00000000-0000-4000-8000-000000000003/",
+                "subject": "system:serviceaccount:chaos-lab:chaos-app-sa"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials"
+            },
+            "delta": [
+              {
+                "after": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval', '2026-05-02-preview').oidcIssuerProfile.issuerURL]",
+                "before": "https://japaneast.oic.prod-aks.azure.com/00000000-0000-0000-0000-0000000000bb/00000000-0000-4000-8000-000000000003/",
+                "changeType": "modify",
+                "children": [],
+                "path": "properties.issuer"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2020-02-02",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+              "kind": "web",
+              "location": "japaneast",
+              "name": "appi-aks-chaos-lab-eval",
+              "properties": {
+                "Application_Type": "web",
+                "AzureMonitorWorkspaceIngestionMode": "Enabled",
+                "AzureMonitorWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-app-aks-chaos-lab-eval",
+                "DataCollectionRuleResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/ai_appi-aks-chaos-lab-eval_00000000-0000-4000-8000-000000000004_managed/providers/Microsoft.Insights/dataCollectionRules/managed-appi-aks-chaos-lab-eval-dcr",
+                "Flow_Type": "Bluefield",
+                "IngestionMode": "LogAnalytics",
+                "OTLPLogsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Logs/otlp/v1/logs",
+                "OTLPMetricsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.metrics.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OtelMetrics/otlp/v1/metrics",
+                "OTLPTracesEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Traces/otlp/v1/traces",
+                "Request_Source": "rest",
+                "RetentionInDays": 90,
+                "WorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+                "publicNetworkAccessForIngestion": "Enabled",
+                "publicNetworkAccessForQuery": "Enabled"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/components"
+            },
+            "before": {
+              "apiVersion": "2020-02-02",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/components/appi-aks-chaos-lab-eval",
+              "kind": "web",
+              "location": "japaneast",
+              "name": "appi-aks-chaos-lab-eval",
+              "properties": {
+                "Application_Type": "web",
+                "AzureMonitorWorkspaceIngestionMode": "Enabled",
+                "AzureMonitorWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-app-aks-chaos-lab-eval",
+                "DataCollectionRuleResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/ai_appi-aks-chaos-lab-eval_00000000-0000-4000-8000-000000000004_managed/providers/Microsoft.Insights/dataCollectionRules/managed-appi-aks-chaos-lab-eval-dcr",
+                "IngestionMode": "LogAnalytics",
+                "OTLPLogsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Logs/otlp/v1/logs",
+                "OTLPMetricsEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.metrics.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OtelMetrics/otlp/v1/metrics",
+                "OTLPTracesEndpoint": "https://managed-appi-aks-chaos-lab-eval-dce-0000.japaneast-1.ingest.monitor.azure.com/dataCollectionRules/dcr-00000000000000000000000000000001/streams/Microsoft-OTLP-Traces/otlp/v1/traces",
+                "RetentionInDays": 90,
+                "WorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.OperationalInsights/workspaces/log-aks-chaos-lab-eval-uq000000000000",
+                "publicNetworkAccessForIngestion": "Enabled",
+                "publicNetworkAccessForQuery": "Enabled"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/components"
+            },
+            "delta": [
+              {
+                "after": "Bluefield",
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "properties.Flow_Type"
+              },
+              {
+                "after": "rest",
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "properties.Request_Source"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/components",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "potential",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-07-01",
+              "condition": "[not(empty(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId))]",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+              "name": "app",
+              "properties": {
+                "accessPolicyName": "default",
+                "user": {
+                  "objectId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId]"
+                }
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments"
+            },
+            "before": {
+              "apiVersion": "2025-07-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+              "name": "app",
+              "properties": {
+                "accessPolicyName": "default",
+                "user": {
+                  "objectId": "00000000-0000-4000-8000-000000000005"
+                }
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments"
+            },
+            "delta": [
+              {
+                "after": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId]",
+                "before": "00000000-0000-4000-8000-000000000005",
+                "changeType": "modify",
+                "children": [],
+                "path": "properties.user.objectId"
+              },
+              {
+                "after": "[not(empty(reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-chaos-app-eval', '2024-11-30').principalId))]",
+                "before": null,
+                "changeType": "create",
+                "children": [],
+                "path": "condition"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "potential",
+          "changeType": "delete",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Cache/redisEnterprise/redis-uq000000000000/databases/default/accessPolicyAssignments/app",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "notManaged",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": null,
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "modify",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2022-04-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+              "name": "00000000-0000-4000-8000-000000000006",
+              "properties": {
+                "principalId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval', '2024-11-30').principalId]",
+                "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.Authorization/roleAssignments"
+            },
+            "before": {
+              "apiVersion": "2022-04-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000006",
+              "name": "00000000-0000-4000-8000-000000000006",
+              "properties": {
+                "principalId": "00000000-0000-4000-8000-000000000007",
+                "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "type": "Microsoft.Authorization/roleAssignments"
+            },
+            "delta": [
+              {
+                "after": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-aks-chaos-lab-eval', '2024-11-30').principalId]",
+                "before": "00000000-0000-4000-8000-000000000007",
+                "changeType": "modify",
+                "children": [],
+                "path": "properties.principalId"
+              },
+              {
+                "after": "ServicePrincipal",
+                "before": null,
+                "changeType": "noEffect",
+                "children": [],
+                "path": "properties.principalType"
+              }
+            ]
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Authorization/roleAssignments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "potential",
+          "changeType": "delete",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000008",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "notManaged",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": null,
+          "symbolicName": null,
+          "type": "Microsoft.Authorization/roleAssignments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "potential",
+          "changeType": "delete",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleAssignments/00000000-0000-4000-8000-000000000009",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "notManaged",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": null,
+          "symbolicName": null,
+          "type": "Microsoft.Authorization/roleAssignments",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "unsupported",
+          "denyStatusChange": null,
+          "deploymentId": null,
+          "extension": null,
+          "id": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'))]",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "unknown",
+            "before": "unknown"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2022-04-01",
+              "id": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'))]",
+              "name": "[last(split(guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7'), '/'))]",
+              "properties": {
+                "principalId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"
+              },
+              "type": "Microsoft.Authorization/roleAssignments"
+            },
+            "before": null,
+            "delta": []
+          },
+          "symbolicName": null,
+          "type": "Microsoft.Authorization/roleAssignments",
+          "unsupportedReason": "Changes to the resource declared at 'properties.template.resources[4].properties.template.resources[6].properties.template.resources[0]' on line 1 and column 36927 cannot be analyzed because its resource ID or API version cannot be calculated until the deployment is under way. Please see https://aka.ms/WhatIfUnidentifiableResource for more guidance."
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "unsupported",
+          "denyStatusChange": null,
+          "deploymentId": null,
+          "extension": null,
+          "id": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'))]",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "unknown",
+            "before": "unknown"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2022-04-01",
+              "id": "[resourceId('00000000-0000-0000-0000-0000000000aa', 'rg-aks-chaos-lab-eval', 'Microsoft.Authorization/roleAssignments', guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'))]",
+              "name": "[last(split(guid('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval', reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId, '/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893'), '/'))]",
+              "properties": {
+                "principalId": "[reference('/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.App/agents/sre-aks-chaos-lab-eval', '2026-01-01', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Authorization/roleDefinitions/73c42c96-874c-492b-b04d-ab87d138a893"
+              },
+              "type": "Microsoft.Authorization/roleAssignments"
+            },
+            "before": null,
+            "delta": []
+          },
+          "symbolicName": null,
+          "type": "Microsoft.Authorization/roleAssignments",
+          "unsupportedReason": "Changes to the resource declared at 'properties.template.resources[4].properties.template.resources[6].properties.template.resources[1]' on line 1 and column 37237 cannot be analyzed because its resource ID or API version cannot be calculated until the deployment is under way. Please see https://aka.ms/WhatIfUnidentifiableResource for more guidance."
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "inapplicable",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2024-02-01-preview",
+              "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+              "name": "sg-aks-chaos-lab-eval-uq000000000000",
+              "properties": {
+                "displayName": "aks-chaos-lab eval",
+                "parent": {
+                  "resourceId": "/providers/Microsoft.Management/serviceGroups/00000000-0000-0000-0000-0000000000bb"
+                }
+              },
+              "type": "Microsoft.Management/serviceGroups"
+            },
+            "before": {
+              "apiVersion": "2024-02-01-preview",
+              "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+              "name": "sg-aks-chaos-lab-eval-uq000000000000",
+              "properties": {
+                "displayName": "aks-chaos-lab eval",
+                "parent": {
+                  "resourceId": "/providers/Microsoft.Management/serviceGroups/00000000-0000-0000-0000-0000000000bb"
+                }
+              },
+              "type": "Microsoft.Management/serviceGroups"
+            },
+            "delta": []
+          },
+          "symbolicName": null,
+          "type": "Microsoft.Management/serviceGroups",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-04-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+              "location": "japaneast",
+              "name": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Resources/resourceGroups"
+            },
+            "before": {
+              "apiVersion": "2025-04-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval",
+              "location": "japaneast",
+              "name": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Resources/resourceGroups"
+            },
+            "delta": []
+          },
+          "symbolicName": null,
+          "type": "Microsoft.Resources/resourceGroups",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2023-03-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+              "location": "japaneast",
+              "name": "app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+              "properties": {
+                "clusterName": "aks-aks-chaos-lab-eval",
+                "enabled": true,
+                "interval": "PT1M",
+                "rules": [
+                  {
+                    "enabled": true,
+                    "expression": "(histogram_quantile(0.95, sum by (cluster_name, le) (rate(envoy_cluster_external_upstream_rq_time_bucket{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m]))) / 1000) or on(cluster_name) (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)",
+                    "record": "gateway:chaos_app:http_request_duration:p95"
+                  },
+                  {
+                    "enabled": true,
+                    "expression": "(sum by (cluster_name) (rate(envoy_cluster_upstream_rq{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\",response_code=~\"5..\"}[5m])) or (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)) / clamp_min(sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])), 1e-9)",
+                    "record": "gateway:chaos_app:http_error_rate:ratio"
+                  }
+                ],
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+                ]
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.AlertsManagement/prometheusRuleGroups"
+            },
+            "before": {
+              "apiVersion": "2023-03-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.AlertsManagement/prometheusRuleGroups/app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+              "location": "japaneast",
+              "name": "app-slo-recording-rules-group-aks-aks-chaos-lab-eval",
+              "properties": {
+                "clusterName": "aks-aks-chaos-lab-eval",
+                "enabled": true,
+                "interval": "PT1M",
+                "rules": [
+                  {
+                    "enabled": true,
+                    "expression": "(histogram_quantile(0.95, sum by (cluster_name, le) (rate(envoy_cluster_external_upstream_rq_time_bucket{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m]))) / 1000) or on(cluster_name) (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)",
+                    "record": "gateway:chaos_app:http_request_duration:p95"
+                  },
+                  {
+                    "enabled": true,
+                    "expression": "(sum by (cluster_name) (rate(envoy_cluster_upstream_rq{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\",response_code=~\"5..\"}[5m])) or (sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])) * 0)) / clamp_min(sum by (cluster_name) (rate(envoy_cluster_upstream_rq_completed{cluster_name=~\"outbound\\\\|80\\\\|\\\\|chaos-app.*\"}[5m])), 1e-9)",
+                    "record": "gateway:chaos_app:http_error_rate:ratio"
+                  }
+                ],
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ContainerService/managedClusters/aks-aks-chaos-lab-eval"
+                ]
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.AlertsManagement/prometheusRuleGroups"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.AlertsManagement/prometheusRuleGroups",
+          "unsupportedReason": null
+        }
+      ]
+    }
+  }
+}

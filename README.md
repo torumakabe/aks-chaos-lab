@@ -71,6 +71,7 @@ graph TD
 - Azure CLI + Bicep extension
 - `kubectl`
 - Python 3.14+ + [`uv`](https://github.com/astral-sh/uv)
+- スキル評価（`evals/`）を実行する場合は Node.js 22.15.0+、`@microsoft/vally-cli`（`vally`）、GitHub Copilot CLI（詳細は [docs/deployment.md](docs/deployment.md#スキル評価evals)）
 - `azd up` 実行 identity に、サブスクリプション スコープの **Owner**、または **Contributor** + **User Access Administrator**
 - Azure Monitor SLI を有効化する場合は、Service Group スコープの追加権限
 - 事前登録が必要なプレビュー機能: `AKS-AddonAutoscalingPreview`
@@ -143,6 +144,7 @@ infra/sli/           Azure Monitor SLI layer
 k8s/apps/chaos-app/  chaos-app Kubernetes manifests
 k8s/observability/   Prometheus / Container Insights related manifests
 docs/adr/            Architecture Decision Records
+evals/               Copilot スキル評価（Vally）の定義と匿名化済みフィクスチャ
 .github/agents/      コーディングエージェント定義
 .github/hooks/       Copilot CLI postToolUse 用 lint/format フィードバック
 ```

@@ -1,0 +1,1241 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Resources/deploymentStacksWhatIfResults/whatif-azd-stack-eval-sli-adcabaff3d2e",
+  "name": "whatif-azd-stack-eval-sli-adcabaff3d2e",
+  "type": "Microsoft.Resources/deploymentStacksWhatIfResults",
+  "properties": {
+    "actionOnUnmanage": {
+      "managementGroups": "delete",
+      "resourceGroups": "delete",
+      "resources": "delete",
+      "resourcesWithoutDeleteSupport": "fail"
+    },
+    "denySettings": {
+      "applyToChildScopes": false,
+      "excludedActions": [],
+      "excludedPrincipals": [],
+      "mode": "none"
+    },
+    "deploymentStackResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/providers/Microsoft.Resources/deploymentStacks/azd-stack-eval-sli",
+    "deploymentStackLastModified": "2026-11-19T06:41:36+00:00",
+    "diagnostics": [],
+    "error": null,
+    "provisioningState": "succeeded",
+    "retentionInterval": "1:00:00",
+    "changes": {
+      "denySettingsChange": {
+        "after": {
+          "applyToChildScopes": false,
+          "excludedActions": [],
+          "excludedPrincipals": [],
+          "mode": "None"
+        },
+        "before": {
+          "applyToChildScopes": false,
+          "excludedActions": [],
+          "excludedPrincipals": [],
+          "mode": "None"
+        },
+        "delta": []
+      },
+      "deploymentScopeChange": null,
+      "resourceChanges": [
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "inapplicable",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-03-01-preview",
+              "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "name": "availability-uq000000000000",
+              "properties": {
+                "baselineProperties": {
+                  "baseline": {
+                    "evaluationCalculationType": "RollingDays",
+                    "evaluationPeriodDays": 7,
+                    "value": 99
+                  }
+                },
+                "category": "Availability",
+                "description": "Request-based Availability SLI for external Azure Functions probe results.",
+                "destinationAmwAccounts": [
+                  {
+                    "identity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                    "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                  }
+                ],
+                "destinationMetrics": [
+                  {
+                    "metricName": "availability-uq000000000000:Good",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "availability-uq000000000000:Total",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "availability-uq000000000000:Value",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  }
+                ],
+                "enableAlert": true,
+                "evaluationType": "RequestBased",
+                "executionState": {
+                  "state": "Running"
+                },
+                "sliProperties": {
+                  "goodSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "metricName": "chaos_app_external_availability_good",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  },
+                  "totalSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "metricName": "chaos_app_external_availability_total",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "streamingRuleId": "00000000-0000-0000-0000-0000000000bb_global_00000000-0000-4000-8000-000000000010",
+                "streamingRuleLastUpdatedTimestamp": "2026-11-19T06:41:04.38907Z"
+              },
+              "type": "Microsoft.Monitor/slis"
+            },
+            "before": {
+              "apiVersion": "2025-03-01-preview",
+              "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "name": "availability-uq000000000000",
+              "properties": {
+                "baselineProperties": {
+                  "baseline": {
+                    "evaluationCalculationType": "RollingDays",
+                    "evaluationPeriodDays": 7,
+                    "value": 99
+                  }
+                },
+                "category": "Availability",
+                "description": "Request-based Availability SLI for external Azure Functions probe results.",
+                "destinationAmwAccounts": [
+                  {
+                    "identity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                    "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                  }
+                ],
+                "destinationMetrics": [
+                  {
+                    "metricName": "availability-uq000000000000:Good",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "availability-uq000000000000:Total",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "availability-uq000000000000:Value",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  }
+                ],
+                "enableAlert": true,
+                "evaluationType": "RequestBased",
+                "executionState": {
+                  "state": "Running"
+                },
+                "sliProperties": {
+                  "goodSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "metricName": "chaos_app_external_availability_good",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  },
+                  "totalSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "metricName": "chaos_app_external_availability_total",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "streamingRuleId": "00000000-0000-0000-0000-0000000000bb_global_00000000-0000-4000-8000-000000000010",
+                "streamingRuleLastUpdatedTimestamp": "2026-11-19T06:41:04.38907Z"
+              },
+              "type": "Microsoft.Monitor/slis"
+            },
+            "delta": []
+          },
+          "symbolicName": null,
+          "type": "Microsoft.Monitor/slis",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "inapplicable",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2025-03-01-preview",
+              "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "name": "latency-uq000000000000",
+              "properties": {
+                "baselineProperties": {
+                  "baseline": {
+                    "evaluationCalculationType": "RollingDays",
+                    "evaluationPeriodDays": 7,
+                    "value": 95
+                  }
+                },
+                "category": "Latency",
+                "description": "Request-based Latency SLI for external Azure Functions probe duration. The good signal selects the bucket whose `le` label matches latencyThresholdLe.",
+                "destinationAmwAccounts": [
+                  {
+                    "identity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                    "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                  }
+                ],
+                "destinationMetrics": [
+                  {
+                    "metricName": "latency-uq000000000000:Good",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "latency-uq000000000000:Total",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "latency-uq000000000000:Value",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  }
+                ],
+                "enableAlert": true,
+                "evaluationType": "RequestBased",
+                "executionState": {
+                  "state": "Running"
+                },
+                "sliProperties": {
+                  "goodSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "filters": [
+                          {
+                            "dimensionName": "le",
+                            "operator": "eq",
+                            "value": "1"
+                          }
+                        ],
+                        "metricName": "chaos_app_external_latency_good",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  },
+                  "totalSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "metricName": "chaos_app_external_latency_total",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "streamingRuleId": "00000000-0000-0000-0000-0000000000bb_global_00000000-0000-4000-8000-000000000011",
+                "streamingRuleLastUpdatedTimestamp": "2026-11-19T06:41:06.4226818Z"
+              },
+              "type": "Microsoft.Monitor/slis"
+            },
+            "before": {
+              "apiVersion": "2025-03-01-preview",
+              "id": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "name": "latency-uq000000000000",
+              "properties": {
+                "baselineProperties": {
+                  "baseline": {
+                    "evaluationCalculationType": "RollingDays",
+                    "evaluationPeriodDays": 7,
+                    "value": 95
+                  }
+                },
+                "category": "Latency",
+                "description": "Request-based Latency SLI for external Azure Functions probe duration. The good signal selects the bucket whose `le` label matches latencyThresholdLe.",
+                "destinationAmwAccounts": [
+                  {
+                    "identity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                    "resourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                  }
+                ],
+                "destinationMetrics": [
+                  {
+                    "metricName": "latency-uq000000000000:Good",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "latency-uq000000000000:Total",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  },
+                  {
+                    "metricName": "latency-uq000000000000:Value",
+                    "metricNamespace": "sg-aks-chaos-lab-eval-uq000000000000"
+                  }
+                ],
+                "enableAlert": true,
+                "evaluationType": "RequestBased",
+                "executionState": {
+                  "state": "Running"
+                },
+                "sliProperties": {
+                  "goodSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "filters": [
+                          {
+                            "dimensionName": "le",
+                            "operator": "eq",
+                            "value": "1"
+                          }
+                        ],
+                        "metricName": "chaos_app_external_latency_good",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  },
+                  "totalSignals": {
+                    "signalFormula": "A",
+                    "signalSources": [
+                      {
+                        "metricName": "chaos_app_external_latency_total",
+                        "metricNamespace": "customdefault",
+                        "signalSourceId": "A",
+                        "sourceAmwAccountManagedIdentity": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval",
+                        "sourceAmwAccountResourceId": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval",
+                        "spatialAggregation": {
+                          "dimensions": [
+                            "environment",
+                            "service",
+                            "test"
+                          ],
+                          "type": "Sum"
+                        },
+                        "temporalAggregation": {
+                          "type": "Sum"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "streamingRuleId": "00000000-0000-0000-0000-0000000000bb_global_00000000-0000-4000-8000-000000000011",
+                "streamingRuleLastUpdatedTimestamp": "2026-11-19T06:41:06.4226818Z"
+              },
+              "type": "Microsoft.Monitor/slis"
+            },
+            "delta": []
+          },
+          "symbolicName": null,
+          "type": "Microsoft.Monitor/slis",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricAlerts/SLI baseline alert for availability-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI baseline alert for availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI baseline alert for availability-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliBaselineCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) >= 10080 and sum(sum_over_time(chaos_app_external_availability_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) / sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) * 100 < 99"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "evaluationPeriodDays": "7",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000",
+                  "targetPercent": "99"
+                },
+                "description": "SLI baseline alert for availability-uq000000000000",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "before": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI baseline alert for availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI baseline alert for availability-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliBaselineCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) >= 10080 and sum(sum_over_time(chaos_app_external_availability_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) / sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) * 100 < 99"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "evaluationPeriodDays": "7",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000",
+                  "targetPercent": "99"
+                },
+                "description": "SLI baseline alert for availability-uq000000000000",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/metricAlerts",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricAlerts/SLI baseline alert for latency-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI baseline alert for latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI baseline alert for latency-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliBaselineCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) >= 10080 and sum(sum_over_time(chaos_app_external_latency_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\",le=\"1\"}[7d])) / sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) * 100 < 95"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "evaluationPeriodDays": "7",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000",
+                  "targetPercent": "95"
+                },
+                "description": "SLI baseline alert for latency-uq000000000000",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "before": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI baseline alert for latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI baseline alert for latency-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliBaselineCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) >= 10080 and sum(sum_over_time(chaos_app_external_latency_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\",le=\"1\"}[7d])) / sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[7d])) * 100 < 95"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "evaluationPeriodDays": "7",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000",
+                  "targetPercent": "95"
+                },
+                "description": "SLI baseline alert for latency-uq000000000000",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/metricAlerts",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricAlerts/SLI long-window alert for availability-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI long-window alert for availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI long-window alert for availability-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliLongWindowBurnRateCriterion",
+                      "query": "(sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) - sum(sum_over_time(chaos_app_external_availability_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h]))) / sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) * 100 / 1 >= 6"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "burnRate": "6",
+                  "lookbackHours": "6",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000"
+                },
+                "description": "SLI long-window alert for availability-uq000000000000. Burn rate threshold: 6 over the last 6 hour(s).",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "before": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI long-window alert for availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI long-window alert for availability-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliLongWindowBurnRateCriterion",
+                      "query": "(sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) - sum(sum_over_time(chaos_app_external_availability_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h]))) / sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) * 100 / 1 >= 6"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "burnRate": "6",
+                  "lookbackHours": "6",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000"
+                },
+                "description": "SLI long-window alert for availability-uq000000000000. Burn rate threshold: 6 over the last 6 hour(s).",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/metricAlerts",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricAlerts/SLI long-window alert for latency-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI long-window alert for latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI long-window alert for latency-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliLongWindowBurnRateCriterion",
+                      "query": "(sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) - sum(sum_over_time(chaos_app_external_latency_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\",le=\"1\"}[6h]))) / sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) * 100 / 5 >= 6"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "burnRate": "6",
+                  "lookbackHours": "6",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000"
+                },
+                "description": "SLI long-window alert for latency-uq000000000000. Burn rate threshold: 6 over the last 6 hour(s).",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "before": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI long-window alert for latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI long-window alert for latency-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliLongWindowBurnRateCriterion",
+                      "query": "(sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) - sum(sum_over_time(chaos_app_external_latency_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\",le=\"1\"}[6h]))) / sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[6h])) * 100 / 5 >= 6"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "burnRate": "6",
+                  "lookbackHours": "6",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000"
+                },
+                "description": "SLI long-window alert for latency-uq000000000000. Burn rate threshold: 6 over the last 6 hour(s).",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/metricAlerts",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricAlerts/SLI short-window alert for availability-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI short-window alert for availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI short-window alert for availability-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliShortWindowFailureCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[15m])) - sum(sum_over_time(chaos_app_external_availability_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[15m])) >= 5"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "failedProbeThreshold": "5",
+                  "lookbackMinutes": "15",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000"
+                },
+                "description": "SLI short-window alert for availability-uq000000000000. At least 5 failed probe windows in the last 15 minutes.",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "before": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI short-window alert for availability-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI short-window alert for availability-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliShortWindowFailureCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_availability_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[15m])) - sum(sum_over_time(chaos_app_external_availability_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[15m])) >= 5"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "failedProbeThreshold": "5",
+                  "lookbackMinutes": "15",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/availability-uq000000000000"
+                },
+                "description": "SLI short-window alert for availability-uq000000000000. At least 5 failed probe windows in the last 15 minutes.",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/metricAlerts",
+          "unsupportedReason": null
+        },
+        {
+          "apiVersion": null,
+          "changeCertainty": "definite",
+          "changeType": "noChange",
+          "denyStatusChange": {
+            "after": "none",
+            "before": "none"
+          },
+          "deploymentId": null,
+          "extension": null,
+          "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricAlerts/SLI short-window alert for latency-uq000000000000",
+          "identifiers": null,
+          "managementStatusChange": {
+            "after": "managed",
+            "before": "managed"
+          },
+          "resourceConfigurationChanges": {
+            "after": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI short-window alert for latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI short-window alert for latency-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliShortWindowFailureCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[15m])) - sum(sum_over_time(chaos_app_external_latency_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\",le=\"1\"}[15m])) >= 5"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "failedProbeThreshold": "5",
+                  "lookbackMinutes": "15",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000"
+                },
+                "description": "SLI short-window alert for latency-uq000000000000. At least 5 failed probe windows in the last 15 minutes.",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "before": {
+              "apiVersion": "2026-01-01",
+              "id": "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Insights/metricalerts/SLI short-window alert for latency-uq000000000000",
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-aks-chaos-lab-sli-eval": {}
+                }
+              },
+              "location": "japaneast",
+              "name": "SLI short-window alert for latency-uq000000000000",
+              "properties": {
+                "criteria": {
+                  "allOf": [
+                    {
+                      "criterionType": "StaticThresholdCriterion",
+                      "name": "SliShortWindowFailureCriterion",
+                      "query": "sum(sum_over_time(chaos_app_external_latency_total{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\"}[15m])) - sum(sum_over_time(chaos_app_external_latency_good{environment=\"eval\",service=\"chaos-app\",test=\"avail-aks-chaos-lab-eval-uq000000000000\",le=\"1\"}[15m])) >= 5"
+                    }
+                  ],
+                  "failingPeriods": {
+                    "for": "PT1M"
+                  },
+                  "odata.type": "Microsoft.Azure.Monitor.PromQLCriteria"
+                },
+                "customProperties": {
+                  "failedProbeThreshold": "5",
+                  "lookbackMinutes": "15",
+                  "serviceGroupId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000",
+                  "sliId": "/providers/Microsoft.Management/serviceGroups/sg-aks-chaos-lab-eval-uq000000000000/providers/Microsoft.Monitor/slis/latency-uq000000000000"
+                },
+                "description": "SLI short-window alert for latency-uq000000000000. At least 5 failed probe windows in the last 15 minutes.",
+                "enabled": true,
+                "evaluationFrequency": "PT1M",
+                "resolveConfiguration": {
+                  "autoResolved": true,
+                  "timeToResolve": "PT2M"
+                },
+                "scopes": [
+                  "/subscriptions/00000000-0000-0000-0000-0000000000aa/resourceGroups/rg-aks-chaos-lab-eval/providers/Microsoft.Monitor/accounts/amw-aks-chaos-lab-eval"
+                ],
+                "severity": 3,
+                "targetResourceType": "microsoft.monitor/accounts"
+              },
+              "resourceGroup": "rg-aks-chaos-lab-eval",
+              "tags": {
+                "azd-env-name": "eval"
+              },
+              "type": "Microsoft.Insights/metricAlerts"
+            },
+            "delta": []
+          },
+          "resourceGroup": "rg-aks-chaos-lab-eval",
+          "symbolicName": null,
+          "type": "Microsoft.Insights/metricAlerts",
+          "unsupportedReason": null
+        }
+      ]
+    }
+  }
+}

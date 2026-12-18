@@ -12,6 +12,7 @@
 - `kubectl`
 - Python 3.14+ + [`uv`](https://github.com/astral-sh/uv)
 - リポジトリ全体の QA を実行する場合は Docker と GitHub CLI + `gh-aw` extension
+- スキル評価（`evals/`）を実行する場合は Node.js 22.15.0+、`@microsoft/vally-cli`（`vally`）、GitHub Copilot CLI と GitHub サインイン（Copilot App の Canvas を使う場合は `eval@github-copilot-evals` プラグイン）
 
 ## 必要なロール
 
@@ -740,6 +741,29 @@ INTEGRATION_TEST_URL="http://$(azd env get-value AZURE_INGRESS_FQDN)" \
 $env:INTEGRATION_TEST_URL = "http://$(azd env get-value AZURE_INGRESS_FQDN)"
 uv run --no-project "${PWD}/scripts/tasks.py" test-integration
 ```
+
+### スキル評価（Evals）
+
+`evals/` 配下には、GitHub Copilot スキルの振る舞いを検証する `.eval.yaml` 定義と匿名化済みフィクスチャを置いています。評価実行時はモデルを呼び出して AI クレジットを消費するため、CI と `scripts/tasks.py qa` には含めず、スキルの変更時などに手動で実行します。
+
+実行には次のツールと認証が必要です。
+
+- **Node.js**: 22.15.0 以上のスタンドアロンバイナリ（Copilot App の Evals プラグインは `mise` などの shim を自動検出で拒否するため、Canvas 利用時は実体バイナリのパスを指定する）
+- **`@microsoft/vally-cli`（`vally`）**: 評価ランナー（`0.23.0` で検証済み）
+- **GitHub Copilot CLI と GitHub サインイン**: `vally` が要求する Copilot SDK protocol バージョンに一致する版（`vally 0.23.0` は protocol v4 対応版が必要）
+- **`eval@github-copilot-evals` プラグイン（任意）**: Copilot App の `copilot-evals` Canvas から検証、実行、結果閲覧を行う場合に `github/evals` マーケットプレースから導入する
+
+CLI から定義の静的検証と単体実行を行う例は次のとおりです。
+
+```bash
+# 定義の静的検証
+vally lint -e evals/bicep-what-if-analysis/real-sli-nochange.eval.yaml --strict
+
+# 単体実行（既定の出力先 ./vally-results と .copilot/evals/ は .gitignore 対象）
+vally eval -e evals/bicep-what-if-analysis/real-sli-nochange.eval.yaml
+```
+
+Copilot App の Canvas で実行する場合は、ランナー設定（Advanced）で Node.js と `@microsoft/vally-cli` の実体パスを指定し、Copilot CLI 欄は空欄のまま `vally` 同梱ランタイムを使います。worktree セッション（`~/.copilot/copilot-worktrees/...`）では、プラグイン側のパス判定によりチャット経由のネイティブツール（`run_eval` 等）が失敗するため、Canvas からワークツリーフォルダを明示選択するか、`~/.copilot` 外の `branch` セッションを使います。背景と解消条件は [workarounds.md §D-17](workarounds.md#d-17-copilot-app-の-worktree-セッションで-evals-チャットツールが未接続扱いになる) を参照してください。
 
 ## 負荷テスト
 
