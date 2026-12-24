@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-ARM_API_VERSION = "2026-01-01"
+ARM_API_VERSION = "2026-11-01-preview"
 DATA_PLANE_AUDIENCE = "https://azuresre.dev"
 APP_NAME = "aks-chaos-lab"
 PLAN_TITLE_FILTERS = {

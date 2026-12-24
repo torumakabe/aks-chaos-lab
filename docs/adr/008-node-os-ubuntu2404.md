@@ -57,7 +57,7 @@ osSKU: 'Ubuntu2404'
 
 本 ADR 適用時（2026-04-24）は、Decision に記載した Blue-Green 設定に加えて `drainTimeoutInMinutes: 30` を使用し、2 台のノードを1バッチで置換した。
 
-この適用では VMSS と agentPool 名を維持したまま、同一 VMSS の capacity が2台から4台へ増加した。Green の2台が Ready になった後、旧インスタンスの削除により2台へ戻った。[公式ドキュメントの「parallel green pool」](https://learn.microsoft.com/azure/aks/upgrade-aks-cluster#blue-green-node-pool-upgrades)は VMSS レベルの実装を明示しておらず、この観測を他の構成や将来の実装に対する保証とはしない。
+この適用では VMSS と agentPool 名を維持したまま、同一 VMSS の capacity が2台から4台へ増加した。Green の2台が Ready になった後、旧インスタンスの削除により2台へ戻った。[Blue-Green アップグレードの公式ドキュメント](https://learn.microsoft.com/azure/aks/blue-green-node-pool-upgrade)は VMSS レベルの実装を明示しておらず、この観測を他の構成や将来の実装に対する保証とはしない。
 
 Green サージ開始から旧インスタンス削除完了までは約95分、`provisioningState: Succeeded` までは約100分だった。当時は、設定した soak 合計75分との差を drain と VMSS scale-in の所要時間と解釈し、設定どおりの soak と整合すると評価した。所要時間の見積もりには、soak 以外の処理時間も必要である。
 
