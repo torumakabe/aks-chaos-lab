@@ -21,7 +21,7 @@
 | uv本体のpin | Renovate（custom manager + dockerfileを1 PRへ集約、公開後の保留期間つき） | `check-uv-version` |
 | actionlint、kubeconform、Renovate validator image | Renovate（custom manager。Renovate validator imageの更新は週1回） | `check-version-pins`、`check-renovate-config` |
 | Chaos Mesh Helm chart | Renovate（custom manager） | `check-version-pins`、`validate-helm-values` |
-| Bicep CLI | Renovate（custom manager） | `build-bicep` |
+| Bicep CLI | Renovate（custom manager。`ci.yml`の`BICEP_VERSION`をローカルの`build-bicep`も使う） | `build-bicep` |
 | Lefthook | 保守者が`update-lefthook-pin`を実行 | `check-version-pins`、`test-hooks` |
 | azd minimum version range | Renovate（custom manager、公開後の保留期間つき） | `check-version-pins`（構文と座標数） |
 | Azure Functions extension bundleのsupport範囲 | `review-repo full`の意味評価 | `check-version-pins`（構文と座標数）、`repository-freshness-checker` |

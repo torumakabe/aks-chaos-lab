@@ -701,6 +701,8 @@ Bicep（base と sli の両 layer）:
 uv run --no-project "${PWD}/scripts/tasks.py" build-bicep
 ```
 
+`build-bicep` は Azure CLI を使わず、`.github/workflows/ci.yml` の `BICEP_VERSION` と同じ版の Bicep CLI でビルドします。初回は GitHub Releases から該当 OS 向けのバイナリを取得し、公開された SHA-256 と照合して worktree の `.tools/bicep/<version>/` に保存します。2 回目以降は保存済みのバイナリを使います。
+
 Git hooks:
 
 ```bash
