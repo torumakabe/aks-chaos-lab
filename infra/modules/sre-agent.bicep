@@ -68,8 +68,9 @@ module systemAssignedTargetRoleAssignments './sre-agent-role-assignments.bicep' 
   }
 }
 
+// 公開仕様がないため、プロパティは公式テンプレートに合わせる: https://github.com/microsoft/sre-agent/blob/main/sreagent-templates/bicep/agent-core.bicep
 #disable-next-line BCP081
-resource sreAgent 'Microsoft.App/agents@2026-01-01' = {
+resource sreAgent 'Microsoft.App/agents@2026-11-01-preview' = {
   name: agentName
   location: location
   tags: tags

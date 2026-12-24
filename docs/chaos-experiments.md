@@ -39,7 +39,7 @@ kubectl get events --namespace chaos-testing --sort-by=.lastTimestamp
 Helm は chart の upgrade 時に CRD を更新しません。Chaos Mesh の chart 版を変更するときだけ、更新先の版の CRD bundle を適用してから Helm release を更新してください。同じ chart 版の再デプロイでは CRD の適用は不要です。
 
 ```bash
-VERSION=2.8.8 # azure.yaml の chart version と一致させる
+VERSION=2.8.10 # azure.yaml の chart version と一致させる
 set -o pipefail
 curl -fsSL "https://mirrors.chaos-mesh.org/v${VERSION}/crd.yaml" | kubectl apply --server-side -f -
 azd deploy chaos-mesh
