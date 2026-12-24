@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import importlib.util
 import json
 import subprocess
@@ -32,6 +33,7 @@ def load_tasks() -> ModuleType:
 
 tasks = load_tasks()
 real_probe_review_tool = tasks.probe_review_tool
+real_require_unsandboxed_docker_socket = tasks.require_unsandboxed_docker_socket
 
 
 @pytest.fixture(autouse=True)
@@ -39,6 +41,7 @@ def assume_review_tools_pass_preflight(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(tasks, "probe_review_tool", lambda _tool: None)
+    monkeypatch.setattr(tasks, "require_unsandboxed_docker_socket", lambda: None)
     monkeypatch.setattr(
         tasks, "user_uv_config_path", lambda: tmp_path / "missing-uv.toml"
     )
@@ -73,6 +76,73 @@ def review_command_stub(
         return subprocess.CompletedProcess(args, 0)
 
     return run_check
+
+
+class FakeDockerSocket:
+    def __init__(self, error: int | None) -> None:
+        self.error = error
+
+    def __enter__(self) -> FakeDockerSocket:
+        return self
+
+    def __exit__(self, *_args: object) -> None:
+        return None
+
+    def connect(self, path: str) -> None:
+        if self.error is not None:
+            raise OSError(self.error, "connect failed", path)
+
+
+@pytest.mark.parametrize(
+    ("error", "denied"),
+    (
+        (errno.EPERM, True),
+        (errno.EACCES, False),
+        (errno.ENOENT, False),
+        (errno.ECONNREFUSED, False),
+        (None, False),
+    ),
+)
+def test_only_a_sandbox_denial_of_the_docker_socket_stops_the_task(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: int | None,
+    denied: bool,
+) -> None:
+    monkeypatch.delenv("DOCKER_HOST", raising=False)
+    monkeypatch.setattr(tasks.sys, "platform", "darwin")
+    monkeypatch.setattr(tasks.socket, "AF_UNIX", 1, raising=False)
+    monkeypatch.setattr(tasks.socket, "socket", lambda *_args: FakeDockerSocket(error))
+
+    if denied:
+        with pytest.raises(SystemExit) as stopped:
+            real_require_unsandboxed_docker_socket()
+        assert stopped.value.code == 1
+        assert capsys.readouterr().err == (
+            "dial unix /var/run/docker.sock: connect: operation not permitted\n"
+        )
+    else:
+        real_require_unsandboxed_docker_socket()
+        assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("target", ("lint-k8s", "lint-workflows", "review-repo-full"))
+def test_docker_socket_denial_stops_before_any_check_runs(
+    monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    def deny() -> None:
+        raise SystemExit(1)
+
+    def unexpected(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("a check ran after the Docker socket was denied")
+
+    monkeypatch.setattr(tasks, "require_unsandboxed_docker_socket", deny)
+    monkeypatch.setattr(tasks, "target_check_docker", lambda: None)
+    monkeypatch.setattr(tasks, "run", unexpected)
+    monkeypatch.setattr(tasks, "run_fast_review_checks", unexpected)
+
+    with pytest.raises(SystemExit):
+        tasks.TARGETS[target]()
 
 
 def test_review_targets_are_registered() -> None:

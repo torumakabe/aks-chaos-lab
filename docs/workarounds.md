@@ -193,3 +193,11 @@ Stack の `state` が `succeeded`、対象リソースの `status` が `managed`
 - **追跡**: [github/evals#18](https://github.com/github/evals/issues/18)
 - **解消条件**: `eval@github-copilot-evals` プラグイン側で `~/.copilot/copilot-worktrees/<repo>/<worktree>` がローカルプロジェクトフォルダとして受理されるようになる。
 - **確認方法**: 更新後の `eval@github-copilot-evals` プラグインを導入した Copilot App の worktree セッションで、Canvas の `follow_context` およびチャット側の `run_eval` が `not attached to a project folder` エラーなしで対象 eval を解決できることを確認する。
+
+### D-18. Copilot のサンドボックスで Docker 29 のソケット拒否が検知されない
+
+- **対象範囲**: macOS の Copilot サンドボックスで `lint-k8s`、`lint-workflows`、`review-repo-full` を実行する場合。
+- **対応**: 各 task の先頭で `scripts/tasks.py` の `require_unsandboxed_docker_socket` が `/var/run/docker.sock` へ接続する。`EPERM` で拒否された場合だけ、Copilot が認識できる `dial unix <path>: connect: ...` 形式のエラーを出力して終了する。Copilot はこの出力を基に、サンドボックス外での再実行の承認へ進む。承認されなければ task は失敗し、`review-repo-full` は他の検査も実行しない。`DOCKER_HOST` を設定した場合は確認しない。
+- **理由**: Copilot CLI（`1.0.129-4` で確認）は `dial unix` を含むエラーからソケットの拒否を検知する。Docker 29 のエラー文はこの文字列を含まないため、承認へ進まずに失敗する。
+- **解消条件**: Copilot が Docker 29 のソケット拒否を検知し、サンドボックス外での再実行の承認へ進むようになる。
+- **確認方法**: Docker のソケットを許可していないサンドボックスで `docker ps` を実行し、サンドボックス外で再実行されることを確認する。解消後は関数、3つの呼び出し、対応するテストを削除する。

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import codecs
+import errno
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ import platform
 import re
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -69,6 +71,7 @@ API_DIR = SRC / "api"
 PUBLISHER_DIR = SRC / "external-sli-publisher"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ACTIONLINT_IMAGE = "rhysd/actionlint:1.7.12"
+DOCKER_SOCKET = "/var/run/docker.sock"
 KUBECONFORM_IMAGE = "ghcr.io/yannh/kubeconform:v0.8.0"
 HELM_VERSION = "v4.2.4"
 K8S_VERSION = "1.36.0"
@@ -1292,6 +1295,7 @@ def target_review_repo_full(
     structured results for semantic evaluation
     instead of repeating any check.
     """
+    require_unsandboxed_docker_socket()
     print_step("Running full repository review")
     results = run_fast_review_checks()
     results.extend(run_review_checks(FULL_REVIEW_CHECKS))
@@ -1437,6 +1441,7 @@ def target_validate_bicep_parameters() -> None:
 
 def target_lint_k8s() -> None:
     target_check_docker()
+    require_unsandboxed_docker_socket()
     manifest_paths = sorted(
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "k8s").rglob("*")
@@ -1521,6 +1526,7 @@ def target_qa_platform() -> None:
 
 def target_lint_workflows() -> None:
     target_check_docker()
+    require_unsandboxed_docker_socket()
     print_step("Linting GitHub Actions workflows")
     run(
         [
@@ -1557,6 +1563,28 @@ def target_qa() -> None:
 
 def target_check_docker() -> None:
     require_command("docker")
+
+
+def require_unsandboxed_docker_socket() -> None:
+    """Fail in a form that lets Copilot offer to rerun outside its sandbox.
+
+    Copilot does not recognize the error Docker 29 prints when the macOS sandbox
+    denies its socket. See D-18 in docs/workarounds.md for the removal condition.
+    """
+    if sys.platform != "darwin" or os.environ.get("DOCKER_HOST"):
+        return
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        try:
+            client.connect(DOCKER_SOCKET)
+        except OSError as error:
+            # The sandbox reports EPERM; ordinary file permissions report EACCES.
+            if error.errno != errno.EPERM:
+                return
+            print(
+                f"dial unix {DOCKER_SOCKET}: connect: operation not permitted",
+                file=sys.stderr,
+            )
+            raise SystemExit(1) from error
 
 
 def target_check_az() -> None:
