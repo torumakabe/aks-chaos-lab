@@ -685,7 +685,7 @@ Renovateはworkspaceの依存について更新候補の検出だけを行い、
 
 アプリケーション:
 
-クリーン環境や新しいworktreeでは、workspace task の前に `uv run --no-project "${PWD}/scripts/tasks.py" sync-dev` を実行してください。public と private のどちらも同じ明示同期 task を使います。絶対 path と `--no-project` は、task runner の起動前に uv が別の project を探索または同期することを防ぎます。
+クリーン環境や新しいworktreeでは、workspace task の前に `uv run --no-project "${PWD}/scripts/tasks.py" sync-dev` を実行してください。public と private のどちらも同じ明示同期 task を使います。`--no-project` は、task runner の起動前に uv が別の project を探索または同期することを防ぎます。
 
 ```bash
 uv run --no-project "${PWD}/scripts/tasks.py" test
