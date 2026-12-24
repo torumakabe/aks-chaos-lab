@@ -949,7 +949,10 @@ def get_azd_env_values() -> dict[str, str]:
                 # クォートを除去
                 values[key] = value.strip("\"'")
         return values
-    except subprocess.CalledProcessError, FileNotFoundError:
+    except FileNotFoundError:
+        return {}
+    except subprocess.CalledProcessError as error:
+        logger.error("azd env get-values failed: %s", (error.stderr or "").strip())
         return {}
 
 

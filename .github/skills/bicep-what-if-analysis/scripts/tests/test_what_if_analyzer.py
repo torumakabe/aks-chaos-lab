@@ -28,6 +28,7 @@ from what_if_analyzer import (
     extract_resource_type_from_id,
     flatten_property_changes,
     format_azd_style_output,
+    get_azd_env_values,
     get_bicep_param_names,
     get_reference_info,
     is_create_false_positive,
@@ -2634,6 +2635,19 @@ class TestStackWhatIf(unittest.TestCase):
         self.assertEqual(printed["summary"]["delete"], 1)
         self.assertEqual(printed["stack"]["cliExitCode"], 1)
         self.assertEqual(printed["stack"]["cliError"], "Azure CLI failed")
+
+    def test_azd_failure_keeps_its_diagnostic(self) -> None:
+        denial = (
+            "panic: failed opening azd configuration file: open "
+            "/home/user/.azd/config.json: operation not permitted"
+        )
+        failure = subprocess.CalledProcessError(2, ["azd"], output="", stderr=denial)
+        with (
+            patch("what_if_analyzer.subprocess.run", side_effect=failure),
+            self.assertLogs("what_if_analyzer", level="ERROR") as logs,
+        ):
+            self.assertEqual(get_azd_env_values(), {})
+        self.assertIn(denial, logs.output[0])
 
     def test_layer_parser_recognizes_stack_configuration(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
