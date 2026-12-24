@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import argparse
 import codecs
+import errno
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -68,6 +71,7 @@ API_DIR = SRC / "api"
 PUBLISHER_DIR = SRC / "external-sli-publisher"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ACTIONLINT_IMAGE = "rhysd/actionlint:1.7.12"
+DOCKER_SOCKET = "/var/run/docker.sock"
 KUBECONFORM_IMAGE = "ghcr.io/yannh/kubeconform:v0.8.0"
 HELM_VERSION = "v4.2.4"
 K8S_VERSION = "1.36.0"
@@ -123,6 +127,15 @@ LEFTHOOK_CHECKSUMS_URL_TEMPLATE = (
     "v{version}/lefthook_checksums.txt"
 )
 LEFTHOOK_LINUX_ASSET_TEMPLATE = "lefthook_{version}_Linux_x86_64.gz"
+# build-bicep uses the Bicep CLI version pinned in ci.yml (Renovate keeps it
+# current) instead of `az bicep build`, so a local build never reads the Azure
+# CLI configuration directory, which also holds the token cache.
+BICEP_CI_WORKFLOW = Path(".github/workflows/ci.yml")
+BICEP_TOOL_DIRECTORY = Path(".tools") / "bicep"
+BICEP_RELEASE_API_URL_TEMPLATE = (
+    "https://api.github.com/repos/Azure/bicep/releases/tags/v{version}"
+)
+BICEP_NETWORK_TIMEOUT_SECONDS = 60
 LEFTHOOK_NETWORK_TIMEOUT_SECONDS = 15
 APPROVED_INDEX_CACHE_DIRECTORY = Path(".uv-state") / "cache"
 REVIEW_CHECK_TIMEOUT_SECONDS = 300
@@ -271,6 +284,7 @@ def command_output(
     allow_failure: bool = False,
     quiet_stderr: bool = False,
     timeout: float | None = None,
+    env: dict[str, str] | None = None,
 ) -> str:
     completed = subprocess.run(
         resolve_command(args),
@@ -278,7 +292,7 @@ def command_output(
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL if quiet_stderr else subprocess.PIPE,
-        env=child_env(),
+        env=child_env(env),
         text=True,
         timeout=timeout,
     )
@@ -809,7 +823,7 @@ FULL_REVIEW_CHECKS = (
     ),
     ReviewCheck("qa-scripts", "qa-scripts", ("git", "uv")),
     ReviewCheck("test-hooks", "test-hooks", ("git", "uv", "lefthook")),
-    ReviewCheck("build-bicep", "build-bicep", ("git", "az")),
+    ReviewCheck("build-bicep", "build-bicep", ("git",)),
     ReviewCheck("lint-k8s", "lint-k8s", ("git", "docker")),
     ReviewCheck(
         "validate-helm-values",
@@ -1281,6 +1295,7 @@ def target_review_repo_full(
     structured results for semantic evaluation
     instead of repeating any check.
     """
+    require_unsandboxed_docker_socket()
     print_step("Running full repository review")
     results = run_fast_review_checks()
     results.extend(run_review_checks(FULL_REVIEW_CHECKS))
@@ -1288,11 +1303,126 @@ def target_review_repo_full(
     finish_review(results, "Full review targets exited with code 0")
 
 
+_BICEP_VERSION_PATTERN = re.compile(
+    r"^[ \t]*BICEP_VERSION=v(?P<value>[0-9]+\.[0-9]+\.[0-9]+)[ \t]*\r?$",
+    re.MULTILINE,
+)
+
+
+class BicepCliUnavailableError(RuntimeError):
+    pass
+
+
+def bicep_cli_version() -> str:
+    text = (ROOT / BICEP_CI_WORKFLOW).read_text(encoding="utf-8")
+    matches = list(_BICEP_VERSION_PATTERN.finditer(text))
+    if len(matches) != 1:
+        raise BicepCliUnavailableError(
+            f"expected exactly one BICEP_VERSION= in {BICEP_CI_WORKFLOW}, "
+            f"found {len(matches)}"
+        )
+    return matches[0].group("value")
+
+
+def bicep_asset_name() -> str:
+    system = platform.system()
+    machine = platform.machine().lower()
+    architecture = {
+        "x86_64": "x64",
+        "amd64": "x64",
+        "arm64": "arm64",
+        "aarch64": "arm64",
+    }.get(machine)
+    operating_system = {"Darwin": "osx", "Linux": "linux", "Windows": "win"}.get(system)
+    if architecture is None or operating_system is None:
+        raise BicepCliUnavailableError(
+            f"no Bicep CLI release asset for {system} {machine}"
+        )
+    suffix = ".exe" if operating_system == "win" else ""
+    return f"bicep-{operating_system}-{architecture}{suffix}"
+
+
+def bicep_release_asset(version: str, asset_name: str) -> tuple[str, str]:
+    """Return the download URL and published SHA-256 of a Bicep CLI asset."""
+    url = BICEP_RELEASE_API_URL_TEMPLATE.format(version=version)
+    try:
+        with open_github_url(url, BICEP_NETWORK_TIMEOUT_SECONDS) as response:
+            release = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+        raise BicepCliUnavailableError(
+            f"could not read the Bicep v{version} release from {url}: {error}"
+        ) from error
+    for asset in release.get("assets", []):
+        if asset.get("name") != asset_name:
+            continue
+        digest = asset.get("digest") or ""
+        download_url = asset.get("browser_download_url")
+        if not digest.startswith("sha256:") or not download_url:
+            break
+        return download_url, digest.removeprefix("sha256:")
+    raise BicepCliUnavailableError(
+        f"the Bicep v{version} release has no {asset_name} asset with a sha256 digest"
+    )
+
+
+def install_bicep_cli(version: str) -> Path:
+    """Download the pinned Bicep CLI into the worktree once and reuse it."""
+    asset_name = bicep_asset_name()
+    directory = ROOT / BICEP_TOOL_DIRECTORY / version
+    executable = directory / ("bicep.exe" if asset_name.endswith(".exe") else "bicep")
+    if executable.is_file():
+        return executable
+    print_step(f"Downloading Bicep CLI v{version} ({asset_name})")
+    download_url, expected_sha256 = bicep_release_asset(version, asset_name)
+    directory.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256()
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=directory, prefix=".bicep.", suffix=".tmp", delete=False
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            # The release asset redirects to a CDN; do not forward a GitHub token.
+            request = urllib.request.Request(
+                download_url, headers={"User-Agent": "aks-chaos-lab-maintenance"}
+            )
+            with urllib.request.urlopen(
+                request, timeout=BICEP_NETWORK_TIMEOUT_SECONDS
+            ) as response:
+                for chunk in iter(lambda: response.read(1024 * 1024), b""):
+                    digest.update(chunk)
+                    temporary.write(chunk)
+        if digest.hexdigest() != expected_sha256:
+            raise BicepCliUnavailableError(
+                f"{asset_name} sha256 {digest.hexdigest()} does not match the "
+                f"published digest {expected_sha256}"
+            )
+        os.chmod(temporary_path, stat.S_IRWXU)
+        os.replace(temporary_path, executable)
+        temporary_path = None
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        raise BicepCliUnavailableError(
+            f"could not download {download_url}: {error}"
+        ) from error
+    finally:
+        if temporary_path is not None:
+            with suppress(FileNotFoundError):
+                temporary_path.unlink()
+    return executable
+
+
 def target_build_bicep() -> None:
-    target_check_az()
+    try:
+        bicep = install_bicep_cli(bicep_cli_version())
+    except BicepCliUnavailableError as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
+    # The single-file Bicep CLI extracts its runtime under HOME by default,
+    # which a sandboxed agent shell cannot write.
+    env = {"DOTNET_BUNDLE_EXTRACT_BASE_DIR": str(bicep.parent / "extract")}
     for template in ("infra/main.bicep", "infra/sli/main.bicep"):
         print_step(f"Building Bicep template {template}")
-        command_output(["az", "bicep", "build", "--file", template, "--stdout"])
+        command_output([str(bicep), "build", template, "--stdout"], env=env)
     print_success("Bicep build passed")
 
 
@@ -1311,6 +1441,7 @@ def target_validate_bicep_parameters() -> None:
 
 def target_lint_k8s() -> None:
     target_check_docker()
+    require_unsandboxed_docker_socket()
     manifest_paths = sorted(
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "k8s").rglob("*")
@@ -1395,6 +1526,7 @@ def target_qa_platform() -> None:
 
 def target_lint_workflows() -> None:
     target_check_docker()
+    require_unsandboxed_docker_socket()
     print_step("Linting GitHub Actions workflows")
     run(
         [
@@ -1431,6 +1563,28 @@ def target_qa() -> None:
 
 def target_check_docker() -> None:
     require_command("docker")
+
+
+def require_unsandboxed_docker_socket() -> None:
+    """Fail in a form that lets Copilot offer to rerun outside its sandbox.
+
+    Copilot does not recognize the error Docker 29 prints when the macOS sandbox
+    denies its socket. See D-18 in docs/workarounds.md for the removal condition.
+    """
+    if sys.platform != "darwin" or os.environ.get("DOCKER_HOST"):
+        return
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        try:
+            client.connect(DOCKER_SOCKET)
+        except OSError as error:
+            # The sandbox reports EPERM; ordinary file permissions report EACCES.
+            if error.errno != errno.EPERM:
+                return
+            print(
+                f"dial unix {DOCKER_SOCKET}: connect: operation not permitted",
+                file=sys.stderr,
+            )
+            raise SystemExit(1) from error
 
 
 def target_check_az() -> None:

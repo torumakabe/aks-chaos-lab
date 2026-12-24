@@ -33,9 +33,12 @@ azd の対象環境を選び、subscription と location を確認する。複�
 azd env select "<environment>"
 ```
 
+分析器は `azd` と `az` を子プロセスとして呼ぶ。Copilot のサンドボックス内では、子プロセスによる `~/.azd` や `~/.azure` へのアクセスは拒否される。次の例の先頭にある `azd env get-values` または `az account show` は、必要なアクセスの承認や許可を同じコマンド内で得るための呼び出しなので、省略や別コマンドへの分割をしない。
+
 ```bash
 set -eu
 umask 077
+azd env get-values >/dev/null
 mkdir -p tmp
 output_dir="$(mktemp -d tmp/what-if.XXXXXXXX)"
 printf '一時結果: %s\n' "$output_dir"
@@ -46,17 +49,19 @@ uv run --no-project "${PWD}/.github/skills/bicep-what-if-analysis/scripts/what_i
 対象の layer に応じて `base` を `sli` などへ置き換える。`--help` と `--list-layers` はローカル情報だけを表示し、Azureへ問い合わせない。
 Stacks 設定があるプロジェクトでは、layer 数にかかわらず `--layer` を指定する。省略時に別の layer や通常の ARM what-if へ切り替えない。
 
-非 azd プロジェクトでは template、subscription、location を明示する。
+非 azd プロジェクトでは template、subscription、location を明示する。`DOTNET_BUNDLE_EXTRACT_BASE_DIR` は、Bicep CLI の展開先をサンドボックス内で書き込める場所にする。
 
 ```bash
 set -eu
 umask 077
+az account show --subscription <subscription-id> --output none
 mkdir -p tmp
 output_dir="$(mktemp -d tmp/what-if.XXXXXXXX)"
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR="${PWD}/${output_dir}/dotnet"
 printf '一時結果: %s\n' "$output_dir"
 uv run --no-project "${PWD}/.github/skills/bicep-what-if-analysis/scripts/what_if_analyzer.py" \
   --no-azd --subscription <subscription-id> \
-  --location japaneast --template infra/main.bicep -p environmentName dev \
+  --location japaneast --template infra/main.bicep -p environment dev \
   --format json >"$output_dir/analysis.json" 2>"$output_dir/analyzer.log"
 ```
 
