@@ -13,7 +13,7 @@ Accepted
 
 [ADR-017](017-approved-index-conversion-for-managed-environments.md) により、public PyPI source の root `uv.lock` が依存関係の唯一の参照元であり、lock は read-only artifact を返す GitHub Actions で生成する。したがって Python 依存の待機期間は、更新候補の提示側と lock の解決側の双方で成立している必要がある。
 
-当初の判断は Python 依存だけを対象としていた。uv と azd の下限も同じ理由で端末を使えなくするため、対象を判断基準として定め直す。あわせて、[ADR-017 の Decision 8](017-approved-index-conversion-for-managed-environments.md#decision) が uv に許可していた単一 minor series の互換範囲を、下限だけに変更する。上限があると、新しい minor の公開と同時に tool manager の最新版を使う端末の uv が範囲外になる。待機期間と、Renovate が書き換えられない上限の人手による修正が済むまで、その端末では workspace を使えなくなるためである。
+当初の判断は Python 依存だけを対象としていた。uv と azd の下限も同じ理由で端末を使えなくするため、対象を判断基準として定め直す。あわせて、[ADR-017 の Decision 7](017-approved-index-conversion-for-managed-environments.md#decision) が uv に許可していた単一 minor series の互換範囲を、下限だけに変更する。上限があると、新しい minor の公開と同時に tool manager の最新版を使う端末の uv が範囲外になる。待機期間と、Renovate が書き換えられない上限の人手による修正が済むまで、その端末では workspace を使えなくなるためである。
 
 ## Decision
 
@@ -70,4 +70,4 @@ uv の `required-version` と azd の `requiredVersions.azd` の下限を引き�
 
 ## 関連 ADR
 
-- ADR-017: public lock を唯一の参照元とし、read-only artifact で生成する判断を前提とする。Decision 8 の uv の互換範囲を下限だけに変更する。
+- ADR-017: public lock を唯一の参照元とし、read-only artifact で生成する判断を前提とする。Decision 7 の uv の互換範囲を下限だけに変更する。

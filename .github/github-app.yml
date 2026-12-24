@@ -1,5 +1,6 @@
 scripts:
   - name: Sync development dependencies
-    command: 'uv run --no-project "${PWD}/scripts/tasks.py" sync-dev'
+    # Windows では cmd.exe で実行されるため、checkout ルートからの相対パスで指定する
+    command: uv run --no-project scripts/tasks.py sync-dev
     triggers:
       - session.create

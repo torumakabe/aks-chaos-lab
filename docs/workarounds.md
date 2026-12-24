@@ -201,3 +201,12 @@ Stack の `state` が `succeeded`、対象リソースの `status` が `managed`
 - **理由**: Copilot CLI（`1.0.129-4` で確認）は `dial unix` を含むエラーからソケットの拒否を検知する。Docker 29 のエラー文はこの文字列を含まないため、承認へ進まずに失敗する。
 - **解消条件**: Copilot が Docker 29 のソケット拒否を検知し、サンドボックス外での再実行の承認へ進むようになる。
 - **確認方法**: Docker のソケットを許可していないサンドボックスで `docker ps` を実行し、サンドボックス外で再実行されることを確認する。解消後は関数、3つの呼び出し、対応するテストを削除する。
+
+### D-19. Windows の Copilot サンドボックスで commit 時の pre-commit hook が失敗する
+
+- **対象範囲**: Windows の Copilot でローカルサンドボックスを有効にしたセッションで `git commit` を実行する場合。
+- **対応**: commit の前に、そのセッションのサンドボックスを一時的に無効にする。無効化はセッションの再起動または再接続で元に戻る。`--no-verify` で hook を省略しない。
+- **理由**: Git for Windows は hook を MSYS2 の `sh.exe` で起動し、Lefthook も各 job を Git の `bash.exe` 経由で実行する。サンドボックス内では MSYS2 の shell が起動時に `NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0...): 0xC0000022` で、または fork 時に `0xC0000142` で失敗する。hook を fork しない形にしても、Lefthook の job が同じ理由で失敗するため、リポジトリ側では回避できない。Copilot CLI `1.0.129-4`、Git `2.56.1.windows.2`、Lefthook `2.3.3` で確認した。
+- **追跡**: [microsoft/mxc#1962](https://github.com/microsoft/mxc/issues/1962)、[microsoft/mxc#1061](https://github.com/microsoft/mxc/issues/1061)
+- **解消条件**: サンドボックス内で Git for Windows の MSYS2 shell が起動でき、fork も成功するようになる。
+- **確認方法**: サンドボックスを有効にしたセッションで `& "C:\Program Files\Git\bin\sh.exe" -c '(echo ok)'` が成功し、`git commit` で pre-commit hook が通ることを確認する。解消後はこの項目を削除する。

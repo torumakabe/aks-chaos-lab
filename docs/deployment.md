@@ -498,7 +498,7 @@ uv run --no-project "${PWD}/scripts/tasks.py" sync-dev
 
 ### Copilot App のセッション作成時のセットアップ
 
-[`.github/github-app.yml`](../.github/github-app.yml) は、セッション作成時に手動手順と同じ `sync-dev` を登録しています。App が認識する PATH に uv と Python を用意し、手動手順と同じ index 設定と必要な認証情報を App の実行環境でも利用できるようにしてください。設定をレビューして受け入れると、新しいローカルセッションの checkout を cwd として非同期に実行します。Git hooks の登録、QA、Azure 認証は実行しません。
+[`.github/github-app.yml`](../.github/github-app.yml) は、セッション作成時に手動手順と同じ `sync-dev` を登録しています。App が認識する PATH に uv と Python を用意し、手動手順と同じ index 設定と必要な認証情報を App の実行環境でも利用できるようにしてください。設定をレビューして受け入れると、新しいローカルセッションの checkout を cwd として非同期に実行します。Windows では `cmd.exe` で実行されるため、script は checkout のルートからの相対パスで指定しています。Git hooks の登録、QA、Azure 認証は実行しません。
 
 設定の受け入れ前や既存セッションの再開時には、この登録による同期は行われません。依存定義や index 設定を変更した場合も、手動の `sync-dev` を使います。セットアップが失敗した場合は `Setup Failed` の通知を確認し、上の手動手順で原因を修正して再実行してください。branch セッションでは既存 checkout を同期するため、その環境のアプリや task と並行実行しないでください。
 
@@ -685,7 +685,7 @@ Renovateはworkspaceの依存について更新候補の検出だけを行い、
 
 アプリケーション:
 
-クリーン環境や新しいworktreeでは、workspace task の前に `uv run --no-project "${PWD}/scripts/tasks.py" sync-dev` を実行してください。public と private のどちらも同じ明示同期 task を使います。絶対 path と `--no-project` は、task runner の起動前に uv が別の project を探索または同期することを防ぎます。
+クリーン環境や新しいworktreeでは、workspace task の前に `uv run --no-project "${PWD}/scripts/tasks.py" sync-dev` を実行してください。public と private のどちらも同じ明示同期 task を使います。`--no-project` は、task runner の起動前に uv が別の project を探索または同期することを防ぎます。
 
 ```bash
 uv run --no-project "${PWD}/scripts/tasks.py" test
