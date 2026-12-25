@@ -186,6 +186,18 @@ class TestVersionExtractionAndClassification(unittest.TestCase):
             inv.classify_comparison("2025-05-01", None, None),
             "evidence-unavailable",
         )
+        self.assertEqual(
+            inv.classify_comparison(
+                "2025-05-01-preview", None, None, has_evidence=True
+            ),
+            "preview-current",
+        )
+        self.assertEqual(
+            inv.classify_comparison(
+                "2025-05-01-preview", None, None, has_evidence=False
+            ),
+            "evidence-unavailable",
+        )
 
 
 class TestVerifyCoverage(unittest.TestCase):

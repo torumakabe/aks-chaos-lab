@@ -24,7 +24,7 @@ Latency SLI は request-based のまま、external SLI publisher が `le` ラベ
 - 既定しきい値: `latencyThresholdLe = "1"`
 - SLI filter: `dimensionName = "le"`, `operator = "eq"`, `value = latencyThresholdLe`
 
-Publisher は Prometheus histogram の `_bucket`, `_sum`, `_count` 形式ではなく、Azure Monitor SLI の Request-based good / total 入力として metric を発行する。運用上の metric セマンティクス、catch-up、timeout 制約、確認方法は [docs/observability.md](../observability.md#azure-monitor-sli) に置く。
+Publisher は Prometheus histogram の `_bucket`, `_sum`, `_count` 形式ではなく、Azure Monitor SLI の Request-based good / total 入力として metric を発行する。運用上の metric セマンティクス、catch-up、timeout 制約、確認方法は [docs/observability.md](../observability.md#アプリ信頼性-signal) に置く。
 
 ## Consequences
 
