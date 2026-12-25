@@ -106,6 +106,18 @@
     },
     {
       "customType": "regex",
+      "description": "lefthook-cli-version",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": [
+        "LEFTHOOK_VERSION=(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "evilmartians/lefthook",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
       "description": "azd-required-version",
       "managerFilePatterns": ["/^azure\\.yaml$/"],
       "matchStrings": [

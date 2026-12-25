@@ -50,10 +50,6 @@ ID は固定し、削除済み ID は再利用しない。
 
 ---
 
-## B. OTLP / Application Insights 関連 (ADR-006)
-
----
-
 ## C. プレビュー機能 / Preview API バージョン
 
 ### C-1. feature flag `AKS-AddonAutoscalingPreview` を `az feature register` 必須
@@ -67,7 +63,7 @@ ID は固定し、削除済み ID は再利用しない。
 ### C-2. AKS の preview API バージョンを継続使用
 
 - **概要**: AKS の作成本体には `Microsoft.ContainerService/managedClusters@2026-05-02-preview` を使用する。ID と scope のみを使う existing 参照には GA API を使用する。Fleet 関連 resource type は `Microsoft.ContainerService/fleets@2026-06-01` と同 version の member / update strategy / auto upgrade profile を使用する。
-- **理由**: AKS の [GA `2026-06-01` の schema](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/main/specification/containerservice/resource-manager/Microsoft.ContainerService/aks/stable/2026-06-01/managedClusters.json) には、現行構成で使う `workloadAutoScalerProfile.verticalPodAutoscaler.addonAutoscaling`、`upgradeStrategy`、`upgradeSettingsBlueGreen` が存在しない。[preview `2026-05-02-preview` の schema](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/main/specification/containerservice/resource-manager/Microsoft.ContainerService/aks/preview/2026-05-02-preview/managedClusters.json) にはこれらのプロパティが定義されているため、preview を継続する。
+- **理由**: AKS の [GA `2026-10-01` の schema](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/main/specification/containerservice/resource-manager/Microsoft.ContainerService/aks/stable/2026-10-01/managedClusters.json) には、現行構成で使う `workloadAutoScalerProfile.verticalPodAutoscaler.addonAutoscaling`、`upgradeStrategy`、`upgradeSettingsBlueGreen` が存在しない。[preview `2026-05-02-preview` の schema](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/main/specification/containerservice/resource-manager/Microsoft.ContainerService/aks/preview/2026-05-02-preview/managedClusters.json) にはこれらのプロパティが定義されているため、preview を継続する。
 - **場所**: `infra/modules/aks.bicep` の AKS 作成宣言
 - **解消条件**: GA API の公式 schema が `workloadAutoScalerProfile.verticalPodAutoscaler.addonAutoscaling`、`upgradeStrategy`、`upgradeSettingsBlueGreen` に対応し、同 API への移行後も現行設定が維持される。
 - **確認方法**: GA API の公式 schema でこれら3プロパティへの対応を確認してから、AKS `managedClusters` の API を置換し、対象環境を選択して [What-if 分析スキル](../.github/skills/bicep-what-if-analysis/SKILL.md)を `--layer base` で実行する。差分を確認後、承認済みの検証環境で `azd provision base` を適用し、GET で `provisioningState: Succeeded` と、3プロパティに設定した値が維持されることを確認する。デプロイ成功だけでは preview API を撤去しない。
@@ -119,15 +115,6 @@ ID は固定し、削除済み ID は再利用しない。
 - **解消条件**: SDK 側で全 span を Collector へ送り、Collector 側で `status=ERROR` を条件にした tail-based sampling を構成して、キーワードに依存せず ERROR trace を保持できるようになる。または OpenTelemetry SDK が span 終了時の状態に基づく sampling を提供する。
 - **確認方法**: `uv run pytest src/api/tests/unit/test_telemetry.py -k error_aware_sampler` でキーワード判定と ratio-based 判定を確認する。tail-based sampling を導入する場合は、キーワードを含まないエンドポイントでエラーを発生させ、Collector と Application Insights で該当 trace が保持されることを確認する。
 
-### D-12. Renovateはversionとchecksumを一体更新できないため、LefthookのpinをRenovate管理から外し専用taskで更新する
-
-- **概要**: `.github/workflows/ci.yml`の`LEFTHOOK_VERSION`と`LEFTHOOK_SHA256`は対で固定する。`LEFTHOOK_SHA256`はRenovateが計算できないため、Renovateに`LEFTHOOK_VERSION`だけを更新させると、そのPull RequestはCIの`sha256sum -c -`でchecksum不一致となり必ず失敗する。Lefthookは`.github/renovate.json`の対象に含めない。更新時は`update-lefthook-pin --version <version>`で公式checksumと`LEFTHOOK_VERSION`を一体更新し、`check-version-pins`と`test-hooks`で検証する。
-- **理由**: Renovateのregex custom managerは単一の`matchStrings`が捕捉した値の更新候補を提示するだけで、別ファイルや別行のchecksumを計算して同時に書き換える機能を持たない。versionとchecksumを同じcustom managerで安全に一括更新する一般的な方法は現時点でない。
-- **場所**: `.github/workflows/ci.yml`の`LEFTHOOK_VERSION`と`LEFTHOOK_SHA256`、`scripts/tasks.py`の`check-version-pins`と`update-lefthook-pin`（`.github/renovate.json`にLefthookのcustom managerは置かない）
-- **解消条件**: RenovateがGitHub Releaseのchecksum資産から関連値を解決し、同じcustom managerでversionとchecksumを一体更新できるようになる。その時点でLefthookをRenovate管理へ戻し、専用更新taskの必要性を再評価する。
-- **確認方法（現行動作）**: `update-lefthook-pin --version <version>`が公式`lefthook_checksums.txt`から対象versionのchecksumを取得し、versionとchecksumを同じ変更で更新することを確認する。更新後に`check-version-pins`と`test-hooks`を実行する。不正値の検出は一時コピーで`LEFTHOOK_SHA256`を1文字削り、`check-version-pins`が`fail`になることを確認する。
-- **確認方法（撤去判断）**: Renovateの公開仕様で、同じcustomManagerによるversionとchecksumの一体更新が提供されたことを確認する。その後、承認済みの検証用リポジトリで旧版からの更新を試し、同じPRで`LEFTHOOK_VERSION`と`LEFTHOOK_SHA256`が更新され、checksumが更新先の対象platform用公式資産と一致することを確認する。手動補正なしで既存CIが成功することを撤去判断の条件とし、versionだけの更新成功では専用処理を廃止しない。
-
 ### D-13. Fleet 登録後に AKS 拡張を導入する
 
 - **概要**: AKS の作成後、Fleet module の完了を待ってから Inspektor Gadget 拡張を導入する。拡張側に `dependsOn: [fleetManager]` を置き、Fleet を特定の拡張に依存させない。
@@ -149,9 +136,9 @@ ID は固定し、削除済み ID は再利用しない。
 
 ### D-15. azd layer の deploymentStacks 設定と公開 schema の差
 
-- **対象範囲**: `azure.yaml` の `infra.layers[].deploymentStacks`。azd 1.37.1 の実行時はこの設定を読み込むが、同版の公開 JSON schema の layer properties には含まれないため、エディターに未定義プロパティの警告が出る。
+- **対象範囲**: `azure.yaml` の `infra.layers[].deploymentStacks`。azd 1.41.0 の実行時はこの設定を読み込むが、最新の公開 JSON schema の layer properties には含まれないため、エディターに未定義プロパティの警告が出る。
 - **対応**: 設定は実行時の `provisioning.Options.DeploymentStacks` に従い各 layer に置く。親の `infra.deploymentStacks` へ移すと layers との併用検証に失敗する。schema の独自コピーや validation の無効化は追加しない。
-- **根拠**: [azd 1.37.1 の Options](https://github.com/Azure/azure-dev/blob/6bd1275b6b31104034673946953533eb860dd646/cli/azd/pkg/infra/provisioning/provider.go)、[公開 schema](https://github.com/Azure/azure-dev/blob/6bd1275b6b31104034673946953533eb860dd646/schemas/v1.0/azure.yaml.json)。
+- **根拠**: [azd 1.37.1 の Options](https://github.com/Azure/azure-dev/blob/6bd1275b6b31104034673946953533eb860dd646/cli/azd/pkg/infra/provisioning/provider.go)、[公開 schema（main）](https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json)。
 - **解消条件**: 公開 schema が layer の `deploymentStacks` を定義し、エディターと CLI の両方で同じ設定を受け付ける。
 - **確認方法**: schema の layer properties と CLI の設定読込を確認する。読込確認には存在しない名前を指定した `azd hooks run stacks-config-validation-only` を使い、Azure の配備は行わない。
 
@@ -207,9 +194,9 @@ Stack の `state` が `succeeded`、対象リソースの `status` が `managed`
 - **対象範囲**: Windows の Copilot でローカルサンドボックスを有効にしたセッションで `git commit` または `test-hooks`（`scripts/tests/test_lefthook.py` および `scripts/tests/test_uv_workflow.py` のローカル index 接続テストを含む）を実行する場合。
 - **対応**: commit または該当テストの実行前に、そのセッションのサンドボックスを一時的に無効にする。無効化はセッションの再起動または再接続で元に戻る。`--no-verify` で hook を省略せず、テストの失敗もスキップで隠さない。
 - **理由**: 次の 2 つのサンドボックス制約により、リポジトリ側では回避できない。
-  1. Git for Windows は hook を MSYS2 の `sh.exe` で起動し、Lefthook も各 job を Git の `bash.exe` 経由で実行する。サンドボックス内では MSYS2 の shell が起動時に `NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0...): 0xC0000022` で、または fork 時に `0xC0000142` で失敗する。hook を fork しない形にしても Lefthook の job が同じ理由で失敗するため、`git commit` と `scripts/tests/test_lefthook.py` が通らない。
+  1. Git for Windows は hook を MSYS2 の `sh.exe` で起動し、Lefthook も各 job を Git の `bash.exe` 経由で実行する。サンドボックス内では MSYS2 の shell が fork 時に `0xC0000142` で失敗する（起動時の `NtCreateDirectoryObject` 拒否 [microsoft/mxc#1061](https://github.com/microsoft/mxc/issues/1061) は 2026-12-08 に解決済み）。hook を fork しない形にしても Lefthook の job が同じ理由で失敗するため、`git commit` と `scripts/tests/test_lefthook.py` が通らない。
   2. Windows のサンドボックス（MXC ProcessContainer）はプロキシモードで動作し、同じコマンド内で起動したローカルサーバーへの `127.0.0.1` ループバック接続を OS レベルで拒否する（`WinError 10013`）。このため、ローカル HTTP サーバーに対して `uv` から認証リクエストを送る `scripts/tests/test_uv_workflow.py::test_private_sync_fails_against_local_index[auth]` が失敗する。
   Copilot CLI `1.0.129-4`、Git `2.56.1.windows.2`、Lefthook `2.3.3` で確認した。
-- **追跡**: [microsoft/mxc#1962](https://github.com/microsoft/mxc/issues/1962)、[microsoft/mxc#1061](https://github.com/microsoft/mxc/issues/1061)、[microsoft/mxc#1731](https://github.com/microsoft/mxc/issues/1731)
+- **追跡**: [microsoft/mxc#1962](https://github.com/microsoft/mxc/issues/1962)、[microsoft/mxc#1731](https://github.com/microsoft/mxc/issues/1731)
 - **解消条件**: サンドボックス内で Git for Windows の MSYS2 shell が起動でき fork も成功するようになること、かつプロキシモードの ProcessContainer 内で同一コマンドが起動したローカルサーバーへの `127.0.0.1` ループバック接続が許可されるようになること。
 - **確認方法**: サンドボックスを有効にしたセッションで `& "C:\Program Files\Git\bin\sh.exe" -c '(echo ok)'` が成功し、`git commit` の pre-commit hook と `uv run --no-project "${PWD}\scripts\tasks.py" test-hooks` がすべて通ることを確認する。解消後はこの項目を削除する。

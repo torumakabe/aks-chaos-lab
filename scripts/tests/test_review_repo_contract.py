@@ -12,7 +12,6 @@ from types import ModuleType
 from typing import Any, cast
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
@@ -389,203 +388,6 @@ def test_chaos_mesh_chart_version_rejects_ambiguous_azure_yaml(tmp_path: Path) -
     assert error.value.code == 1
 
 
-class _FakeChecksumResponse:
-    def __init__(self, payload: bytes) -> None:
-        self._payload = payload
-
-    def __enter__(self) -> _FakeChecksumResponse:
-        return self
-
-    def __exit__(self, *_args: object) -> None:
-        return None
-
-    def read(self) -> bytes:
-        return self._payload
-
-
-def test_fetch_lefthook_checksum_returns_the_matching_asset_line(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    other_checksum = "a" * 64
-    expected_checksum = "b" * 64
-    payload = (
-        f"{other_checksum}  lefthook_9.9.9_Freebsd_arm64.gz\n"
-        f"{expected_checksum}  lefthook_9.9.9_Linux_x86_64.gz\n"
-    ).encode()
-    monkeypatch.setattr(
-        tasks.urllib.request,
-        "urlopen",
-        lambda _url, timeout=None: _FakeChecksumResponse(payload),
-    )
-
-    checksum = tasks.fetch_lefthook_checksum("9.9.9")
-
-    assert checksum == expected_checksum
-
-
-def test_fetch_lefthook_checksum_rejects_ambiguous_asset_matches(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    payload = (
-        f"{'a' * 64}  lefthook_9.9.9_Linux_x86_64.gz\n"
-        f"{'c' * 64}  lefthook_9.9.9_Linux_x86_64.gz\n"
-    ).encode()
-    monkeypatch.setattr(
-        tasks.urllib.request,
-        "urlopen",
-        lambda _url, timeout=None: _FakeChecksumResponse(payload),
-    )
-
-    with pytest.raises(tasks.LefthookChecksumUnavailableError):
-        tasks.fetch_lefthook_checksum("9.9.9")
-
-
-def test_fetch_lefthook_checksum_raises_on_network_failure(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def raise_network_error(_url: str, timeout: float | None = None) -> None:
-        raise tasks.urllib.error.URLError("simulated DNS failure")
-
-    monkeypatch.setattr(tasks.urllib.request, "urlopen", raise_network_error)
-
-    with pytest.raises(tasks.LefthookChecksumUnavailableError, match="network"):
-        tasks.fetch_lefthook_checksum("9.9.9")
-
-
-def _write_ci_workflow(repository: Path, version: str, checksum: str) -> Path:
-    workflow_path = repository / tasks.LEFTHOOK_CI_WORKFLOW
-    workflow_path.parent.mkdir(parents=True, exist_ok=True)
-    workflow_path.write_text(
-        "      - name: Install Lefthook\n"
-        "        run: |\n"
-        f"          LEFTHOOK_VERSION={version}\n"
-        f"          LEFTHOOK_SHA256={checksum}\n",
-        encoding="utf-8",
-    )
-    return workflow_path
-
-
-def test_update_lefthook_pin_rewrites_version_and_checksum_together(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    repository = tmp_path / "repository"
-    workflow_path = _write_ci_workflow(repository, "1.0.0", "a" * 64)
-    monkeypatch.setattr(tasks, "ROOT", repository)
-    monkeypatch.setattr(tasks, "fetch_lefthook_checksum", lambda _version: "c" * 64)
-
-    tasks.target_update_lefthook_pin("2.0.0")
-
-    updated = workflow_path.read_text(encoding="utf-8")
-    assert "          LEFTHOOK_VERSION=2.0.0\n" in updated
-    assert f"          LEFTHOOK_SHA256={'c' * 64}\n" in updated
-    assert "LEFTHOOK_VERSION=1.0.0" not in updated
-    assert f"LEFTHOOK_SHA256={'a' * 64}" not in updated
-
-
-def test_update_lefthook_pin_preserves_original_when_replace_fails(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    repository = tmp_path / "repository"
-    workflow_path = _write_ci_workflow(repository, "1.0.0", "a" * 64)
-    original = workflow_path.read_bytes()
-    monkeypatch.setattr(tasks, "ROOT", repository)
-    monkeypatch.setattr(tasks, "fetch_lefthook_checksum", lambda _version: "c" * 64)
-
-    def fail_replace(_source: Path, _destination: Path) -> None:
-        raise OSError("replace failed")
-
-    monkeypatch.setattr(tasks.os, "replace", fail_replace)
-
-    with pytest.raises(OSError, match="replace failed"):
-        tasks.target_update_lefthook_pin("2.0.0")
-
-    assert workflow_path.read_bytes() == original
-    assert list(workflow_path.parent.glob(f".{workflow_path.name}.*.tmp")) == []
-
-
-def test_update_lefthook_pin_keeps_the_real_workflow_parseable(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    """Apply the update to a copy of the real ci.yml and re-parse the result.
-
-    The pin patterns anchor on the whole line, so a whole-match substitution
-    silently deleted the run-step indentation and produced a workflow YAML
-    parsers reject. Asserting only on the rewritten line would not have caught
-    that, so this drives the real target file through the real target and then
-    parses it with the same YAML parser the repository's other workflow tests
-    use.
-    """
-    repository = tmp_path / "repository"
-    workflow_path = repository / tasks.LEFTHOOK_CI_WORKFLOW
-    workflow_path.parent.mkdir(parents=True, exist_ok=True)
-    original_bytes = (REPO_ROOT / tasks.LEFTHOOK_CI_WORKFLOW).read_bytes()
-    workflow_path.write_bytes(original_bytes)
-    original = workflow_path.read_text(encoding="utf-8")
-    monkeypatch.setattr(tasks, "ROOT", repository)
-    monkeypatch.setattr(tasks, "fetch_lefthook_checksum", lambda _version: "d" * 64)
-
-    tasks.target_update_lefthook_pin("9.8.7")
-
-    updated_bytes = workflow_path.read_bytes()
-    updated = workflow_path.read_text(encoding="utf-8")
-    document = yaml.safe_load(updated)
-    assert isinstance(document, dict)
-    assert "jobs" in document
-    version_line = next(
-        line for line in updated.splitlines() if "LEFTHOOK_VERSION=" in line
-    )
-    checksum_line = next(
-        line for line in updated.splitlines() if "LEFTHOOK_SHA256=" in line
-    )
-    original_version_line = next(
-        line for line in original.splitlines() if "LEFTHOOK_VERSION=" in line
-    )
-    original_checksum_line = next(
-        line for line in original.splitlines() if "LEFTHOOK_SHA256=" in line
-    )
-    indent = len(original_version_line) - len(original_version_line.lstrip())
-    assert indent > 0
-    assert version_line == " " * indent + "LEFTHOOK_VERSION=9.8.7"
-    assert checksum_line == " " * indent + f"LEFTHOOK_SHA256={'d' * 64}"
-    # Only the two pinned values may change; every other byte, including the
-    # file's line endings, has to survive the rewrite untouched.
-    assert updated_bytes.count(b"\r\n") == original_bytes.count(b"\r\n")
-    assert len(updated.splitlines()) == len(original.splitlines())
-    assert [
-        line
-        for line in updated.splitlines()
-        if line not in {version_line, checksum_line}
-    ] == [
-        line
-        for line in original.splitlines()
-        if line not in {original_version_line, original_checksum_line}
-    ]
-
-
-def test_update_lefthook_pin_rejects_malformed_version_without_network_call(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    repository = tmp_path / "repository"
-    _write_ci_workflow(repository, "1.0.0", "a" * 64)
-    monkeypatch.setattr(tasks, "ROOT", repository)
-    fetch_calls: list[str] = []
-    monkeypatch.setattr(
-        tasks,
-        "fetch_lefthook_checksum",
-        lambda version: fetch_calls.append(version) or "c" * 64,
-    )
-
-    with pytest.raises(SystemExit) as error:
-        tasks.target_update_lefthook_pin("v2.0.0")
-
-    assert error.value.code == 1
-    assert fetch_calls == []
-
-
 def test_renovate_config_matches_its_own_declared_contract() -> None:
     assert tasks.renovate_contract_violations(tasks.load_renovate_config()) == []
 
@@ -630,6 +432,7 @@ def test_renovate_covers_every_scheduled_version_update_ecosystem() -> None:
         "ghcr.io/yannh/kubeconform",
         "renovate/renovate",
         "Azure/bicep",
+        "evilmartians/lefthook",
         "Azure/azure-dev",
         "uv",
     }
@@ -795,14 +598,6 @@ def test_renovate_manager_expectations_match_exactly_one_coordinate_each() -> No
         assert len(matches) == expectation.expected_match_count, expectation.description
 
 
-def test_renovate_does_not_manage_lefthook() -> None:
-    """Pins that require coupled checksum changes remain manual updates."""
-    config = tasks.load_renovate_config()
-    serialized = json.dumps(config)
-
-    assert "LEFTHOOK_VERSION" not in serialized
-
-
 # An independent renovate --dry-run=extract JSON fixture, hand-written rather
 # than derived from RENOVATE_MANAGER_EXPECTATIONS, so the parser/validator
 # contract is not just the expectation table agreeing with itself. Renovate
@@ -899,10 +694,10 @@ def test_expected_renovate_extractions_covers_the_real_coordinates() -> None:
         "ghcr.io/yannh/kubeconform",
         "renovate/renovate",
         "Azure/bicep",
+        "evilmartians/lefthook",
         "Azure/azure-dev",
         "uv",
     }
-    assert "evilmartians/lefthook" not in dep_names
     assert all(manager == "regex" for manager, _file, _dep, _value in expected)
 
 
@@ -1908,10 +1703,7 @@ def test_each_skill_directory_contains_skill_document() -> None:
     assert missing == []
 
 
-ONLINE_TARGET_NAMES = (
-    "check-renovate-config",
-    "update-lefthook-pin",
-)
+ONLINE_TARGET_NAMES = ("check-renovate-config",)
 
 
 def test_fast_review_runs_no_online_target() -> None:
@@ -2036,24 +1828,6 @@ def test_check_version_pins_rejects_renovate_automerge(
 
     assert _run_version_pins(monkeypatch, repository) == 1
     assert "must not enable automerge" in capsys.readouterr().err
-
-
-def test_check_version_pins_rejects_an_ambiguous_lefthook_pin(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    repository = _version_pin_repository(tmp_path)
-    workflow_path = repository / ".github" / "workflows" / "ci.yml"
-    text = workflow_path.read_text(encoding="utf-8", newline="")
-    workflow_path.write_text(
-        text.replace("LEFTHOOK_SHA256=", "LEFTHOOK_SHA25=", 1),
-        encoding="utf-8",
-        newline="",
-    )
-
-    assert _run_version_pins(monkeypatch, repository) == 1
-    assert "LEFTHOOK_SHA256=" in capsys.readouterr().err
 
 
 def test_check_version_pins_rejects_an_exact_pin_where_a_range_belongs(
