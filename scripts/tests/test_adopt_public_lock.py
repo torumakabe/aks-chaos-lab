@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import tasks  # noqa: E402
+import uv_lock_workflow  # noqa: E402
 
 HEAD = "3ddf814742c261872846af58b825fa75ae579459"
 PROJECT = b'[tool.uv.workspace]\nmembers = ["src/api"]\n'
@@ -39,13 +40,13 @@ def root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     (tmp_path / "src/api").mkdir(parents=True)
     (tmp_path / "src/api/pyproject.toml").write_bytes(MEMBER)
     (tmp_path / "uv.lock").write_bytes(CURRENT)
-    monkeypatch.setattr(tasks, "ROOT", tmp_path)
-    monkeypatch.setattr(tasks, "require_command", lambda command: None)
+    monkeypatch.setattr(uv_lock_workflow, "ROOT", tmp_path)
+    monkeypatch.setattr(uv_lock_workflow, "require_command", lambda command: None)
 
     def fail_on_uv(*args: object, **kwargs: object) -> None:
         pytest.fail("adopt-public-lock must not run uv")
 
-    monkeypatch.setattr(tasks, "run", fail_on_uv)
+    monkeypatch.setattr(uv_lock_workflow, "run", fail_on_uv)
     monkeypatch.setattr(tasks, "run_uv", fail_on_uv)
     return tmp_path
 
@@ -68,7 +69,7 @@ def install_git(
             return b"uv.lock\n" if "worktree" in dirty else b""
         pytest.fail(f"Unexpected Git call: {args}")
 
-    monkeypatch.setattr(tasks, "adopt_lock_git", git)
+    monkeypatch.setattr(uv_lock_workflow, "adopt_lock_git", git)
 
 
 def install_gh(
@@ -84,11 +85,11 @@ def install_gh(
         if args[1] == "list":
             return json.dumps([] if runs is None else runs).encode()
         if download is None:
-            raise tasks.AdoptPublicLockError("artifact not found")
+            raise uv_lock_workflow.AdoptPublicLockError("artifact not found")
         download(Path(args[args.index("--dir") + 1]))
         return b""
 
-    monkeypatch.setattr(tasks, "adopt_lock_gh", gh)
+    monkeypatch.setattr(uv_lock_workflow, "adopt_lock_gh", gh)
     return calls
 
 
@@ -109,7 +110,7 @@ def test_adopts_the_artifact_built_for_the_current_commit(
         download=write_candidate(PUBLIC_CANDIDATE),
     )
 
-    tasks.target_adopt_public_lock()
+    uv_lock_workflow.target_adopt_public_lock()
 
     assert (root / "uv.lock").read_bytes() == PUBLIC_CANDIDATE
     assert list((root / "tmp").iterdir()) == []
@@ -125,7 +126,7 @@ def test_unclean_lock_or_manifest_stops_before_download(
     calls = install_gh(monkeypatch, runs=[{"databaseId": 1}])
 
     with pytest.raises(SystemExit):
-        tasks.target_adopt_public_lock()
+        uv_lock_workflow.target_adopt_public_lock()
 
     assert calls == []
     assert (root / "uv.lock").read_bytes() == CURRENT
@@ -138,7 +139,7 @@ def test_missing_run_keeps_the_existing_lock(
     install_gh(monkeypatch)
 
     with pytest.raises(SystemExit):
-        tasks.target_adopt_public_lock()
+        uv_lock_workflow.target_adopt_public_lock()
 
     assert (root / "uv.lock").read_bytes() == CURRENT
 
@@ -150,7 +151,7 @@ def test_expired_or_failed_download_keeps_the_existing_lock(
     install_gh(monkeypatch, runs=[{"databaseId": 1}])
 
     with pytest.raises(SystemExit):
-        tasks.target_adopt_public_lock()
+        uv_lock_workflow.target_adopt_public_lock()
 
     assert (root / "uv.lock").read_bytes() == CURRENT
     assert list((root / "tmp").iterdir()) == []
@@ -167,7 +168,7 @@ def test_non_public_candidate_is_never_written(
     )
 
     with pytest.raises(SystemExit):
-        tasks.target_adopt_public_lock()
+        uv_lock_workflow.target_adopt_public_lock()
 
     assert (root / "uv.lock").read_bytes() == CURRENT
     assert list((root / "tmp").iterdir()) == []
@@ -184,7 +185,7 @@ def test_candidate_without_a_release_cooldown_is_never_written(
     )
 
     with pytest.raises(SystemExit):
-        tasks.target_adopt_public_lock()
+        uv_lock_workflow.target_adopt_public_lock()
 
     assert (root / "uv.lock").read_bytes() == CURRENT
     assert list((root / "tmp").iterdir()) == []
@@ -202,7 +203,7 @@ def test_lock_changed_during_download_is_not_overwritten(
     install_gh(monkeypatch, runs=[{"databaseId": 1}], download=download)
 
     with pytest.raises(SystemExit):
-        tasks.target_adopt_public_lock()
+        uv_lock_workflow.target_adopt_public_lock()
 
     assert (root / "uv.lock").read_bytes() == PRIVATE_CANDIDATE
     assert list((root / "tmp").iterdir()) == []

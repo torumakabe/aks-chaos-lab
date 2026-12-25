@@ -26,7 +26,7 @@ uv run --no-project "${PWD}/scripts/tasks.py" review-repo-full \
   --results-json "<temp>/review-full.json"
 ```
 
-`<temp>`はリポジトリ外のOS一時ディレクトリとする。`review-repo-fast`と`review-repo-full`は、利用できないツールの理由と対象処理の未起動を記録し、実行可能な処理を継続する。実行する個別チェックの一覧は `scripts/tasks.py` の `FAST_REVIEW_CHECKS` と `FULL_REVIEW_CHECKS` が定義する。
+`<temp>`はリポジトリ外のOS一時ディレクトリとする。`review-repo-fast`と`review-repo-full`は、利用できないツールの理由と対象処理の未起動を記録し、実行可能な処理を継続する。実行する個別チェックの一覧は `scripts/review_repo.py` の `FAST_REVIEW_CHECKS` と `FULL_REVIEW_CHECKS` が定義する。
 
 同じ処理をagent側で組み立て直さない。taskの結果JSONはschema version 2の実行記録である。`execution`、`returncode`、`reason_code`、`stdout_tail`、`stderr_tail`を読み、テスト、lint、build、整合性チェックそれぞれの結果と診断を保持する。`command_exit_code`はtaskの終了規則を適用した値で、レビューの評価や確認完了を表さない。非ゼロ終了だけで対象に不具合があると断定しない。
 各対象の確認状況は`verified`（確認済み）、`unverified`（未確認）、`excluded`（理由付き対象外）とする。理由が記録された対象外を問題へ再分類しない。設定、実装、契約テストの整合性を指摘する場合は、具体的な不一致を該当するファイルと行番号で示す。

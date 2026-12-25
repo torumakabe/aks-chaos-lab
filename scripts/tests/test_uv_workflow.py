@@ -38,6 +38,8 @@ public_lock = load_module(
     REPO_ROOT / "scripts" / "public_lock.py",
 )
 tasks = load_module("repository_tasks", REPO_ROOT / "scripts" / "tasks.py")
+import uv_lock_workflow  # noqa: E402
+
 post_edit = load_module(
     "post_edit_quality_feedback",
     REPO_ROOT / ".github" / "hooks" / "scripts" / "post-edit-quality-feedback.py",
@@ -49,7 +51,7 @@ def isolate_uv_configuration(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
     monkeypatch.setattr(
         tasks, "user_uv_config_path", lambda: tmp_path / "missing-uv.toml"
     )
-    for name in tasks.UNSAFE_UV_ENVIRONMENT_VARIABLES:
+    for name in approved_config.UNSAFE_UV_ENVIRONMENT_VARIABLES:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.delenv("AZD_ALLOW_PUBLIC_SOURCES", raising=False)
     monkeypatch.delenv(tasks.DISALLOW_PUBLIC_PYPI_VARIABLE, raising=False)
@@ -60,6 +62,7 @@ def configure_root(
 ) -> None:
     (tmp_path / "uv.lock").write_text(lock_content, encoding="utf-8")
     monkeypatch.setattr(tasks, "ROOT", tmp_path)
+    monkeypatch.setattr(uv_lock_workflow, "ROOT", tmp_path)
     monkeypatch.setattr(post_edit, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(
         tasks,
@@ -1267,19 +1270,27 @@ def test_check_uv_version_allows_any_host_at_or_above_the_lower_bound(
         '      resolution-strategy: "lowest"\n',
         encoding="utf-8",
     )
-    monkeypatch.setattr(tasks, "API_DIR", api_dir)
-    monkeypatch.setattr(tasks, "WORKFLOWS_DIR", workflow_path.parent)
-    monkeypatch.setattr(tasks, "command_output", lambda *args, **kwargs: "uv 0.12.2")
+    monkeypatch.setattr(uv_lock_workflow, "API_DIR", api_dir)
+    monkeypatch.setattr(uv_lock_workflow, "WORKFLOWS_DIR", workflow_path.parent)
+    monkeypatch.setattr(
+        uv_lock_workflow, "command_output", lambda *args, **kwargs: "uv 0.12.2"
+    )
 
     tasks.target_check_uv_version()
 
-    monkeypatch.setattr(tasks, "command_output", lambda *args, **kwargs: "uv 0.12.3")
+    monkeypatch.setattr(
+        uv_lock_workflow, "command_output", lambda *args, **kwargs: "uv 0.12.3"
+    )
     tasks.target_check_uv_version()
 
-    monkeypatch.setattr(tasks, "command_output", lambda *args, **kwargs: "uv 0.13.0")
+    monkeypatch.setattr(
+        uv_lock_workflow, "command_output", lambda *args, **kwargs: "uv 0.13.0"
+    )
     tasks.target_check_uv_version()
 
-    monkeypatch.setattr(tasks, "command_output", lambda *args, **kwargs: "uv 0.12.1")
+    monkeypatch.setattr(
+        uv_lock_workflow, "command_output", lambda *args, **kwargs: "uv 0.12.1"
+    )
     with pytest.raises(SystemExit):
         tasks.target_check_uv_version()
 
@@ -1307,9 +1318,11 @@ def test_check_uv_version_requires_pinned_docker_version(
         '      resolution-strategy: "lowest"\n',
         encoding="utf-8",
     )
-    monkeypatch.setattr(tasks, "API_DIR", api_dir)
-    monkeypatch.setattr(tasks, "WORKFLOWS_DIR", workflow_path.parent)
-    monkeypatch.setattr(tasks, "command_output", lambda *args, **kwargs: "uv 0.12.3")
+    monkeypatch.setattr(uv_lock_workflow, "API_DIR", api_dir)
+    monkeypatch.setattr(uv_lock_workflow, "WORKFLOWS_DIR", workflow_path.parent)
+    monkeypatch.setattr(
+        uv_lock_workflow, "command_output", lambda *args, **kwargs: "uv 0.12.3"
+    )
 
     with pytest.raises(SystemExit):
         tasks.target_check_uv_version()
@@ -1348,9 +1361,11 @@ def test_check_uv_version_requires_workflow_to_resolve_pyproject_lower_bound(
         f"steps:\n  - uses: astral-sh/setup-uv@sha\n    with:\n{workflow_settings}",
         encoding="utf-8",
     )
-    monkeypatch.setattr(tasks, "API_DIR", api_dir)
-    monkeypatch.setattr(tasks, "WORKFLOWS_DIR", workflow_path.parent)
-    monkeypatch.setattr(tasks, "command_output", lambda *args, **kwargs: "uv 0.12.3")
+    monkeypatch.setattr(uv_lock_workflow, "API_DIR", api_dir)
+    monkeypatch.setattr(uv_lock_workflow, "WORKFLOWS_DIR", workflow_path.parent)
+    monkeypatch.setattr(
+        uv_lock_workflow, "command_output", lambda *args, **kwargs: "uv 0.12.3"
+    )
 
     with pytest.raises(SystemExit):
         tasks.target_check_uv_version()

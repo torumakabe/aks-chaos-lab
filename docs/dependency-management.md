@@ -33,7 +33,7 @@ Renovateはこのリポジトリで、通常更新と脆弱性修正のPull Requ
 
 Dependabot alertsとdependency graphは、Renovateが`vulnerabilityAlerts`を読み取るため有効に保つ。一方、Dependabot version updatesとDependabot security updatesによるPull Request作成は無効にする。`.github/dependabot.yml`は存在せず、`check-version-pins`がその不在を検査する。Dependabot security updatesはGitHubのrepository settingで無効にするため、リポジトリ内のオフライン検査では状態を確認しない。
 
-有効にするmanagerは`pep621`、`github-actions`、`dockerfile`、`custom.regex`の4つである。built-in managerが読めない座標だけをcustom managerで補い、同じ座標を2つのmanagerが抽出しないようにする。custom managerの対象、datasource、期待match数は`scripts/tasks.py`の`RENOVATE_MANAGER_EXPECTATIONS`が正本であり、`check-version-pins`が設定と実ファイルの両方に対して検査する。
+有効にするmanagerは`pep621`、`github-actions`、`dockerfile`、`custom.regex`の4つである。built-in managerが読めない座標だけをcustom managerで補い、同じ座標を2つのmanagerが抽出しないようにする。custom managerの対象、datasource、期待match数は`scripts/renovate_contract.py`の`RENOVATE_MANAGER_EXPECTATIONS`が正本であり、`check-version-pins`が設定と実ファイルの両方に対して検査する。
 
 automergeは有効にしない。`prHourlyLimit`は5に固定し、Renovateの既定値に依存せず、1時間に作成するPull Request数の上限を明示する。
 
@@ -45,7 +45,7 @@ Python依存の更新候補は、公開から一定期間を経てから提示�
 
 `vulnerabilityAlerts`はDependabot alertsを入力として有効にし、修正版のうち最低のversionを選ぶ。脆弱性修正はRenovateのrepository全体のPull Request上限を無視するため、専用の同時実行上限を5件に設定する。通常更新と同じく自動マージは行わない。
 
-Renovateのこの判定は、自身が提示する直接依存にしか適用されない。`uv lock`が連れてくる推移的依存には、lock生成時のcutoffが対応する（[deployment.md](deployment.md)の「public lockfile の更新」）。期間の値は`scripts/tasks.py`の`RELEASE_COOLDOWN_DAYS`が定義元で、Renovate設定の値もそこから導出した契約として`check-version-pins`が検査する。
+Renovateのこの判定は、自身が提示する直接依存にしか適用されない。`uv lock`が連れてくる推移的依存には、lock生成時のcutoffが対応する（[deployment.md](deployment.md)の「public lockfile の更新」）。期間の値は`scripts/renovate_contract.py`の`RELEASE_COOLDOWN_DAYS`が定義元で、Renovate設定の値もそこから導出した契約として`check-version-pins`が検査する。
 
 package単位で保留期間を短縮する仕組みは用意しない。急ぎ適用したい修正がある場合も、`uv.lock`の`[options]`やcutoffの手編集で検査を迂回せず、期間と設定値の見直しとして保守者が判断する。
 
