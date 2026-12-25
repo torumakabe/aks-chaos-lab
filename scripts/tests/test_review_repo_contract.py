@@ -31,25 +31,30 @@ def load_tasks() -> ModuleType:
 
 
 tasks = load_tasks()
-real_probe_review_tool = tasks.probe_review_tool
-real_require_unsandboxed_docker_socket = tasks.require_unsandboxed_docker_socket
+import renovate_contract  # noqa: E402
+import review_repo  # noqa: E402
+import task_runtime  # noqa: E402
+
+real_probe_review_tool = review_repo.probe_review_tool
+real_require_unsandboxed_docker_socket = task_runtime.require_unsandboxed_docker_socket
 
 
 @pytest.fixture(autouse=True)
 def assume_review_tools_pass_preflight(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(tasks, "probe_review_tool", lambda _tool: None)
+    monkeypatch.setattr(review_repo, "probe_review_tool", lambda _tool: None)
+    monkeypatch.setattr(review_repo, "require_unsandboxed_docker_socket", lambda: None)
     monkeypatch.setattr(tasks, "require_unsandboxed_docker_socket", lambda: None)
     monkeypatch.setattr(
         tasks, "user_uv_config_path", lambda: tmp_path / "missing-uv.toml"
     )
-    for name in tasks.UNSAFE_UV_ENVIRONMENT_VARIABLES:
+    for name in task_runtime.UNSAFE_UV_ENVIRONMENT_VARIABLES:
         monkeypatch.delenv(name, raising=False)
 
 
-FAST_CHECK_NAMES = tuple(check.name for check in tasks.FAST_REVIEW_CHECKS)
-FAST_TARGET_CALLS = tuple(check.target_name for check in tasks.FAST_REVIEW_CHECKS)
+FAST_CHECK_NAMES = tuple(check.name for check in review_repo.FAST_REVIEW_CHECKS)
+FAST_TARGET_CALLS = tuple(check.target_name for check in review_repo.FAST_REVIEW_CHECKS)
 
 
 def review_command_stub(
@@ -109,9 +114,11 @@ def test_only_a_sandbox_denial_of_the_docker_socket_stops_the_task(
     denied: bool,
 ) -> None:
     monkeypatch.delenv("DOCKER_HOST", raising=False)
-    monkeypatch.setattr(tasks.sys, "platform", "darwin")
-    monkeypatch.setattr(tasks.socket, "AF_UNIX", 1, raising=False)
-    monkeypatch.setattr(tasks.socket, "socket", lambda *_args: FakeDockerSocket(error))
+    monkeypatch.setattr(task_runtime.sys, "platform", "darwin")
+    monkeypatch.setattr(task_runtime.socket, "AF_UNIX", 1, raising=False)
+    monkeypatch.setattr(
+        task_runtime.socket, "socket", lambda *_args: FakeDockerSocket(error)
+    )
 
     if denied:
         with pytest.raises(SystemExit) as stopped:
@@ -143,16 +150,16 @@ def test_only_a_windows_permission_denial_of_the_docker_pipe_stops_the_task(
     closed: list[int] = []
 
     def fake_open(path: str, flags: int) -> int:
-        assert path == tasks.DOCKER_WINDOWS_PIPE
-        assert flags == tasks.os.O_RDWR
+        assert path == task_runtime.DOCKER_WINDOWS_PIPE
+        assert flags == task_runtime.os.O_RDWR
         if outcome is not None:
             raise outcome
         return 42
 
     monkeypatch.delenv("DOCKER_HOST", raising=False)
-    monkeypatch.setattr(tasks.sys, "platform", "win32")
-    monkeypatch.setattr(tasks.os, "open", fake_open)
-    monkeypatch.setattr(tasks.os, "close", closed.append)
+    monkeypatch.setattr(task_runtime.sys, "platform", "win32")
+    monkeypatch.setattr(task_runtime.os, "open", fake_open)
+    monkeypatch.setattr(task_runtime.os, "close", closed.append)
 
     if denied:
         with pytest.raises(SystemExit) as stopped:
@@ -177,8 +184,8 @@ def test_windows_docker_pipe_check_skips_when_docker_host_is_set(
         pytest.fail("os.open ran even though DOCKER_HOST was set")
 
     monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:2375")
-    monkeypatch.setattr(tasks.sys, "platform", "win32")
-    monkeypatch.setattr(tasks.os, "open", unexpected)
+    monkeypatch.setattr(task_runtime.sys, "platform", "win32")
+    monkeypatch.setattr(task_runtime.os, "open", unexpected)
 
     real_require_unsandboxed_docker_socket()
 
@@ -194,9 +201,10 @@ def test_docker_socket_denial_stops_before_any_check_runs(
         pytest.fail("a check ran after the Docker socket was denied")
 
     monkeypatch.setattr(tasks, "require_unsandboxed_docker_socket", deny)
+    monkeypatch.setattr(review_repo, "require_unsandboxed_docker_socket", deny)
     monkeypatch.setattr(tasks, "target_check_docker", lambda: None)
     monkeypatch.setattr(tasks, "run", unexpected)
-    monkeypatch.setattr(tasks, "run_fast_review_checks", unexpected)
+    monkeypatch.setattr(review_repo, "run_fast_review_checks", unexpected)
 
     with pytest.raises(SystemExit):
         tasks.TARGETS[target]()
@@ -366,7 +374,7 @@ def test_chaos_mesh_chart_version_is_read_from_azure_yaml(tmp_path: Path) -> Non
         encoding="utf-8",
     )
 
-    assert tasks.read_chaos_mesh_chart_version(azure_yaml) == "9.9.9"
+    assert renovate_contract.read_chaos_mesh_chart_version(azure_yaml) == "9.9.9"
 
 
 def test_chaos_mesh_chart_version_rejects_ambiguous_azure_yaml(tmp_path: Path) -> None:
@@ -383,17 +391,22 @@ def test_chaos_mesh_chart_version_rejects_ambiguous_azure_yaml(tmp_path: Path) -
     )
 
     with pytest.raises(SystemExit) as error:
-        tasks.read_chaos_mesh_chart_version(azure_yaml)
+        renovate_contract.read_chaos_mesh_chart_version(azure_yaml)
 
     assert error.value.code == 1
 
 
 def test_renovate_config_matches_its_own_declared_contract() -> None:
-    assert tasks.renovate_contract_violations(tasks.load_renovate_config()) == []
+    assert (
+        renovate_contract.renovate_contract_violations(
+            renovate_contract.load_renovate_config()
+        )
+        == []
+    )
 
 
 def test_renovate_validator_image_updates_are_weekly() -> None:
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     rule = next(
         rule
         for rule in config["packageRules"]
@@ -406,7 +419,9 @@ def test_renovate_validator_image_updates_are_weekly() -> None:
 
 
 def _mutated_renovate_config(**overrides: object) -> dict[str, Any]:
-    mutated = cast(dict[str, Any], json.loads(json.dumps(tasks.load_renovate_config())))
+    mutated = cast(
+        dict[str, Any], json.loads(json.dumps(renovate_contract.load_renovate_config()))
+    )
     mutated.update(overrides)
     return mutated
 
@@ -418,7 +433,7 @@ def test_renovate_covers_every_scheduled_version_update_ecosystem() -> None:
     Dockerfiles; the custom managers own every coordinate a built-in manager
     cannot read. Together they must cover the whole agreed target list.
     """
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
 
     assert config["enabledManagers"] == [
         "pep621",
@@ -426,7 +441,10 @@ def test_renovate_covers_every_scheduled_version_update_ecosystem() -> None:
         "dockerfile",
         "custom.regex",
     ]
-    assert {item.dep_name_template for item in tasks.RENOVATE_MANAGER_EXPECTATIONS} == {
+    assert {
+        item.dep_name_template
+        for item in renovate_contract.RENOVATE_MANAGER_EXPECTATIONS
+    } == {
         "chaos-mesh",
         "rhysd/actionlint",
         "ghcr.io/yannh/kubeconform",
@@ -439,7 +457,7 @@ def test_renovate_covers_every_scheduled_version_update_ecosystem() -> None:
 
 
 def test_renovate_config_contract_rejects_automerge() -> None:
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(automerge=True)
     )
 
@@ -447,7 +465,7 @@ def test_renovate_config_contract_rejects_automerge() -> None:
 
 
 def test_renovate_config_contract_rejects_a_different_pr_hourly_limit() -> None:
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(prHourlyLimit=2)
     )
 
@@ -455,16 +473,16 @@ def test_renovate_config_contract_rejects_a_different_pr_hourly_limit() -> None:
 
 
 def test_renovate_config_contract_requires_an_explicit_pr_hourly_limit() -> None:
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     del config["prHourlyLimit"]
 
-    violations = tasks.renovate_contract_violations(config)
+    violations = renovate_contract.renovate_contract_violations(config)
 
     assert any("prHourlyLimit" in violation for violation in violations)
 
 
 def test_renovate_config_contract_rejects_a_disabled_manager() -> None:
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(enabledManagers=["custom.regex"])
     )
 
@@ -472,7 +490,7 @@ def test_renovate_config_contract_rejects_a_disabled_manager() -> None:
 
 
 def test_renovate_config_contract_requires_the_dependency_dashboard() -> None:
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(dependencyDashboard=False)
     )
 
@@ -480,7 +498,7 @@ def test_renovate_config_contract_requires_the_dependency_dashboard() -> None:
 
 
 def test_renovate_config_contract_rejects_global_dashboard_approval() -> None:
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(dependencyDashboardApproval=True)
     )
 
@@ -490,10 +508,10 @@ def test_renovate_config_contract_rejects_global_dashboard_approval() -> None:
 def test_renovate_config_contract_requires_explicit_dashboard_approval_default() -> (
     None
 ):
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     del config["dependencyDashboardApproval"]
 
-    violations = tasks.renovate_contract_violations(config)
+    violations = renovate_contract.renovate_contract_violations(config)
 
     assert any("dependencyDashboardApproval" in violation for violation in violations)
 
@@ -510,11 +528,11 @@ def test_renovate_config_contract_requires_explicit_dashboard_approval_default()
 def test_renovate_config_contract_rejects_vulnerability_policy_drift(
     field: str, value: object
 ) -> None:
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     alerts = dict(config["vulnerabilityAlerts"])
     alerts[field] = value
 
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(vulnerabilityAlerts=alerts)
     )
 
@@ -522,14 +540,14 @@ def test_renovate_config_contract_rejects_vulnerability_policy_drift(
 
 
 def test_renovate_config_contract_rejects_a_missing_package_rule() -> None:
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     rules = [
         rule
         for rule in config["packageRules"]
         if rule["description"] != "uv-single-pull-request"
     ]
 
-    violations = tasks.renovate_contract_violations(
+    violations = renovate_contract.renovate_contract_violations(
         _mutated_renovate_config(packageRules=rules)
     )
 
@@ -537,22 +555,24 @@ def test_renovate_config_contract_rejects_a_missing_package_rule() -> None:
 
 
 def test_renovate_config_contract_rejects_a_corrupted_custom_manager() -> None:
-    config = cast(dict[str, Any], json.loads(json.dumps(tasks.load_renovate_config())))
+    config = cast(
+        dict[str, Any], json.loads(json.dumps(renovate_contract.load_renovate_config()))
+    )
     for manager in config["customManagers"]:
         if manager["description"] == "bicep-cli-version":
             manager["datasourceTemplate"] = "docker"
 
-    violations = tasks.renovate_contract_violations(config)
+    violations = renovate_contract.renovate_contract_violations(config)
 
     assert any("bicep-cli-version" in violation for violation in violations)
 
 
 def test_renovate_custom_managers_never_duplicate_a_builtin_manager() -> None:
     """No custom manager may re-extract a file a built-in manager reads."""
-    for expectation in tasks.RENOVATE_MANAGER_EXPECTATIONS:
+    for expectation in renovate_contract.RENOVATE_MANAGER_EXPECTATIONS:
         assert not expectation.target_path.endswith("Dockerfile")
         assert not expectation.target_path.startswith("src/")
-    assert tasks._renovate_manager_overlap_violations() == []
+    assert renovate_contract._renovate_manager_overlap_violations() == []
 
 
 def test_uv_pin_coordinates_move_in_one_pull_request() -> None:
@@ -562,7 +582,7 @@ def test_uv_pin_coordinates_move_in_one_pull_request() -> None:
     request that moved only one of them fails instead of merging a half-applied
     pin.
     """
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     group = next(
         rule
         for rule in config["packageRules"]
@@ -578,7 +598,7 @@ def test_uv_pin_coordinates_move_in_one_pull_request() -> None:
 
 def test_python_dependency_updates_stay_candidate_detection_only() -> None:
     """Renovate must not regenerate uv.lock; refresh-uv-lock.yml owns that."""
-    config = tasks.load_renovate_config()
+    config = renovate_contract.load_renovate_config()
     assert config["dependencyDashboardApproval"] is False
     rule = next(
         item
@@ -592,7 +612,7 @@ def test_python_dependency_updates_stay_candidate_detection_only() -> None:
 
 
 def test_renovate_manager_expectations_match_exactly_one_coordinate_each() -> None:
-    for expectation in tasks.RENOVATE_MANAGER_EXPECTATIONS:
+    for expectation in renovate_contract.RENOVATE_MANAGER_EXPECTATIONS:
         text = (tasks.ROOT / expectation.target_path).read_text(encoding="utf-8")
         matches = list(tasks.re.finditer(expectation.pattern, text))
         assert len(matches) == expectation.expected_match_count, expectation.description
@@ -674,18 +694,18 @@ _RENOVATE_EXTRACTION_EXPECTED = {
 
 
 def test_parse_renovate_extraction_collapses_duplicates() -> None:
-    parsed = tasks.parse_renovate_extraction(_RENOVATE_EXTRACTION_FIXTURE)
+    parsed = renovate_contract.parse_renovate_extraction(_RENOVATE_EXTRACTION_FIXTURE)
 
     assert parsed == _RENOVATE_EXTRACTION_EXPECTED
 
 
 def test_parse_renovate_extraction_raises_when_no_record_present() -> None:
-    with pytest.raises(tasks.RenovateExtractionError):
-        tasks.parse_renovate_extraction(b'{"msg": "some other log line"}\n')
+    with pytest.raises(renovate_contract.RenovateExtractionError):
+        renovate_contract.parse_renovate_extraction(b'{"msg": "some other log line"}\n')
 
 
 def test_expected_renovate_extractions_covers_the_real_coordinates() -> None:
-    expected = tasks.expected_renovate_extractions()
+    expected = renovate_contract.expected_renovate_extractions()
 
     dep_names = {dep_name for _manager, _file, dep_name, _value in expected}
     assert dep_names == {
@@ -707,7 +727,7 @@ def test_check_renovate_config_stays_out_of_the_offline_review(
     """The official validator needs Docker, so no review target may call it."""
     assert "check-renovate-config" not in {
         check.target_name
-        for check in (*tasks.FAST_REVIEW_CHECKS, *tasks.FULL_REVIEW_CHECKS)
+        for check in (*review_repo.FAST_REVIEW_CHECKS, *review_repo.FULL_REVIEW_CHECKS)
     }
     monkeypatch.setattr(tasks.shutil, "which", lambda _command: None)
 
@@ -722,10 +742,14 @@ def test_check_renovate_config_reports_an_extraction_mismatch(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setattr(
-        tasks, "run_renovate_config_validator", lambda: "INFO: Config validated"
+        renovate_contract,
+        "run_renovate_config_validator",
+        lambda: "INFO: Config validated",
     )
-    monkeypatch.setattr(tasks, "run_renovate_extraction", lambda: b"")
-    monkeypatch.setattr(tasks, "parse_renovate_extraction", lambda _stdout: set())
+    monkeypatch.setattr(renovate_contract, "run_renovate_extraction", lambda: b"")
+    monkeypatch.setattr(
+        renovate_contract, "parse_renovate_extraction", lambda _stdout: set()
+    )
 
     with pytest.raises(SystemExit) as error:
         tasks.target_check_renovate_config()
@@ -735,11 +759,13 @@ def test_check_renovate_config_reports_an_extraction_mismatch(
 
 
 def _write_range_fixture(repository: Path, azd_range: str, bundle_version: str) -> None:
-    (repository / tasks.AZURE_YAML_PATH).parent.mkdir(parents=True, exist_ok=True)
-    (repository / tasks.AZURE_YAML_PATH).write_text(
+    (repository / renovate_contract.AZURE_YAML_PATH).parent.mkdir(
+        parents=True, exist_ok=True
+    )
+    (repository / renovate_contract.AZURE_YAML_PATH).write_text(
         f"requiredVersions:\n  azd: '{azd_range}'\n", encoding="utf-8"
     )
-    host_json_path = repository / tasks.FUNCTIONS_HOST_JSON_PATH
+    host_json_path = repository / renovate_contract.FUNCTIONS_HOST_JSON_PATH
     host_json_path.parent.mkdir(parents=True, exist_ok=True)
     host_json_path.write_text(
         json.dumps(
@@ -773,12 +799,12 @@ def test_fast_review_timeout_retains_diagnostics_and_next_check_runs(
         return None
 
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "run_review_command",
         review_command_stub(calls, handler=handler),
     )
 
-    results = tasks.run_fast_review_checks()
+    results = review_repo.run_fast_review_checks()
 
     assert calls == list(FAST_TARGET_CALLS)
     assert [(result.name, result.execution) for result in results] == [
@@ -791,7 +817,7 @@ def test_fast_review_timeout_retains_diagnostics_and_next_check_runs(
     assert results[0].returncode is None
     assert results[0].stdout_tail == "partial test results"
     assert results[0].stderr_tail == "last diagnostic"
-    assert tasks.review_command_exit_code(results) == 0
+    assert review_repo.review_command_exit_code(results) == 0
 
 
 def test_qa_app_cli_can_skip_publisher_check(
@@ -816,7 +842,7 @@ def test_review_repo_fast_runs_every_deterministic_target_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(tasks, "run_review_command", review_command_stub(calls))
+    monkeypatch.setattr(review_repo, "run_review_command", review_command_stub(calls))
 
     tasks.target_review_repo_fast()
 
@@ -830,11 +856,11 @@ def test_review_repo_fast_records_not_started_targets_and_continues(
 ) -> None:
     calls: list[str] = []
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "probe_review_tool",
         lambda command: f"{command} was not found" if command == "uv" else None,
     )
-    monkeypatch.setattr(tasks, "run_review_command", review_command_stub(calls))
+    monkeypatch.setattr(review_repo, "run_review_command", review_command_stub(calls))
 
     tasks.target_review_repo_fast()
 
@@ -881,7 +907,7 @@ def test_review_repo_fast_marks_real_failure_and_continues(
         return None
 
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "run_review_command",
         review_command_stub(calls, handler=handler),
     )
@@ -912,7 +938,7 @@ def test_review_repo_fast_records_start_failure_and_continues(
         return None
 
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "run_review_command",
         review_command_stub(calls, handler=handler),
     )
@@ -930,7 +956,7 @@ def test_review_repo_fast_propagates_keyboard_interrupt(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "run_review_command",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(KeyboardInterrupt()),
     )
@@ -941,10 +967,10 @@ def test_review_repo_fast_propagates_keyboard_interrupt(
 
 def test_review_checks_preclassify_each_required_tool() -> None:
     fast_tools = {
-        check.name: check.required_tools for check in tasks.FAST_REVIEW_CHECKS
+        check.name: check.required_tools for check in review_repo.FAST_REVIEW_CHECKS
     }
     full_tools = {
-        check.name: check.required_tools for check in tasks.FULL_REVIEW_CHECKS
+        check.name: check.required_tools for check in review_repo.FULL_REVIEW_CHECKS
     }
 
     assert fast_tools == {
@@ -963,7 +989,7 @@ def test_review_checks_preclassify_each_required_tool() -> None:
         "validate-helm-values": ("helm",),
         "lint-workflows": ("git", "docker"),
     }
-    assert tasks.FULL_REVIEW_CHECKS[0].target_arguments == (
+    assert review_repo.FULL_REVIEW_CHECKS[0].target_arguments == (
         "--skip-publisher-requirements",
     )
 
@@ -986,7 +1012,7 @@ def test_review_checks_do_not_select_or_forward_approved_index_configuration(
         lambda: pytest.fail("review must not select or sync a package index"),
     )
     monkeypatch.setattr(
-        tasks, "classify_review_tools", lambda checks: (list(checks), [])
+        review_repo, "classify_review_tools", lambda checks: (list(checks), [])
     )
     observed: dict[str, str] = {}
 
@@ -999,18 +1025,18 @@ def test_review_checks_do_not_select_or_forward_approved_index_configuration(
         observed.update(env)
         return subprocess.CompletedProcess([], 0)
 
-    monkeypatch.setattr(tasks, "run_review_command", run_check)
+    monkeypatch.setattr(review_repo, "run_review_command", run_check)
 
-    tasks.run_review_checks((tasks.ReviewCheck("qa-app", "qa-app", ()),))
+    review_repo.run_review_checks((review_repo.ReviewCheck("qa-app", "qa-app", ()),))
 
     assert observed == {}
 
 
 def test_full_review_never_repeats_a_fast_check() -> None:
-    fast_names = {check.name for check in tasks.FAST_REVIEW_CHECKS}
-    fast_targets = {check.target_name for check in tasks.FAST_REVIEW_CHECKS}
-    full_names = {check.name for check in tasks.FULL_REVIEW_CHECKS}
-    full_targets = {check.target_name for check in tasks.FULL_REVIEW_CHECKS}
+    fast_names = {check.name for check in review_repo.FAST_REVIEW_CHECKS}
+    fast_targets = {check.target_name for check in review_repo.FAST_REVIEW_CHECKS}
+    full_names = {check.name for check in review_repo.FULL_REVIEW_CHECKS}
+    full_targets = {check.target_name for check in review_repo.FULL_REVIEW_CHECKS}
 
     assert fast_names.isdisjoint(full_names)
     assert fast_targets.isdisjoint(full_targets)
@@ -1036,7 +1062,7 @@ def test_review_results_json_retains_execution_without_assessment(
         return None
 
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "run_review_command",
         review_command_stub(calls, handler=handler),
     )
@@ -1046,7 +1072,7 @@ def test_review_results_json_retains_execution_without_assessment(
         tasks.target_review_repo_fast(results_path)
 
     document = json.loads(results_path.read_text(encoding="utf-8"))
-    assert document["schema_version"] == tasks.REVIEW_RESULTS_SCHEMA_VERSION
+    assert document["schema_version"] == review_repo.REVIEW_RESULTS_SCHEMA_VERSION
     assert document["mode"] == "fast"
     assert document["schema_version"] == 2
     assert "status" not in document
@@ -1065,7 +1091,7 @@ def test_review_results_json_retains_execution_without_assessment(
     )
     assert version_pins["execution"] == "exited"
     assert version_pins["returncode"] == 1
-    assert version_pins["reason_code"] == tasks.REVIEW_REASON_PROCESS_EXITED
+    assert version_pins["reason_code"] == review_repo.REVIEW_REASON_PROCESS_EXITED
     assert (
         version_pins["stderr_tail"] == "error: renovate.json must not enable automerge"
     )
@@ -1073,7 +1099,7 @@ def test_review_results_json_retains_execution_without_assessment(
 
 
 def test_review_results_document_empty_input_makes_no_assessment() -> None:
-    document = tasks.review_results_document("fast", [])
+    document = review_repo.review_results_document("fast", [])
 
     assert "status" not in document
     assert document["execution_summary"] == {
@@ -1087,12 +1113,12 @@ def test_review_results_document_empty_input_makes_no_assessment() -> None:
 
 def test_review_result_rejects_unknown_execution() -> None:
     with pytest.raises(ValueError, match="unknown review execution"):
-        tasks.ReviewResult("check", "unknown", "detail", "reason")
+        review_repo.ReviewResult("check", "unknown", "detail", "reason")
 
 
 def test_review_result_rejects_empty_reason_code() -> None:
     with pytest.raises(ValueError, match="reason_code must not be empty"):
-        tasks.ReviewResult("check", "exited", "detail", "", returncode=0)
+        review_repo.ReviewResult("check", "exited", "detail", "", returncode=0)
 
 
 @pytest.mark.parametrize(
@@ -1103,7 +1129,7 @@ def test_review_result_requires_returncode_only_for_exited_process(
     execution: str, returncode: int | None
 ) -> None:
     with pytest.raises(ValueError, match="returncode"):
-        tasks.ReviewResult(
+        review_repo.ReviewResult(
             "check", execution, "detail", "reason", returncode=returncode
         )
 
@@ -1214,22 +1240,24 @@ def test_check_repo_health_generates_and_renders_one_json_report(
 def test_fast_review_preserves_repository_health_exclusion_details(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    health = tasks.FAST_REVIEW_CHECKS[0]
+    health = review_repo.FAST_REVIEW_CHECKS[0]
     assert health.name == "repo-health"
-    monkeypatch.setattr(tasks, "classify_review_tools", lambda _checks: ([health], []))
+    monkeypatch.setattr(
+        review_repo, "classify_review_tools", lambda _checks: ([health], [])
+    )
     detail = (
         "Excluded Kubernetes documents: 1\n"
         "[excluded] k8s/app.yaml:document:1 Kustomization: schema exclusion\n"
     )
     monkeypatch.setattr(
-        tasks,
+        review_repo,
         "run_review_command",
         lambda *_args, **_kwargs: subprocess.CompletedProcess(
             [], 0, stdout=detail.encode(), stderr=b""
         ),
     )
 
-    results = tasks.run_fast_review_checks()
+    results = review_repo.run_fast_review_checks()
 
     assert results[0].execution == "exited"
     assert results[0].returncode == 0
@@ -1251,15 +1279,15 @@ def test_review_repo_fast_skips_only_uv_version_when_uv_probe_fails(
         timeout: float,
     ) -> subprocess.CompletedProcess[bytes]:
         del cwd, env, timeout
-        if tuple(args) == tasks.REVIEW_TOOL_VERSION_COMMANDS["uv"]:
+        if tuple(args) == review_repo.REVIEW_TOOL_VERSION_COMMANDS["uv"]:
             return subprocess.CompletedProcess(args, 1)
-        if tuple(args) == tasks.REVIEW_TOOL_VERSION_COMMANDS["git"]:
+        if tuple(args) == review_repo.REVIEW_TOOL_VERSION_COMMANDS["git"]:
             return subprocess.CompletedProcess(args, 0)
         calls.append(args[2])
         return subprocess.CompletedProcess(args, 0)
 
-    monkeypatch.setattr(tasks, "run_review_command", version_probe)
-    monkeypatch.setattr(tasks, "probe_review_tool", real_probe_review_tool)
+    monkeypatch.setattr(review_repo, "run_review_command", version_probe)
+    monkeypatch.setattr(review_repo, "probe_review_tool", real_probe_review_tool)
     tasks.target_review_repo_fast()
 
     assert calls == [
@@ -1301,15 +1329,15 @@ def test_review_tool_probe_failure_records_target_not_started(
     expected_detail: str,
 ) -> None:
     monkeypatch.setattr(tasks.shutil, "which", lambda command: f"mock-{command}")
-    monkeypatch.setattr(tasks, "probe_review_tool", real_probe_review_tool)
+    monkeypatch.setattr(review_repo, "probe_review_tool", real_probe_review_tool)
 
     def fail_probe(*_args: object, **_kwargs: object) -> None:
         raise failure
 
-    monkeypatch.setattr(tasks, "run_review_command", fail_probe)
+    monkeypatch.setattr(review_repo, "run_review_command", fail_probe)
 
-    runnable, results = tasks.classify_review_tools(
-        (tasks.ReviewCheck("check", "check", ("git",)),)
+    runnable, results = review_repo.classify_review_tools(
+        (review_repo.ReviewCheck("check", "check", ("git",)),)
     )
 
     assert runnable == []
@@ -1329,7 +1357,7 @@ def test_timed_out_process_tree_releases_isolation(tmp_path: Path) -> None:
     )
 
     with pytest.raises(subprocess.TimeoutExpired):
-        tasks.run_review_command(
+        review_repo.run_review_command(
             [sys.executable, "-c", child_code],
             cwd=isolation,
             env={},
@@ -1344,13 +1372,13 @@ def test_isolated_command_streams_output_and_keeps_only_bounded_tail(
     tmp_path: Path,
     capsysbinary: pytest.CaptureFixture[bytes],
 ) -> None:
-    output = b"prefix-" + (b"x" * (tasks.REVIEW_LOG_TAIL_BYTES + 1024))
+    output = b"prefix-" + (b"x" * (review_repo.REVIEW_LOG_TAIL_BYTES + 1024))
     code = (
         "import sys; sys.stdout.buffer.write("
-        f"b'prefix-' + b'x' * {tasks.REVIEW_LOG_TAIL_BYTES + 1024})"
+        f"b'prefix-' + b'x' * {review_repo.REVIEW_LOG_TAIL_BYTES + 1024})"
     )
 
-    completed = tasks.run_review_command(
+    completed = review_repo.run_review_command(
         [sys.executable, "-c", code],
         cwd=tmp_path,
         env={},
@@ -1358,8 +1386,8 @@ def test_isolated_command_streams_output_and_keeps_only_bounded_tail(
     )
 
     assert completed.returncode == 0
-    assert completed.stdout == output[-tasks.REVIEW_LOG_TAIL_BYTES :]
-    assert len(completed.stdout) == tasks.REVIEW_LOG_TAIL_BYTES
+    assert completed.stdout == output[-review_repo.REVIEW_LOG_TAIL_BYTES :]
+    assert len(completed.stdout) == review_repo.REVIEW_LOG_TAIL_BYTES
     assert capsysbinary.readouterr().out == output
 
 
@@ -1389,15 +1417,15 @@ def test_environment_nonzero_exit_retains_evidence_and_existing_gate_policy(
         stderr=log.encode(),
     )
 
-    result = tasks.review_process_result(
-        tasks.ReviewCheck("check", "check", ()),
+    result = review_repo.review_process_result(
+        review_repo.ReviewCheck("check", "check", ()),
         completed,
     )
 
     assert result.execution == "exited"
     assert result.returncode == 1
     assert result.stderr_tail == log
-    assert tasks.review_command_exit_code([result]) == 0
+    assert review_repo.review_command_exit_code([result]) == 0
 
 
 def test_pytest_assertion_diagnostics_retain_existing_gate_policy() -> None:
@@ -1415,23 +1443,23 @@ def test_pytest_assertion_diagnostics_retain_existing_gate_policy() -> None:
         ),
     )
 
-    result = tasks.review_process_result(
-        tasks.ReviewCheck("test-hooks", "test-hooks", ()),
+    result = review_repo.review_process_result(
+        review_repo.ReviewCheck("test-hooks", "test-hooks", ()),
         completed,
     )
 
     assert result.execution == "exited"
     assert result.returncode == 1
     assert result.stderr_tail == completed.stderr.decode()
-    assert tasks.review_command_exit_code([result]) == 1
+    assert review_repo.review_command_exit_code([result]) == 1
 
 
 @pytest.mark.parametrize("returncode", [0, 7, -9])
 def test_process_exit_does_not_infer_findings_or_confirmation(
     returncode: int,
 ) -> None:
-    result = tasks.review_process_result(
-        tasks.ReviewCheck("check", "check", ()),
+    result = review_repo.review_process_result(
+        review_repo.ReviewCheck("check", "check", ()),
         subprocess.CompletedProcess(
             ["check"],
             returncode,
@@ -1439,7 +1467,7 @@ def test_process_exit_does_not_infer_findings_or_confirmation(
             stderr=b"unknown diagnostic",
         ),
     )
-    document = tasks.review_results_document("fast", [result])
+    document = review_repo.review_results_document("fast", [result])
     record = document["checks"][0]
 
     assert record["execution"] == "exited"
@@ -1453,17 +1481,19 @@ def test_process_exit_does_not_infer_findings_or_confirmation(
 
 
 def test_full_target_timeout_keeps_partial_results() -> None:
-    check = tasks.ReviewCheck("check", "check", ())
+    check = review_repo.ReviewCheck("check", "check", ())
     with pytest.MonkeyPatch.context() as monkeypatch:
-        monkeypatch.setattr(tasks, "classify_review_tools", lambda _: ([check], []))
+        monkeypatch.setattr(
+            review_repo, "classify_review_tools", lambda _: ([check], [])
+        )
 
         def timeout(*_args: object, **_kwargs: object) -> None:
             raise subprocess.TimeoutExpired(
                 ["check"], 1, output=b"finished subtest", stderr=b"partial diagnostic"
             )
 
-        monkeypatch.setattr(tasks, "run_review_command", timeout)
-        results = tasks.run_review_checks([check])
+        monkeypatch.setattr(review_repo, "run_review_command", timeout)
+        results = review_repo.run_review_checks([check])
 
     assert results[0].execution == "timed-out"
     assert results[0].returncode is None
@@ -1473,19 +1503,21 @@ def test_full_target_timeout_keeps_partial_results() -> None:
 
 def test_execution_summary_counts_partial_run_without_global_status() -> None:
     results = [
-        tasks.ReviewResult(
+        review_repo.ReviewResult(
             "test", "exited", "test output", "process-exited", returncode=1
         ),
-        tasks.ReviewResult(
+        review_repo.ReviewResult(
             "build", "exited", "build output", "process-exited", returncode=0
         ),
-        tasks.ReviewResult(
+        review_repo.ReviewResult(
             "lint", "not-started", "tool missing", "tool-preflight-failed"
         ),
-        tasks.ReviewResult("next", "timed-out", "partial output", "check-timeout"),
+        review_repo.ReviewResult(
+            "next", "timed-out", "partial output", "check-timeout"
+        ),
     ]
 
-    document = tasks.review_results_document("full", results)
+    document = review_repo.review_results_document("full", results)
 
     assert document["execution_summary"] == {
         "total": 4,
@@ -1500,8 +1532,8 @@ def test_execution_summary_counts_partial_run_without_global_status() -> None:
 
 
 def test_repository_diagnostic_still_blocks_gate_with_environment_diagnostic() -> None:
-    result = tasks.review_process_result(
-        tasks.ReviewCheck("test", "test", ()),
+    result = review_repo.review_process_result(
+        review_repo.ReviewCheck("test", "test", ()),
         subprocess.CompletedProcess(
             ["test"],
             1,
@@ -1510,7 +1542,7 @@ def test_repository_diagnostic_still_blocks_gate_with_environment_diagnostic() -
         ),
     )
 
-    assert tasks.review_command_exit_code([result]) == 1
+    assert review_repo.review_command_exit_code([result]) == 1
     assert result.stdout_tail == "AssertionError: expected 2"
     assert result.stderr_tail == "Cannot connect to the Docker daemon"
 
@@ -1708,7 +1740,7 @@ ONLINE_TARGET_NAMES = ("check-renovate-config",)
 
 def test_fast_review_runs_no_online_target() -> None:
     """Fast is offline by contract, so it may not call an external evaluator."""
-    fast_targets = {check.target_name for check in tasks.FAST_REVIEW_CHECKS}
+    fast_targets = {check.target_name for check in review_repo.FAST_REVIEW_CHECKS}
 
     assert fast_targets.isdisjoint(ONLINE_TARGET_NAMES)
     assert fast_targets == {
@@ -1719,7 +1751,7 @@ def test_fast_review_runs_no_online_target() -> None:
         "check-version-pins",
     }
     assert all(
-        "docker" not in check.required_tools for check in tasks.FAST_REVIEW_CHECKS
+        "docker" not in check.required_tools for check in review_repo.FAST_REVIEW_CHECKS
     )
 
 
@@ -1785,17 +1817,17 @@ def test_check_version_pins_rejects_a_partial_python_runtime_update(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr(tasks, "ROOT", repository)
+    monkeypatch.setattr(renovate_contract, "ROOT", repository)
     assert any(
         ".github/workflows/ci.yml" in violation
-        for violation in tasks.python_version_violations()
+        for violation in renovate_contract.python_version_violations()
     )
 
 
 def _run_version_pins(
     monkeypatch: pytest.MonkeyPatch, repository: Path
 ) -> int | str | None:
-    monkeypatch.setattr(tasks, "ROOT", repository)
+    monkeypatch.setattr(renovate_contract, "ROOT", repository)
     with pytest.raises(SystemExit) as error:
         tasks.target_check_version_pins()
     return error.value.code
@@ -1866,11 +1898,40 @@ def test_check_version_pins_rejects_a_malformed_functions_bundle_range(
 
 def test_version_ranges_are_never_compared_against_a_latest_release() -> None:
     """No evaluator may treat azd or the Functions bundle as an exact pin."""
-    assert tasks.azd_minimum_version_range().startswith(">= ")
-    assert tasks.functions_bundle_support_range().startswith("[")
-    assert "exact pin" in (tasks.azd_minimum_version_range.__doc__ or "")
+    assert renovate_contract.azd_minimum_version_range().startswith(">= ")
+    assert renovate_contract.functions_bundle_support_range().startswith("[")
+    assert "exact pin" in (renovate_contract.azd_minimum_version_range.__doc__ or "")
     renovate_targets = {
-        item.target_path for item in tasks.RENOVATE_MANAGER_EXPECTATIONS
+        item.target_path for item in renovate_contract.RENOVATE_MANAGER_EXPECTATIONS
     }
     assert "azure.yaml" in renovate_targets
     assert "src/external-sli-publisher/host.json" not in renovate_targets
+
+
+@pytest.mark.parametrize(
+    "image",
+    [
+        "renovate/renovate:45.45.2",
+        "renovate/renovate:45.45.2-full",
+    ],
+)
+def test_read_renovate_validator_image_accepts_contract_tags(
+    tmp_path: Path,
+    image: str,
+) -> None:
+    tasks_file = tmp_path / "tasks.py"
+    tasks_file.write_text(
+        f'RENOVATE_VALIDATOR_IMAGE = "{image}"\n',
+        encoding="utf-8",
+    )
+    assert renovate_contract.read_renovate_validator_image(tasks_file) == image
+
+
+def test_read_renovate_validator_image_rejects_unpinned_tag(tmp_path: Path) -> None:
+    tasks_file = tmp_path / "tasks.py"
+    tasks_file.write_text(
+        'RENOVATE_VALIDATOR_IMAGE = "renovate/renovate:latest"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit):
+        renovate_contract.read_renovate_validator_image(tasks_file)
