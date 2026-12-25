@@ -1366,6 +1366,20 @@ def test_review_qa_app_skips_publisher_check_already_run_by_fast(
     ]
 
 
+def test_typecheck_checks_linux_and_win32_platforms(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr(tasks, "run_uv", lambda args: calls.append(list(args)))
+
+    tasks.target_typecheck()
+
+    assert calls == [
+        ["ty", "check", "--python-platform", "linux", *tasks.LINT_PATHS],
+        ["ty", "check", "--python-platform", "win32", *tasks.LINT_PATHS],
+    ]
+
+
 @pytest.mark.parametrize(
     "target", ["check-repo-health", "review-repo-fast", "review-repo-full"]
 )

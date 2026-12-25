@@ -567,6 +567,7 @@ def target_sync_dev() -> None:
 # ---------------------------------------------------------------------------
 
 LINT_PATHS = ["src", "scripts", ".github/skills"]
+TYPECHECK_PLATFORMS = ("linux", "win32")
 
 
 def target_format() -> None:
@@ -595,7 +596,8 @@ def target_lint_check() -> None:
 
 def target_typecheck() -> None:
     print_step("Type checking workspace Python code")
-    run_uv(["ty", "check", *LINT_PATHS])
+    for target_platform in TYPECHECK_PLATFORMS:
+        run_uv(["ty", "check", "--python-platform", target_platform, *LINT_PATHS])
     print_success("Type check passed")
 
 
