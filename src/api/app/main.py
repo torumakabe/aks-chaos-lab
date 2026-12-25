@@ -1,6 +1,5 @@
 """Main FastAPI application module (no chaos API)."""
 
-import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
@@ -126,11 +125,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     logger.info("Shutting down AKS Chaos Lab")
 
-    # Graceful shutdown: wait a bit for in-flight requests to complete
-    # Uvicorn will stop accepting new connections when it receives SIGTERM/SIGINT
-    logger.info("Waiting for in-flight requests to complete...")
-    await asyncio.sleep(5)  # Allow time for in-flight requests to complete
-
     # Clean up Redis connection
     if redis_client:
         logger.info("Closing Redis connection")
@@ -210,7 +204,7 @@ async def general_exception_handler(request: Request, exc: Exception) -> JSONRes
     record_span_error(exc)
     error_response = ErrorResponse(
         error="Internal Server Error",
-        detail=str(exc) if settings.log_level == "DEBUG" else None,
+        detail=str(exc) if settings.log_level.upper() == "DEBUG" else None,
         timestamp=datetime.now(UTC).isoformat(),
         request_id=getattr(getattr(request, "state", object()), "request_id", None)
         or request.headers.get("X-Request-ID"),
@@ -263,9 +257,14 @@ async def root(
         record_redis_status_only(connected=connected)
 
     if runtime_settings.redis_enabled and redis_error:
+        detail = (
+            f"Redis operation failed: {redis_error}"
+            if runtime_settings.log_level.upper() == "DEBUG"
+            else "Redis operation failed"
+        )
         error_response = ErrorResponse(
             error="Service Unavailable",
-            detail=f"Redis operation failed: {redis_error}",
+            detail=detail,
             timestamp=timestamp,
             request_id=getattr(getattr(request, "state", object()), "request_id", None)
             or request.headers.get("X-Request-ID"),
@@ -327,9 +326,9 @@ async def health(
 
     if client and runtime_settings.redis_enabled:
         try:
-            start = asyncio.get_event_loop().time()
+            start = monotonic()
             await client.ping()
-            end = asyncio.get_event_loop().time()
+            end = monotonic()
             redis_connected = True
             redis_latency_ms = int((end - start) * 1000)
         except Exception:

@@ -44,29 +44,8 @@ spec:
             dns:
               - matchPattern: "*.*.redis.azure.net"
               - matchName: "login.microsoftonline.com"
-    # Allow DNS queries to Chaos Mesh DNS (chaos-mesh-dns-server)
-    # Note: L7 DNS filters are intentionally omitted to ensure queries reach Chaos DNS.
-    - toServices:
-        - k8sService:
-            namespace: chaos-testing
-            serviceName: chaos-mesh-dns-server
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
-    # Allow direct egress to any Pod in chaos-testing namespace on 53/UDP,TCP (covers service translation to Pod IP)
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: chaos-testing
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
-    # Additional rule: Allow egress to Chaos DNS Server specifically by component label
+    # Allow DNS queries to Chaos Mesh DNS server pods (service DNAT resolves to pod IP)
+    # Note: L7 DNS filters are intentionally omitted so queries reach Chaos DNS.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: chaos-testing
@@ -80,19 +59,6 @@ spec:
             - port: "53"
               protocol: UDP
             - port: "53"
-              protocol: TCP
-    # Fallback: allow direct egress to chaos-dns ClusterIP (service IP may change).
-    - toCIDRSet:
-        - cidr: 10.0.117.108/32
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
-            - port: "5353"
-              protocol: UDP
-            - port: "5353"
               protocol: TCP
     # Allow broader Chaos Mesh communication (gRPC, metrics, etc.)
     - toEndpoints:
@@ -114,8 +80,7 @@ spec:
     # Allow egress to AKS OTLP Collector Pods for telemetry export
     # hostPort DNAT causes Cilium to see Pod-to-Pod traffic (not host entity),
     # so we target the actual collector Pods by label instead of toEntities: host.
-    # Port is not specified because containerPort varies across AKS SKU modes
-    # (e.g., Base vs Automatic) and may change with AKS updates.
+    # Port is omitted because the collector containerPort may change across AKS updates.
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-system

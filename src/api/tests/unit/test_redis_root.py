@@ -38,11 +38,12 @@ class TestRootWithRedisEnabled:
             app.dependency_overrides.clear()
 
     def test_root_redis_failure_returns_503(self) -> None:
-        """Redis enabled + exception returns 503."""
+        """Redis enabled + exception returns 503 without raw error detail outside DEBUG."""
         mock_client = AsyncMock()
         mock_client.get = AsyncMock(side_effect=ConnectionError("connection refused"))
 
         s = _redis_enabled_settings()
+        s.log_level = "INFO"
         app.dependency_overrides[get_settings] = lambda: s
         app.dependency_overrides[get_redis_client] = lambda: mock_client
         try:
@@ -51,6 +52,25 @@ class TestRootWithRedisEnabled:
                 assert r.status_code == 503
                 body = r.json()
                 assert body["error"] == "Service Unavailable"
-                assert "Redis" in body["detail"]
+                assert body["detail"] == "Redis operation failed"
+        finally:
+            app.dependency_overrides.clear()
+
+    def test_root_redis_failure_includes_detail_in_debug(self) -> None:
+        """Redis failure includes exception detail when log_level is DEBUG."""
+        mock_client = AsyncMock()
+        mock_client.get = AsyncMock(side_effect=ConnectionError("connection refused"))
+
+        s = _redis_enabled_settings()
+        s.log_level = "debug"
+        app.dependency_overrides[get_settings] = lambda: s
+        app.dependency_overrides[get_redis_client] = lambda: mock_client
+        try:
+            with TestClient(app) as c:
+                r = c.get("/")
+                assert r.status_code == 503
+                body = r.json()
+                assert body["error"] == "Service Unavailable"
+                assert "connection refused" in body["detail"]
         finally:
             app.dependency_overrides.clear()

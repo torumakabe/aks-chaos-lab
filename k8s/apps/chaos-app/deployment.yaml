@@ -12,7 +12,6 @@ metadata:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/version: "0.1.0"
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: chaos-app
@@ -32,6 +31,12 @@ spec:
     spec:
       topologySpreadConstraints:
         - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: chaos-app
+        - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
@@ -48,8 +53,12 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       volumes:
-        - name: temp-volume
-          emptyDir: {}
+        - name: data-volume
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: tmp-volume
+          emptyDir:
+            sizeLimit: 128Mi
       containers:
         - name: app
           image: placeholder
@@ -61,14 +70,14 @@ spec:
               drop: ["ALL"]
           lifecycle:
             preStop:
-              exec:
-                command: ["sleep", "10"]
+              sleep:
+                seconds: 10
           ports:
             - containerPort: 8000
           volumeMounts:
-            - name: temp-volume
+            - name: data-volume
               mountPath: /data
-            - name: temp-volume
+            - name: tmp-volume
               mountPath: /tmp
           resources:
             requests:

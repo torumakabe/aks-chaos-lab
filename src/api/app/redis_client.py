@@ -11,8 +11,6 @@ Reference:
 """
 
 import logging
-import time
-from contextlib import suppress
 from typing import Any, cast
 
 import redis.asyncio as aioredis
@@ -24,7 +22,6 @@ from redis.exceptions import TimeoutError as RedisTimeoutError
 from redis_entraid.cred_provider import create_from_default_azure_credential
 
 from app.config import Settings
-from app.telemetry import record_redis_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -134,17 +131,8 @@ class RedisClient:
         return int(cast(int, val))
 
     async def ping(self) -> bool:
-        """Ping Redis and record metrics."""
+        """Ping Redis and return connectivity status."""
         if not self._client:
             raise RuntimeError("Redis client is not connected")
-        start = time.time()
-        try:
-            res = await self._client.ping()  # ty: ignore[invalid-await]
-            latency_ms = int((time.time() - start) * 1000)
-            with suppress(Exception):
-                record_redis_metrics(True, latency_ms)
-            return bool(res)
-        except Exception:
-            with suppress(Exception):
-                record_redis_metrics(False, -1)
-            raise
+        res = await self._client.ping()  # ty: ignore[invalid-await]
+        return bool(res)
