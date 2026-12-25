@@ -716,11 +716,15 @@ def classify_comparison(
     current_version: str,
     learn_latest_ga: str | None,
     specs_latest_ga: str | None,
+    *,
+    has_evidence: bool = False,
 ) -> str:
     """Classify the relationship between current API version and public GA candidates."""
     is_preview = "preview" in current_version.lower()
     candidates = [v for v in (learn_latest_ga, specs_latest_ga) if v]
     if not candidates:
+        if is_preview and has_evidence:
+            return "preview-current"
         return "evidence-unavailable"
     max_ga = max(candidates)
     if is_preview:
@@ -797,8 +801,14 @@ def fetch_versions_for_inventory(
                 "latest_ga": None,
             },
         )
+        has_evidence = learn.get("status") == "ok" or specs.get("status") == "ok"
         per_current = {
-            cur: classify_comparison(cur, learn["latest_ga"], specs["latest_ga"])
+            cur: classify_comparison(
+                cur,
+                learn["latest_ga"],
+                specs["latest_ga"],
+                has_evidence=has_evidence,
+            )
             for cur in item["current_versions"]
         }
         type_summaries.append(
@@ -816,9 +826,19 @@ def fetch_versions_for_inventory(
     by_type_map = {t["resource_type"]: t for t in type_summaries}
     for decl in inventory.get("declarations", []):
         tinfo = by_type_map.get(decl["resource_type"], {})
-        learn_ga = tinfo.get("learn", {}).get("latest_ga")
-        specs_ga = tinfo.get("rest_api_specs", {}).get("latest_ga")
-        comp = classify_comparison(decl["api_version"], learn_ga, specs_ga)
+        learn_info = tinfo.get("learn", {})
+        specs_info = tinfo.get("rest_api_specs", {})
+        learn_ga = learn_info.get("latest_ga")
+        specs_ga = specs_info.get("latest_ga")
+        has_evidence = (
+            learn_info.get("status") == "ok" or specs_info.get("status") == "ok"
+        )
+        comp = classify_comparison(
+            decl["api_version"],
+            learn_ga,
+            specs_ga,
+            has_evidence=has_evidence,
+        )
         declaration_comparisons.append(
             {
                 "declaration_id": decl["declaration_id"],

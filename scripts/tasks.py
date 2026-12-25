@@ -39,6 +39,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 from aks_connection import (  # noqa: E402
     AKSConnectionError,
     Deadline,
+    WindowsProcessJob,
     aks_connection,
 )
 from aks_connection import (  # noqa: E402
@@ -72,6 +73,7 @@ PUBLISHER_DIR = SRC / "external-sli-publisher"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ACTIONLINT_IMAGE = "rhysd/actionlint:1.7.12"
 DOCKER_SOCKET = "/var/run/docker.sock"
+DOCKER_WINDOWS_PIPE = r"\\.\pipe\docker_engine"
 KUBECONFORM_IMAGE = "ghcr.io/yannh/kubeconform:v0.8.0"
 HELM_VERSION = "v4.2.4"
 K8S_VERSION = "1.36.0"
@@ -493,10 +495,7 @@ def sync_private_index(
         site_packages = (
             environment / "Lib/site-packages"
             if os.name == "nt"
-            else environment
-            / "lib"
-            / f"python{sys.version_info.major}.{sys.version_info.minor}"
-            / "site-packages"
+            else environment / "lib" / "python3.14" / "site-packages"
         )
         site_packages.mkdir(parents=True, exist_ok=True)
         (site_packages / "aks-chaos-lab-workspace.pth").write_text(
@@ -568,6 +567,7 @@ def target_sync_dev() -> None:
 # ---------------------------------------------------------------------------
 
 LINT_PATHS = ["src", "scripts", ".github/skills"]
+TYPECHECK_PLATFORMS = ("linux", "win32")
 
 
 def target_format() -> None:
@@ -596,7 +596,8 @@ def target_lint_check() -> None:
 
 def target_typecheck() -> None:
     print_step("Type checking workspace Python code")
-    run_uv(["ty", "check", *LINT_PATHS])
+    for target_platform in TYPECHECK_PLATFORMS:
+        run_uv(["ty", "check", "--python-platform", target_platform, *LINT_PATHS])
     print_success("Type check passed")
 
 
@@ -1010,41 +1011,18 @@ def finish_review(results: Sequence[ReviewResult], success_message: str) -> None
     print_success(success_message)
 
 
-def stop_review_process_tree(process: subprocess.Popen[bytes]) -> None:
-    if os.name != "nt":
-        os.killpg(process.pid, signal.SIGKILL)
-        process.wait()
-        return
-
-    powershell = shutil.which("pwsh.exe") or shutil.which("powershell.exe")
-    if powershell is not None:
-        script = (
-            f"$rootPid = {process.pid}; "
-            "$all = [System.Collections.Generic.List[int]]::new(); "
-            "$frontier = @($rootPid); "
-            "while ($frontier.Count -gt 0) { "
-            "$parents = $frontier; "
-            "$frontier = @(Get-CimInstance Win32_Process | "
-            "Where-Object { $parents -contains [int]$_.ParentProcessId } | "
-            "ForEach-Object { [int]$_.ProcessId }); "
-            "foreach ($childPid in $frontier) { $all.Add($childPid) } "
-            "}; "
-            "$items = $all.ToArray(); [array]::Reverse($items); "
-            "foreach ($childPid in $items) { "
-            "Stop-Process -Id $childPid -Force -ErrorAction SilentlyContinue "
-            "}; "
-            "Stop-Process -Id $rootPid -Force -ErrorAction SilentlyContinue"
-        )
-        with suppress(OSError, subprocess.TimeoutExpired):
-            subprocess.run(
-                [powershell, "-NoProfile", "-NonInteractive", "-Command", script],
-                check=False,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=30,
-            )
+def stop_review_process_tree(
+    process: subprocess.Popen[bytes],
+    job: WindowsProcessJob | None = None,
+) -> None:
+    if job is not None:
+        job.terminate()
+    elif os.name != "nt":
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
     if process.poll() is None:
-        process.kill()
+        with suppress(OSError):
+            process.kill()
     process.wait()
 
 
@@ -1061,27 +1039,51 @@ def run_review_command(
     ):
         stdout_file = cast(BinaryIO, stdout_log)
         stderr_file = cast(BinaryIO, stderr_log)
-        process = subprocess.Popen(
-            resolve_command(args),
-            cwd=cwd,
-            env=child_env(env),
-            stdout=stdout_file,
-            stderr=stderr_file,
-            start_new_session=os.name != "nt",
-            creationflags=(
-                subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
-            ),
-        )
+        command = resolve_command(args)
+        job = WindowsProcessJob() if os.name == "nt" else None
+        if job is not None:
+            command = [
+                sys.executable,
+                "-c",
+                "import subprocess,sys; "
+                "sys.stdin.buffer.read(1) == b'\\n' or sys.exit(125); "
+                "sys.exit(subprocess.call(sys.argv[1:], stdin=subprocess.DEVNULL))",
+                *command,
+            ]
+        process: subprocess.Popen[bytes] | None = None
         timed_out = False
         try:
-            return_code = process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            stop_review_process_tree(process)
-            timed_out = True
-            return_code = process.returncode
-        except KeyboardInterrupt:
-            stop_review_process_tree(process)
+            process = subprocess.Popen(
+                command,
+                cwd=cwd,
+                env=child_env(env),
+                stdin=subprocess.PIPE if job is not None else subprocess.DEVNULL,
+                stdout=stdout_file,
+                stderr=stderr_file,
+                start_new_session=job is None,
+            )
+            if job is not None:
+                job.assign(process.pid)
+                if process.stdin is not None:
+                    with suppress(OSError):
+                        process.stdin.write(b"\n")
+                        process.stdin.close()
+            try:
+                return_code = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                stop_review_process_tree(process, job)
+                timed_out = True
+                return_code = process.returncode
+            except KeyboardInterrupt:
+                stop_review_process_tree(process, job)
+                raise
+        except Exception:
+            if process is not None:
+                stop_review_process_tree(process, job)
             raise
+        finally:
+            if job is not None:
+                job.close()
 
         stdout_tail = read_review_log_tail(stdout_file)
         stderr_tail = read_review_log_tail(stderr_file)
@@ -1568,23 +1570,37 @@ def target_check_docker() -> None:
 def require_unsandboxed_docker_socket() -> None:
     """Fail in a form that lets Copilot offer to rerun outside its sandbox.
 
-    Copilot does not recognize the error Docker 29 prints when the macOS sandbox
-    denies its socket. See D-18 in docs/workarounds.md for the removal condition.
+    Copilot does not recognize the error Docker 29 prints when the macOS or
+    Windows sandbox denies its Docker endpoint. See D-18 in docs/workarounds.md
+    for the removal condition.
     """
-    if sys.platform != "darwin" or os.environ.get("DOCKER_HOST"):
+    if os.environ.get("DOCKER_HOST"):
         return
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+    if sys.platform == "darwin":
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            try:
+                client.connect(DOCKER_SOCKET)
+            except OSError as error:
+                # The sandbox reports EPERM; ordinary file permissions report EACCES.
+                if error.errno != errno.EPERM:
+                    return
+                print(
+                    f"dial unix {DOCKER_SOCKET}: connect: operation not permitted",
+                    file=sys.stderr,
+                )
+                raise SystemExit(1) from error
+    elif sys.platform == "win32":
         try:
-            client.connect(DOCKER_SOCKET)
-        except OSError as error:
-            # The sandbox reports EPERM; ordinary file permissions report EACCES.
-            if error.errno != errno.EPERM:
-                return
+            fd = os.open(DOCKER_WINDOWS_PIPE, os.O_RDWR)
+        except PermissionError as error:
             print(
-                f"dial unix {DOCKER_SOCKET}: connect: operation not permitted",
+                f"file system sandbox blocked: cannot connect to {DOCKER_WINDOWS_PIPE}",
                 file=sys.stderr,
             )
             raise SystemExit(1) from error
+        except OSError:
+            return
+        os.close(fd)
 
 
 def target_check_az() -> None:

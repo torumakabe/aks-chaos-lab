@@ -126,6 +126,64 @@ def test_only_a_sandbox_denial_of_the_docker_socket_stops_the_task(
         assert capsys.readouterr().err == ""
 
 
+@pytest.mark.parametrize(
+    ("outcome", "denied"),
+    (
+        (PermissionError(errno.EACCES, "Permission denied"), True),
+        (FileNotFoundError(errno.ENOENT, "No such file or directory"), False),
+        (OSError(errno.EBUSY, "Pipe busy"), False),
+        (None, False),
+    ),
+)
+def test_only_a_windows_permission_denial_of_the_docker_pipe_stops_the_task(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    outcome: OSError | None,
+    denied: bool,
+) -> None:
+    closed: list[int] = []
+
+    def fake_open(path: str, flags: int) -> int:
+        assert path == tasks.DOCKER_WINDOWS_PIPE
+        assert flags == tasks.os.O_RDWR
+        if outcome is not None:
+            raise outcome
+        return 42
+
+    monkeypatch.delenv("DOCKER_HOST", raising=False)
+    monkeypatch.setattr(tasks.sys, "platform", "win32")
+    monkeypatch.setattr(tasks.os, "open", fake_open)
+    monkeypatch.setattr(tasks.os, "close", closed.append)
+
+    if denied:
+        with pytest.raises(SystemExit) as stopped:
+            real_require_unsandboxed_docker_socket()
+        assert stopped.value.code == 1
+        assert capsys.readouterr().err == (
+            "file system sandbox blocked: cannot connect to "
+            r"\\.\pipe\docker_engine"
+            "\n"
+        )
+        assert closed == []
+    else:
+        real_require_unsandboxed_docker_socket()
+        assert capsys.readouterr().err == ""
+        assert closed == ([42] if outcome is None else [])
+
+
+def test_windows_docker_pipe_check_skips_when_docker_host_is_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def unexpected(*_args: object, **_kwargs: object) -> int:
+        pytest.fail("os.open ran even though DOCKER_HOST was set")
+
+    monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:2375")
+    monkeypatch.setattr(tasks.sys, "platform", "win32")
+    monkeypatch.setattr(tasks.os, "open", unexpected)
+
+    real_require_unsandboxed_docker_socket()
+
+
 @pytest.mark.parametrize("target", ("lint-k8s", "lint-workflows", "review-repo-full"))
 def test_docker_socket_denial_stops_before_any_check_runs(
     monkeypatch: pytest.MonkeyPatch, target: str
@@ -1305,6 +1363,20 @@ def test_review_qa_app_skips_publisher_check_already_run_by_fast(
         "target_lint_check",
         "target_typecheck",
         "target_test",
+    ]
+
+
+def test_typecheck_checks_linux_and_win32_platforms(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr(tasks, "run_uv", lambda args: calls.append(list(args)))
+
+    tasks.target_typecheck()
+
+    assert calls == [
+        ["ty", "check", "--python-platform", "linux", *tasks.LINT_PATHS],
+        ["ty", "check", "--python-platform", "win32", *tasks.LINT_PATHS],
     ]
 
 

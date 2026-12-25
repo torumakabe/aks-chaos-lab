@@ -125,6 +125,7 @@ def test_user_config_discovery_is_shared(
 
 def test_cli_failure_is_nonzero(environ: dict[str, str]) -> None:
     environ[hook.DISALLOW_PUBLIC_PYPI_VARIABLE] = "true"
+    environ["PYTHONUTF8"] = "1"
     result = subprocess.run(
         [sys.executable, str(SCRIPT)],
         env=environ,

@@ -25,7 +25,9 @@ def test_localdns_mode_binding() -> None:
         (REPO_ROOT / "infra/main.parameters.json").read_text(encoding="utf-8")
     )
     config = read_yaml(REPO_ROOT / "azure.yaml")["services"]["node-provisioning"]
-    assert config["k8s"]["kustomize"]["dir"] == str(NAP_ROOT.relative_to(REPO_ROOT))
+    assert (
+        config["k8s"]["kustomize"]["dir"] == NAP_ROOT.relative_to(REPO_ROOT).as_posix()
+    )
     assert parameters["parameters"]["localDnsMode"]["value"] == expression
     assert config["k8s"]["kustomize"]["env"][MODE_ENV] == expression
     main = (REPO_ROOT / "infra/main.bicep").read_text(encoding="utf-8")

@@ -234,6 +234,8 @@ def run_with_tty(
     env: dict[str, str],
     secret: bytes,
 ) -> tuple[int, bytes]:
+    if os.name == "nt":
+        pytest.skip("POSIX tty is unavailable on Windows")
     import pty
 
     pid, master = pty.fork()
