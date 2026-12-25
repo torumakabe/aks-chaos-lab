@@ -150,8 +150,7 @@ module azureMonitorSliMetricAlerts '../modules/azmonitor/sli-metric-alerts.bicep
   name: 'azureMonitorSliMetricAlerts'
   scope: resourceGroup(effectiveResourceGroupName)
   params: {
-    #disable-next-line BCP318
-    location: prometheusWorkspace.location
+    location: prometheusWorkspace!.location
     tags: tags
     prometheusWorkspaceResourceId: normalizedPrometheusWorkspaceResourceId
     sliIdentityResourceId: normalizedSliIdentityResourceId
@@ -159,11 +158,9 @@ module azureMonitorSliMetricAlerts '../modules/azmonitor/sli-metric-alerts.bicep
     serviceGroupId: normalizedServiceGroupId
     environment: environment
     externalSliProbeName: externalSliProbeName
-    #disable-next-line BCP318
-    availabilitySliId: azureMonitorSliDefinitions.outputs.availabilitySliId
+    availabilitySliId: azureMonitorSliDefinitions!.outputs.availabilitySliId
     availabilitySliName: normalizedAvailabilitySliName
-    #disable-next-line BCP318
-    latencySliId: azureMonitorSliDefinitions.outputs.latencySliId
+    latencySliId: azureMonitorSliDefinitions!.outputs.latencySliId
     latencySliName: normalizedLatencySliName
     availabilityBaselineTargetPercent: availabilityBaselineTargetPercent
     latencyBaselineTargetPercent: latencyBaselineTargetPercent
@@ -177,32 +174,27 @@ module azureMonitorSliMetricAlerts '../modules/azmonitor/sli-metric-alerts.bicep
 }
 
 @description('Azure Monitor Availability SLI resource ID')
-#disable-next-line BCP318
 output AZURE_MONITOR_AVAILABILITY_SLI_ID string = canCreateSli
-  ? azureMonitorSliDefinitions.outputs.availabilitySliId
+  ? azureMonitorSliDefinitions!.outputs.availabilitySliId
   : ''
 
 @description('Azure Monitor Latency SLI resource ID')
-#disable-next-line BCP318
-output AZURE_MONITOR_LATENCY_SLI_ID string = canCreateSli ? azureMonitorSliDefinitions.outputs.latencySliId : ''
+output AZURE_MONITOR_LATENCY_SLI_ID string = canCreateSli ? azureMonitorSliDefinitions!.outputs.latencySliId : ''
 
 @description('Bucket boundary `le` label string used by the Latency SLI good signal filter')
 output AZURE_MONITOR_LATENCY_SLI_THRESHOLD_LE string = latencyThresholdLe
 
 @description('Azure Monitor SLI baseline alert resource IDs')
-#disable-next-line BCP318
 output AZURE_MONITOR_SLI_BASELINE_ALERT_IDS array = canCreateSli && enableSliAlerts
-  ? azureMonitorSliMetricAlerts.outputs.baselineAlertIds
+  ? azureMonitorSliMetricAlerts!.outputs.baselineAlertIds
   : []
 
 @description('Azure Monitor SLI short-window alert resource IDs')
-#disable-next-line BCP318
 output AZURE_MONITOR_SLI_SHORT_WINDOW_ALERT_IDS array = canCreateSli && enableSliAlerts
-  ? azureMonitorSliMetricAlerts.outputs.shortWindowAlertIds
+  ? azureMonitorSliMetricAlerts!.outputs.shortWindowAlertIds
   : []
 
 @description('Azure Monitor SLI long-window alert resource IDs')
-#disable-next-line BCP318
 output AZURE_MONITOR_SLI_LONG_WINDOW_ALERT_IDS array = canCreateSli && enableSliAlerts
-  ? azureMonitorSliMetricAlerts.outputs.longWindowAlertIds
+  ? azureMonitorSliMetricAlerts!.outputs.longWindowAlertIds
   : []

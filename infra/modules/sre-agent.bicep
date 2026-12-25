@@ -1,3 +1,5 @@
+import * as roles from './role-definitions.bicep'
+
 @description('Azure SRE Agent name')
 param agentName string
 
@@ -194,13 +196,10 @@ resource agentConnectors 'Microsoft.App/agents/connectors@2025-05-01-preview' = 
 ]
 
 resource agentAdministratorRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(sreAgent.id, deployerPrincipalId, 'e79298df-d852-4c6d-84f9-5d13249d1e55')
+  name: guid(sreAgent.id, deployerPrincipalId, roles.sreAgentAdministrator)
   scope: sreAgent
   properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      'e79298df-d852-4c6d-84f9-5d13249d1e55'
-    )
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.sreAgentAdministrator)
     principalId: deployerPrincipalId
   }
 }

@@ -1,3 +1,5 @@
+import * as roles from './role-definitions.bicep'
+
 @description('Deployment location')
 param location string
 @description('AKS name')
@@ -152,11 +154,13 @@ var aksBaseSpecificProperties = {
   autoUpgradeProfile: {
     nodeOSUpgradeChannel: 'NodeImage'
   }
-  autoScalerProfile: enableNodeAutoProvisioning ? null : {
-    'daemonset-eviction-for-occupied-nodes': true
-    'max-node-provision-time': '15m'
-    'scale-down-delay-after-add': '10m'
-  }
+  autoScalerProfile: enableNodeAutoProvisioning
+    ? null
+    : {
+        'daemonset-eviction-for-occupied-nodes': true
+        'max-node-provision-time': '15m'
+        'scale-down-delay-after-add': '10m'
+      }
   nodeProvisioningProfile: enableNodeAutoProvisioning
     ? {
         mode: 'Auto'
@@ -277,7 +281,7 @@ resource existingAksSubnet 'Microsoft.Network/virtualNetworks/subnets@2026-03-01
 // Network Contributor role definition ID
 var networkContributorRoleId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '4d97b98b-1d4f-4787-a291-c67834d212e7'
+  roles.networkContributor
 )
 
 resource aksSubnetNetworkContributorRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {

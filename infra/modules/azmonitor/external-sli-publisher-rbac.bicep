@@ -1,3 +1,5 @@
+import * as roles from '../role-definitions.bicep'
+
 @description('Managed Prometheus Azure Monitor Workspace resource ID')
 param prometheusWorkspaceResourceId string
 
@@ -12,11 +14,11 @@ param publisherPrincipalId string
 
 var monitoringMetricsPublisherRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '3913510d-42f4-4e42-8a64-420c390055eb'
+  roles.monitoringMetricsPublisher
 )
 var monitoringReaderRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '43d0d8ad-25c7-4714-9337-8ba259a9fe05'
+  roles.monitoringReader
 )
 
 resource prometheusWorkspace 'Microsoft.Monitor/accounts@2025-10-03' existing = {

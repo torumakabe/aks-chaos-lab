@@ -1,3 +1,5 @@
+import * as roles from '../role-definitions.bicep'
+
 @description('Deployment location')
 param location string
 
@@ -83,15 +85,15 @@ var storageQueuePrivateDnsZoneName = 'privatelink.queue.${az.environment().suffi
 var storageTablePrivateDnsZoneName = 'privatelink.table.${az.environment().suffixes.storage}'
 var storageBlobDataOwnerRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
+  roles.storageBlobDataOwner
 )
 var storageQueueDataContributorRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '974c5e8b-45b9-4653-ba55-5f855dd0fb88'
+  roles.storageQueueDataContributor
 )
 var storageTableDataContributorRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
+  roles.storageTableDataContributor
 )
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2026-04-01' = {
@@ -428,7 +430,12 @@ resource functionStorageBlobDataOwner 'Microsoft.Authorization/roleAssignments@2
 }
 
 resource deploymentPrincipalStorageBlobDataOwner 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(deploymentPrincipalId)) {
-  name: guid(storageAccount.id, deploymentPrincipalId, storageBlobDataOwnerRoleDefinitionId, 'external-sli-publisher-deploy')
+  name: guid(
+    storageAccount.id,
+    deploymentPrincipalId,
+    storageBlobDataOwnerRoleDefinitionId,
+    'external-sli-publisher-deploy'
+  )
   scope: storageAccount
   properties: {
     roleDefinitionId: storageBlobDataOwnerRoleDefinitionId
