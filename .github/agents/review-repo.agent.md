@@ -29,7 +29,7 @@ uv run --no-project "${PWD}/scripts/tasks.py" review-repo-full \
 `<temp>`はリポジトリ外のOS一時ディレクトリとする。`review-repo-fast`と`review-repo-full`は、利用できないツールの理由と対象処理の未起動を記録し、実行可能な処理を継続する。実行する個別チェックの一覧は `scripts/tasks.py` の `FAST_REVIEW_CHECKS` と `FULL_REVIEW_CHECKS` が定義する。
 
 同じ処理をagent側で組み立て直さない。taskの結果JSONはschema version 2の実行記録である。`execution`、`returncode`、`reason_code`、`stdout_tail`、`stderr_tail`を読み、テスト、lint、build、整合性チェックそれぞれの結果と診断を保持する。`command_exit_code`はtaskの終了規則を適用した値で、レビューの評価や確認完了を表さない。非ゼロ終了だけで対象に不具合があると断定しない。
-各対象の確認状況は`verified`（確認済み）、`unverified`（未確認）、`excluded`（理由付き対象外）とする。理由が記録された対象外を問題へ再分類しない。設定、実装、契約テストの間に具体的な不一致がある場合だけ、該当するファイルと行番号を根拠として指摘する。
+各対象の確認状況は`verified`（確認済み）、`unverified`（未確認）、`excluded`（理由付き対象外）とする。理由が記録された対象外を問題へ再分類しない。設定、実装、契約テストの整合性を指摘する場合は、具体的な不一致を該当するファイルと行番号で示す。
 
 fullでは、`repository-freshness-checker`と`bicep-api-version-updater`のcheck-onlyに現在のリポジトリを対象として渡す。各スキルが対象の読み取り、専門確認、`verify-coverage`による網羅検証、完了判定までを行う。agentはその手順を組み立て直さず、返された網羅検証結果、確認範囲、根拠、指摘、更新候補、未完了の対象と理由をレビューへ組み込む。外部制約以外の理由で未処理打ち切りを許容せず、結果の欠落を確認済みや対象0件で補わない。
 
@@ -40,12 +40,12 @@ fullでは、`repository-freshness-checker`と`bicep-api-version-updater`のchec
 | `.github/copilot-instructions.md` | 記載した構造、参照先、agent、skillが実在し、現在の運用と一致する | なし |
 | agent | trigger、入力、出力、副作用、参照するtaskとskillが実態と一致する | agent自身の契約テスト |
 | skill | trigger、責務、入力、出力、完了条件、外部情報源、同梱の`scripts/`・`references/`が実態と一致する | 対象skillの契約 |
-| ADR | INDEXとの対応、必須見出し、Status、Acceptedな判断と実装の一致 | [docs/adr/README.md](../../docs/adr/README.md) |
+| ADR | INDEXとの対応、必須見出し、Status、ADRに残す内容の基準を満たすか、実装が有効な設計判断と制約を守っているか | [docs/adr/README.md](../../docs/adr/README.md) |
 | `docs/workarounds.md` | 概要、理由、場所、解消条件、確認方法と実装の一致 | 該当する専門skill |
 | READMEと運用文書 | path、task、command、説明と現在の実装の一致 | 該当する専門skill |
 | GitHub Actions workflow | workflow定義、参照task、参照actionの整合 | `lint-workflows` |
 
-ファイルの存在やテストなどの終了コード0だけで意味評価を確認済みにしない。必要な確認を終えた対象を`verified`とし、明示した形式、参照先、現在の実装との不一致は別に指摘（`issue`）として残す。評価できない対象は理由を付けて`unverified`とし、既に確認できた指摘は保持する。理由付きの除外が設定および契約と一致する場合は、指摘事項、懸念、要確認事項へ含めない。
+ファイルの存在やテストなどの終了コード0だけで意味評価を確認済みにしない。必要な確認を終えた対象を`verified`とする。明示した形式や記述範囲に反する内容、参照先や現在の実装との不一致は別に指摘（`issue`）として残す。評価できない対象は理由を付けて`unverified`とし、既に確認できた指摘は保持する。理由付きの除外が設定および契約と一致する場合は、指摘事項、懸念、要確認事項へ含めない。
 
 ## 責務の境界
 
@@ -63,4 +63,4 @@ fullでは、`repository-freshness-checker`と`bicep-api-version-updater`のchec
 
 テストのassert不成立はテスト不合格として診断とともに記録し、アプリとテストのどちらが誤っているかまでは断定しない。buildエラーなども元の診断を保持する。起動不能、timeout、原因不明の異常終了では、評価できなかった対象を未確認とする。実行エラーと確認できた指摘は別に示し、部分的な結果も失わない。未読ファイル、未確認対象、未確定の対象範囲があれば確認未完了とする。
 
-報告前に、各指摘が失敗した検査またはファイル間の具体的な不一致を根拠としているか確認する。根拠が将来の変更可能性だけの場合は指摘から削除する。結論は「今回の走査範囲では」と表現し、「すべて確認済み」と断定しない。
+報告前に、各指摘が失敗した検査、明示した基準への不適合、またはファイル間の具体的な不一致を根拠としているか確認する。根拠が将来の変更可能性だけの場合は指摘から削除する。結論は「今回の走査範囲では」と表現し、「すべて確認済み」と断定しない。

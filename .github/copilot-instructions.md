@@ -37,6 +37,8 @@ AKS 上の Chaos Engineering ラボ環境。azd でインフラとアプリを�
 | 回避策の対象と撤去条件 | `docs/workarounds.md` |
 | 依存更新、scheduled、fast/full の責務 | `docs/dependency-management.md` |
 
+ADR を作成、変更、レビューするときは [ADR に残す内容](../docs/adr/README.md#adr-に残す内容)に従う。
+
 ADR を根拠にする前に本文の Status 節と後続 ADR への参照を確認し、`Superseded`、`Deprecated`、および一部 amend で置き換わった記述を現行仕様として扱わない。`Rejected` は不採用の根拠として参照する。
 
 build や deploy の失敗を理由に新しい経路を実装する前に、`docs/deployment.md`、関連 ADR、対象 CLI の `--help` を確認する。build 済み artifact を渡す経路を含め、既存機能で解決できるか確認してから変更の要否を判断する。操作手順は同文書を参照し、指示文へ複製しない。
