@@ -10,7 +10,7 @@ ID は固定し、削除済み ID は再利用しない。
 
 ### A-1. `infra.layers` で base/sli を分離し、external SLI metric 出現を待つ
 
-- **概要**: `azd up` の workflow を `provision base` → `deploy api` → `deploy observability` → `deploy chaos-mesh` → `deploy external-sli-publisher` → `provision sli` に分割し、`sli` layer の `preprovision` で SLI 用 good / total metrics が Managed Prometheus に出るまで待つ。
+- **概要**: `azd up` は基盤を `base` layer、Azure Monitor SLI を `sli` layer で配備する。SLI を有効にした環境では、`sli` layer の `preprovision` hook で、SLI の入力となる good / total metrics が Managed Prometheus に現れるまで待つ。サービスを含む配備順は [`azd up` の手順](deployment.md#azd-up)を参照する。
 - **理由**: Azure Monitor SLI は作成時点で入力 metric と partitioning dimensions が Managed Prometheus に存在することを要求する。メトリクス materialize 前に SLI を作ると validation で失敗する。
 - **場所**: `azure.yaml`、`infra/sli/main.bicep`、[ADR-009](adr/009-azure-monitor-sli-and-prometheus-slo.md)
 - **解消条件**: 必要な input metrics と partitioning dimensions が不在でも SLI 作成が受理され、その後の発行開始で評価されるようになる。この条件は metrics 待機の撤去判断に用いるものであり、base/sli layer 分離全体の廃止は別途判断する。

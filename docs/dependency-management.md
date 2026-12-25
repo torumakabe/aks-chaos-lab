@@ -8,7 +8,7 @@
 
 - **定期検出はRenovateに限定する**: 通常のversion更新候補はRenovateが検出する。
 - **複合更新は明示的に実行する**: Lefthookはversionとchecksumを同じ変更で更新する。
-- **レビューは重複しない**: `review-repo`のfastとfullはversion更新候補を再検出しない。fastはリポジトリ内で完結する不変条件だけを検査し、fullは決定論化できない意味評価だけを追加する。
+- **レビューでは通常のversion更新候補を再検出しない**: fastはリポジトリ内で完結する不変条件を検査する。fullはfastの検査に加え、QAやビルドなどの機械検査、公開情報の照合、文書とAI運用資産の意味評価を行う。
 
 ## 更新責務
 
@@ -120,8 +120,6 @@ JSONの`command_exit_code`は既存のtask終了規則による値で、レビ�
 | `bicep-api-version-updater`のcheck-only | リポジトリまたは指定したBicep。resource宣言を読み、公開API仕様、最新GA版、使用属性の互換性を確認する |
 
 `review-repo`はfullでスキルを選び、対象リポジトリを渡し、返された確認範囲、根拠、完了状況をレビューへ組み込む。スキルの専門確認を組み立て直さない。文書本文と実装の一致など、スキルの確認範囲外の意味評価はレビュー側で行う。
-
-Bicepの週次workflowも同じcheck-onlyを利用する。対象inventoryをpre-agent stepで生成せず、checkoutのBicepを直接確認する。許可ツール、通信先、時間制限とIssue出力はworkflowが定める。
 
 `inventory-repo`と`--inventory-json`は提供しない。`check-repo-health`はローカルの整合性検査だけを行い、Docker digest検査はDockerfileを読む。Kubernetesのschema検証から除外した文書は、既存のkind除外設定に基づいて報告する。Kubernetes文書の読取失敗はファイルごとの`fail`として記録し、他の検査結果と読めた文書の除外情報を保持する。専門スキル用の入力は生成しない。
 
