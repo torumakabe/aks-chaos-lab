@@ -72,6 +72,7 @@ PUBLISHER_DIR = SRC / "external-sli-publisher"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 ACTIONLINT_IMAGE = "rhysd/actionlint:1.7.12"
 DOCKER_SOCKET = "/var/run/docker.sock"
+DOCKER_WINDOWS_PIPE = r"\\.\pipe\docker_engine"
 KUBECONFORM_IMAGE = "ghcr.io/yannh/kubeconform:v0.8.0"
 HELM_VERSION = "v4.2.4"
 K8S_VERSION = "1.36.0"
@@ -1568,23 +1569,37 @@ def target_check_docker() -> None:
 def require_unsandboxed_docker_socket() -> None:
     """Fail in a form that lets Copilot offer to rerun outside its sandbox.
 
-    Copilot does not recognize the error Docker 29 prints when the macOS sandbox
-    denies its socket. See D-18 in docs/workarounds.md for the removal condition.
+    Copilot does not recognize the error Docker 29 prints when the macOS or
+    Windows sandbox denies its Docker endpoint. See D-18 in docs/workarounds.md
+    for the removal condition.
     """
-    if sys.platform != "darwin" or os.environ.get("DOCKER_HOST"):
+    if os.environ.get("DOCKER_HOST"):
         return
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+    if sys.platform == "darwin":
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            try:
+                client.connect(DOCKER_SOCKET)
+            except OSError as error:
+                # The sandbox reports EPERM; ordinary file permissions report EACCES.
+                if error.errno != errno.EPERM:
+                    return
+                print(
+                    f"dial unix {DOCKER_SOCKET}: connect: operation not permitted",
+                    file=sys.stderr,
+                )
+                raise SystemExit(1) from error
+    elif sys.platform == "win32":
         try:
-            client.connect(DOCKER_SOCKET)
-        except OSError as error:
-            # The sandbox reports EPERM; ordinary file permissions report EACCES.
-            if error.errno != errno.EPERM:
-                return
+            fd = os.open(DOCKER_WINDOWS_PIPE, os.O_RDWR)
+        except PermissionError as error:
             print(
-                f"dial unix {DOCKER_SOCKET}: connect: operation not permitted",
+                f"file system sandbox blocked: cannot connect to {DOCKER_WINDOWS_PIPE}",
                 file=sys.stderr,
             )
             raise SystemExit(1) from error
+        except OSError:
+            return
+        os.close(fd)
 
 
 def target_check_az() -> None:

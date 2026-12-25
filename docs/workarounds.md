@@ -194,13 +194,13 @@ Stack の `state` が `succeeded`、対象リソースの `status` が `managed`
 - **解消条件**: `eval@github-copilot-evals` プラグイン側で `~/.copilot/copilot-worktrees/<repo>/<worktree>` がローカルプロジェクトフォルダとして受理されるようになる。
 - **確認方法**: 更新後の `eval@github-copilot-evals` プラグインを導入した Copilot App の worktree セッションで、Canvas の `follow_context` およびチャット側の `run_eval` が `not attached to a project folder` エラーなしで対象 eval を解決できることを確認する。
 
-### D-18. Copilot のサンドボックスで Docker 29 のソケット拒否が検知されない
+### D-18. Copilot のサンドボックスで Docker 29 の接続拒否が検知されない
 
-- **対象範囲**: macOS の Copilot サンドボックスで `lint-k8s`、`lint-workflows`、`review-repo-full` を実行する場合。
-- **対応**: 各 task の先頭で `scripts/tasks.py` の `require_unsandboxed_docker_socket` が `/var/run/docker.sock` へ接続する。`EPERM` で拒否された場合だけ、Copilot が認識できる `dial unix <path>: connect: ...` 形式のエラーを出力して終了する。Copilot はこの出力を基に、サンドボックス外での再実行の承認へ進む。承認されなければ task は失敗し、`review-repo-full` は他の検査も実行しない。`DOCKER_HOST` を設定した場合は確認しない。
-- **理由**: Copilot CLI（`1.0.129-4` で確認）は `dial unix` を含むエラーからソケットの拒否を検知する。Docker 29 のエラー文はこの文字列を含まないため、承認へ進まずに失敗する。
-- **解消条件**: Copilot が Docker 29 のソケット拒否を検知し、サンドボックス外での再実行の承認へ進むようになる。
-- **確認方法**: Docker のソケットを許可していないサンドボックスで `docker ps` を実行し、サンドボックス外で再実行されることを確認する。解消後は関数、3つの呼び出し、対応するテストを削除する。
+- **対象範囲**: macOS と Windows の Copilot サンドボックスで `lint-k8s`、`lint-workflows`、`review-repo-full` を実行する場合。
+- **対応**: 各 task の先頭で `scripts/tasks.py` の `require_unsandboxed_docker_socket` が Docker の既定接続先を確認する。macOS では `/var/run/docker.sock` へ接続し、`EPERM` で拒否された場合だけ `dial unix <path>: connect: ...` 形式のエラーを出力して終了する。Windows では `\\.\pipe\docker_engine` を開き、`PermissionError` で拒否された場合だけ `file system sandbox blocked` を含むエラーを出力して終了する。Copilot はこれらの出力を基に、サンドボックス外での再実行の承認へ進む。承認されなければ task は失敗し、`review-repo-full` は他の検査も実行しない。`DOCKER_HOST` を設定した場合は確認しない。なお、Windows ではサンドボックスの拒否と通常の権限不足のどちらも `PermissionError` になるが、サンドボックス外では承認へ進まずそのまま失敗する。
+- **理由**: Copilot CLI（`1.0.129-4` で確認）は、macOS では `dial unix` を含むエラーからソケットの拒否を検知するが、Docker 29 のエラー文はこの文字列を含まない。Windows では Docker 29 が出力する `permission denied ... npipe:////./pipe/docker_engine` が確度 medium として扱われ、名前付きパイプはファイルシステムポリシーのパス照合で裏付けを取れないため、承認へ進まず注記のみで失敗する。確度 high の `file system sandbox blocked` であればパス照合なしで承認へ進む。
+- **解消条件**: macOS と Windows の両方で、Copilot が Docker 29 の接続拒否を検知し、サンドボックス外での再実行の承認へ進むようになる。
+- **確認方法**: Docker の接続先を許可していない macOS と Windows のサンドボックスで `docker ps` を実行し、サンドボックス外で再実行されることを確認する。解消後は関数、3つの呼び出し、対応するテストを削除する。
 
 ### D-19. Windows の Copilot サンドボックスで commit 時の pre-commit hook が失敗する
 
