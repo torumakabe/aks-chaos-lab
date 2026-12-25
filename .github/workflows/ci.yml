@@ -115,12 +115,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Bicep CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euxo pipefail
           BICEP_VERSION=v0.50.24
           mkdir -p "$HOME/.local/bin"
-          curl -L -o "$HOME/.local/bin/bicep" "https://github.com/Azure/bicep/releases/download/${BICEP_VERSION}/bicep-linux-x64"
-          chmod +x "$HOME/.local/bin/bicep"
+          release_json="$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/Azure/bicep/releases/tags/${BICEP_VERSION}")"
+          bicep_url="$(printf '%s' "${release_json}" | jq -er '.assets[] | select(.name == "bicep-linux-x64") | .browser_download_url')"
+          bicep_digest="$(printf '%s' "${release_json}" | jq -er '.assets[] | select(.name == "bicep-linux-x64") | .digest')"
+          bicep_sha256="${bicep_digest#sha256:}"
+          test "${bicep_sha256}" != "${bicep_digest}"
+          curl -fsSL -o /tmp/bicep "${bicep_url}"
+          echo "${bicep_sha256}  /tmp/bicep" | sha256sum -c -
+          install -m 0755 /tmp/bicep "$HOME/.local/bin/bicep"
+          rm -f /tmp/bicep
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Bicep version
         run: bicep --version
