@@ -286,7 +286,7 @@ azd up
 7. `azd deploy external-sli-publisher` — Flex Consumption の Azure Functions publisher をデプロイ
 8. `azd provision sli` (`infra/sli/main.bicep`) — layer `preprovision` hook で external SLI input metrics の出現を待ってから Azure Monitor SLI definitions と SLI metric alerts を作成
 
-`base` と `sli` を分離する判断は [ADR-012](adr/012-functions-direct-external-sli-probe.md)、デプロイ後の SLI 評価開始の確認は [可観測性ガイド](observability.md#アプリ信頼性-signal)を参照してください。`azd up` は SLI destination metric の出現までは待ちません。
+`base` と `sli` を分離する判断は [ADR-009](adr/009-azure-monitor-sli-and-prometheus-slo.md)、デプロイ後の SLI 評価開始の確認は [可観測性ガイド](observability.md#アプリ信頼性-signal)を参照してください。`azd up` は SLI destination metric の出現までは待ちません。
 
 ### Bicep の適用前差分確認
 
