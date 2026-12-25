@@ -28,7 +28,8 @@
 # Rollback: remove `chaos-lab` from the stdout `exclude_namespaces` list and
 # re-apply. Container Insights restarts the ama-logs DaemonSet automatically.
 #
-# Verification: see ADR-006 §"成熟度の前提とリスク" for the marker-based KQL.
+# Verification: see the "OTLP logs" section of docs/observability.md for the
+# marker-based check.
 kind: ConfigMap
 apiVersion: v1
 metadata:

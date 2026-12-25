@@ -2,40 +2,32 @@
 
 ## Status
 
-Accepted — Extends ADR-004
+Accepted
 
-[ADR-011](011-external-availability-sli-publisher.md) は Azure Monitor SLI の入力を Gateway Envoy 由来から外形 availability test 由来へ変更した。ADR-011 を置き換えた [ADR-012](012-functions-direct-external-sli-probe.md) は入力を Azure Functions direct probe 由来へ変更し、本 ADR の「Gateway Envoy recording rules を Azure Monitor SLI 入力にする」「AKS 内 synthetic traffic で no-data を補う」部分を supersede した。[ADR-014](014-histogram-bucket-latency-sli.md) は ADR-012 の Latency SLI を `le` bucket + `eq` filter 方式へ amend した。
+[ADR-004](004-envoy-gateway-metrics-for-slo.md) を拡張する。当初の、Gateway の Envoy メトリクスと AKS 内の合成トラフィックを SLI の入力にする判断は、[ADR-011](011-external-availability-sli-publisher.md) と [ADR-012](012-functions-direct-external-sli-probe.md) で置き換えた。
 
 ## Context
 
-ADR-004 では Gateway Envoy メトリクスを信頼性 signal として採用した。その後、Azure Monitor Service Level Indicators (SLI) を使い、Availability / Latency SLI、Baseline、error budget、burn-rate alert を Azure Monitor 側で扱えるようになった。
-
-一方、Managed Prometheus の短期アラートは、Kubernetes 基盤と external SLI publisher の異常検知に使う。これは SLO の error budget を評価する仕組みとは目的が異なる。
-
-そのため、Azure Monitor SLI と Prometheus alerts を同じ「SLO アラート」として扱うと、長期の信頼性評価と短期の運用検知が混ざって読みにくくなる。
+Azure Monitor の Service Level Indicators（SLI）を使うと、Availability と Latency の SLI、SLO、error budget、burn-rate アラートを Azure Monitor で扱える。一方、Managed Prometheus の短期アラートは、Kubernetes 基盤と外形 SLI の publisher の異常検知に使う。両者を同じ SLO アラートとして扱うと、長期の信頼性評価と短期の運用検知が混ざり、読みにくくなる。
 
 ## Decision
 
-- Azure Monitor SLI で、外形 Availability / Latency に基づく SLO / SLI と error budget を評価し、burn-rate alert で通知する。
-- Azure Monitor の query-based metric alerts は、external SLI publisher の入力 good / total metrics を使って評価する。Baseline は設定された rolling period の全 probe 件数を確認してから SLO target と比較する。短窓アラートは15分間に5件以上の失敗 probe を検知し、長窓アラートは6時間窓で SLO error budget に対する burn rate が6x以上の場合に検知する。いずれも1分間隔で評価し、条件が1分継続した場合に発火する。
-- Latency alert は SLI 定義と同じ `latencyThresholdLe` の `le` bucket を使う。publisher の入力 metrics は1分ごとに発行されるため、短窓の判定に SLI destination metrics を使わない。
-- Managed Prometheus の短期アラートは、Kubernetes 基盤と external SLI publisher の異常を検知する operational / incident detection alert として維持する。publisher の停止は `ExternalSliPublisherHeartbeatMissing` で検知する。
-- Prometheus alert 名、labels、feature flag は `slo` ではなく operational alert として命名する。
-- Gateway Envoy 由来の p95 レイテンシとエラー率の recording rules は、短期診断用に維持する。Gateway 指標による高エラー率、遅延、無通信の短期アラートは廃止し、SLO 評価と通知には外形 SLI を使う。
-- Azure Monitor SLI の現在の入力は、ADR-012 と ADR-014 に従い、Azure Functions external SLI publisher が発行する external availability / latency metrics とする。
-- Azure Monitor SLI definitions と SLI metric alerts は warm-up 後の `sli` layer で作成する。
+- 外形の Availability と Latency に基づく SLO と error budget は Azure Monitor SLI で評価する。SLI の入力は [ADR-012](012-functions-direct-external-sli-probe.md) と [ADR-014](014-histogram-bucket-latency-sli.md) に従う。
+- SLI のアラートは目的ごとに 3 種類置く。短窓は直近の悪化を、長窓は error budget の消費の速さを、Baseline は観測件数がそろった評価期間での SLO の未達を検知する。判定には publisher が発行する入力の good と total のメトリクスを使い、SLI の出力メトリクスは使わない。出力メトリクスは評価が遅れ、短窓の判定に使えないためである。
+- Latency のアラートは、SLI 定義と同じしきい値の bucket を使う。
+- Managed Prometheus のアラートは、Kubernetes 基盤と publisher の異常を検知する運用アラートとして維持する。publisher の停止もここで検知する。名前とラベルでも SLO アラートと区別する。
+- Gateway の Envoy メトリクスの recording rules は短期診断に限り、Gateway 指標で通知しない。
+- SLI の定義とアラートは、基盤とは別の配備単位で作成し、削除も基盤とは別に管理する（[ADR-026](026-manage-infrastructure-with-deployment-stacks.md)）。
+- Azure Monitor SLI は作成時に、入力メトリクスと分割に使うディメンションの存在を要求する。そのため、SLI の配備単位は入力がそろってから作成する。この作成時の待機を将来撤去できても、配備単位を統合するかは別に判断する。
+
+採用しない代替案は次のとおりである。
+
+- **SLI の出力メトリクスを Prometheus のルールでアラートにする**: Azure Monitor SLI のアラートの仕組みから外れ、責務が曖昧になる。
+- **Prometheus の運用アラートを SLO アラートとして扱う**: 短期のしきい値検知と error budget の評価が混ざる。
+- **基盤と publisher の異常検知も Azure Monitor SLI だけで行う**: 外形 SLI の評価と、基盤や publisher 自体の異常検知は、対象と目的が異なる。
 
 ## Consequences
 
-- 長期の SLO / error budget 評価と、数分単位の operational alert を分離できる。
-- 短窓アラートの5件しきい値は、1 probe/分の場合に15分内の失敗率33%に相当する。SLO target が異なる Availability と Latency では burn rate が異なる。
-- Gateway Envoy recording rules は短期診断に限定する。Gateway 内部の指標を使う短期通知は行わず、基盤と publisher の異常検知は Managed Prometheus alerts で継続する。
-- Azure Monitor SLI は preview API と Service Group scope resource に依存する。必要な RBAC、Service Group cleanup、入力 metric 出現待ちは [docs/deployment.md](../deployment.md) と [docs/workarounds.md](../workarounds.md) に置く。
-- SLI input / destination metrics、Gateway Envoy recording rules、external SLI publisher の観測方法は [docs/observability.md](../observability.md) に置く。
-- 旧設計の AKS 内 synthetic traffic と `ChaosAppNoTraffic` は廃止済みであり、SLI 用の probe は AKS 外の external SLI publisher が実行する。
-
-## Alternatives considered
-
-- **SLI output metrics を Prometheus rule group に戻して alert 化する方式**: Azure Monitor SLI の本来の alert 経路ではなく、責務が曖昧になるため不採用。
-- **Prometheus operational alert を SLO alert として扱う方式**: 短期しきい値検知と error budget 評価が混ざるため不採用。
-- **基盤と publisher の異常検知も Azure Monitor SLI のみに置き換える方式**: 外形 SLI の error budget 評価と、Kubernetes 基盤や publisher 自体の異常検知は対象と目的が異なるため不採用。
+- 長期の SLO と error budget の評価と、数分単位の運用アラートを分けて扱える。
+- Azure Monitor SLI はプレビュー API と Service Group を対象とするリソースに依存する。必要な権限、削除、入力メトリクスの出現待ちは [デプロイ文書](../deployment.md) と [ワークアラウンド](../workarounds.md) に置く。
+- SLI の入力と出力のメトリクス、Gateway の recording rules、publisher の観測方法は [可観測性ガイド](../observability.md) に置く。
