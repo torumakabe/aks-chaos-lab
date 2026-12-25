@@ -2,7 +2,7 @@
 param aksClusterName string
 
 #disable-next-line BCP081
-resource aksCluster 'Microsoft.ContainerService/managedClusters@2026-07-01' existing = {
+resource aksCluster 'Microsoft.ContainerService/managedClusters@2026-10-01' existing = {
   name: aksClusterName
 }
 

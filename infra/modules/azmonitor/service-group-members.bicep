@@ -23,7 +23,7 @@ param redisName string
 param containerRegistryName string
 
 #disable-next-line BCP081
-resource aksCluster 'Microsoft.ContainerService/managedClusters@2026-07-01' existing = {
+resource aksCluster 'Microsoft.ContainerService/managedClusters@2026-10-01' existing = {
   name: aksName
 }
 
@@ -43,11 +43,11 @@ resource applicationInsights 'Microsoft.Insights/components@2020-02-02' existing
   name: applicationInsightsName
 }
 
-resource redisEnterprise 'Microsoft.Cache/redisEnterprise@2025-07-01' existing = {
+resource redisEnterprise 'Microsoft.Cache/redisEnterprise@2026-09-01' existing = {
   name: redisName
 }
 
-resource containerRegistry 'Microsoft.ContainerRegistry/registries@2025-11-01' existing = {
+resource containerRegistry 'Microsoft.ContainerRegistry/registries@2026-11-01' existing = {
   name: containerRegistryName
 }
 
