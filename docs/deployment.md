@@ -524,6 +524,21 @@ lefthook install
 uv run --no-project "${PWD}/scripts/tasks.py" run
 ```
 
+API アプリが参照する主な環境変数は次のとおりです。`REDIS_HOST`、`REDIS_PORT`、`AZURE_CLIENT_ID` は OS 環境変数が未設定の場合に限り、`Settings()` 生成時に `azd env get-value` から遅延取得します。
+
+| 環境変数 | 既定値 | 役割 |
+|---|---|---|
+| `APP_PORT` | `8000` | アプリの待受ポート |
+| `LOG_LEVEL` | `INFO` | ログ出力レベル（`DEBUG` 指定時は 500 と 503 の応答に詳細を含める） |
+| `REDIS_ENABLED` | `false` | Redis 接続の有効化 |
+| `REDIS_CLUSTER_ENABLED` | `true` | `RedisCluster` の有効化（Azure Managed Redis の既定 `OSSCluster` 向け。単一ノード Redis へ接続する場合は `false`） |
+| `REDIS_HOST` | なし | 接続先 Redis ホスト名（未設定時は `AZURE_REDIS_HOST` を参照） |
+| `REDIS_PORT` | `10000` | 接続先 Redis ポート（未設定時は `AZURE_REDIS_PORT` を参照） |
+| `REDIS_SSL` | `true` | Redis 接続の TLS 有効化 |
+| `AZURE_CLIENT_ID` | なし | Entra ID 認証で使う User-Assigned Managed Identity の Client ID |
+| `TELEMETRY_ENABLED` | `true` | OpenTelemetry 出力の有効化 |
+| `CUSTOM_METRICS_ENABLED` | `true` | Redis 状態やレイテンシなどのカスタムメトリクス出力の有効化 |
+
 ### 組織承認済み package index を使う環境
 
 依存同期は `sync` / `sync-dev` を明示して実行します。user-level uv 設定がなければ public PyPI を選び、設定に HTTPS の index が一つだけあり `default = true` の場合は、その index を選びます。public PyPI への接続可否は選択条件にせず、失敗時に別 index へ自動で切り替えません。設定の解析失敗、明示した `UV_CONFIG_FILE` の欠落、複数 index、不正 URL、取得元を変える環境変数は同期前にエラーになります。

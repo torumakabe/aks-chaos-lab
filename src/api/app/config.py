@@ -1,9 +1,25 @@
-import os
-
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.azd_env import get_azd_env_value
+
+
+def _default_redis_host() -> str | None:
+    """Resolve Redis host lazily from azd env or AZURE_REDIS_HOST."""
+    value = get_azd_env_value("AZURE_REDIS_HOST", None)
+    return str(value) if value is not None else None
+
+
+def _default_redis_port() -> int:
+    """Resolve Redis port lazily from azd env or AZURE_REDIS_PORT (default 10000)."""
+    value = get_azd_env_value("AZURE_REDIS_PORT", "10000")
+    return int(value)
+
+
+def _default_azure_client_id() -> str | None:
+    """Resolve Entra ID client ID lazily from azd env or AZURE_CLIENT_ID."""
+    value = get_azd_env_value("AZURE_CLIENT_ID", None)
+    return str(value) if value is not None else None
 
 
 class Settings(BaseSettings):
@@ -19,15 +35,14 @@ class Settings(BaseSettings):
 
     # Redis
     redis_enabled: bool = Field(False, alias="REDIS_ENABLED")
+    redis_cluster_enabled: bool = Field(True, alias="REDIS_CLUSTER_ENABLED")
     redis_ssl: bool = Field(True, alias="REDIS_SSL")
-    # Prefer azd env when available; fallback to env vars
-    redis_host: str | None = get_azd_env_value(
-        "AZURE_REDIS_HOST", os.getenv("REDIS_HOST")
+    # Prefer REDIS_HOST env var; fallback lazily to azd env / AZURE_REDIS_HOST
+    redis_host: str | None = Field(
+        default_factory=_default_redis_host, alias="REDIS_HOST"
     )
     # Azure Managed Redis defaults to 10000/TLS
-    redis_port: int = int(
-        get_azd_env_value("AZURE_REDIS_PORT", os.getenv("REDIS_PORT", "10000"))
-    )
+    redis_port: int = Field(default_factory=_default_redis_port, alias="REDIS_PORT")
     redis_max_connections: int = Field(50, alias="REDIS_MAX_CONNECTIONS")
     redis_socket_timeout: float = Field(3.0, alias="REDIS_SOCKET_TIMEOUT")
     redis_socket_connect_timeout: float = Field(
@@ -40,7 +55,9 @@ class Settings(BaseSettings):
     # Entra ID (Workload Identity/UAMI)
     # DefaultAzureCredential selects the target UAMI when AZURE_CLIENT_ID is set
     # In azd environments, AKS Workload Identity injects AZURE_CLIENT_ID into the Pod
-    azure_client_id: str | None = get_azd_env_value("AZURE_CLIENT_ID", None)
+    azure_client_id: str | None = Field(
+        default_factory=_default_azure_client_id, alias="AZURE_CLIENT_ID"
+    )
 
     # Telemetry
     # OTLP endpoint is configured via OTEL_EXPORTER_OTLP_ENDPOINT env var

@@ -34,23 +34,26 @@ def _load_settings() -> Settings:
 
 
 settings: Settings = _load_settings()
-redis_client: RedisClient | None = None
 
 # Health check cache (5-second TTL to reduce Redis load)
-# Cache both payload and HTTP status code to preserve semantics for unhealthy
+# Cache both payload and HTTP status code to preserve semantics for unhealthy.
+# Exposed on app.state.health_cache and kept as a module reference for tests.
 _health_cache: dict[str, Any] = {}
 _HEALTH_CACHE_TTL = 5.0  # seconds
 _PROBE_EXCLUDED_PATHS = frozenset(("/health", "/livez", "/readyz"))
 
-# Lightweight request counter for sampling (avoid non-deterministic hash sampling)
-_request_counter: int = 0
+
+def _get_health_cache(request: Request) -> dict[str, Any]:
+    """Return health cache dict from app.state, falling back to module cache."""
+    state_cache = getattr(getattr(request.app, "state", None), "health_cache", None)
+    if isinstance(state_cache, dict):
+        return state_cache
+    return _health_cache
 
 
-def _is_health_cache_valid() -> bool:
+def _is_health_cache_valid(cache: dict[str, Any]) -> bool:
     ts: float | None = (
-        _health_cache.get("_ts")
-        if isinstance(_health_cache.get("_ts"), int | float)
-        else None
+        cache.get("_ts") if isinstance(cache.get("_ts"), int | float) else None
     )
     if ts is None:
         return False
@@ -58,10 +61,12 @@ def _is_health_cache_valid() -> bool:
     return elapsed < _HEALTH_CACHE_TTL
 
 
-def _update_health_cache(resp: HealthResponse, status_code: int) -> None:
-    _health_cache["payload"] = resp
-    _health_cache["status_code"] = status_code
-    _health_cache["_ts"] = monotonic()
+def _update_health_cache(
+    cache: dict[str, Any], resp: HealthResponse, status_code: int
+) -> None:
+    cache["payload"] = resp
+    cache["status_code"] = status_code
+    cache["_ts"] = monotonic()
 
 
 # --- Dependency Injection providers ---
@@ -77,11 +82,8 @@ def get_settings(request: Request) -> Settings:
 
 
 def get_redis_client(request: Request) -> RedisClient | None:
-    """Return RedisClient from app.state, falling back to global."""
-    state_client = getattr(getattr(request.app, "state", None), "redis_client", None)
-    if state_client is not None:
-        return state_client
-    return redis_client
+    """Return RedisClient from app.state if initialized."""
+    return getattr(getattr(request.app, "state", None), "redis_client", None)
 
 
 @asynccontextmanager
@@ -94,41 +96,46 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     Note: Uvicorn automatically handles SIGINT/SIGTERM signals for graceful shutdown.
     """
-    global redis_client
+    runtime_settings: Settings = getattr(app.state, "settings", settings)
     logging.basicConfig(
-        level=getattr(logging, settings.log_level.upper()),
+        level=getattr(logging, runtime_settings.log_level.upper()),
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     )
     logger = logging.getLogger(__name__)
     logger.info("Starting AKS Chaos Lab")
 
     # Setup Redis
-    if settings.redis_enabled and settings.redis_host:
+    client: RedisClient | None = None
+    if runtime_settings.redis_enabled and runtime_settings.redis_host:
         logger.info(
             "Setting up Redis client for %s:%s",
-            settings.redis_host,
-            settings.redis_port,
+            runtime_settings.redis_host,
+            runtime_settings.redis_port,
         )
-        redis_client = RedisClient(settings.redis_host, settings.redis_port, settings)
+        client = RedisClient(
+            runtime_settings.redis_host, runtime_settings.redis_port, runtime_settings
+        )
         try:
-            await redis_client.connect()
+            await client.connect()
             logger.info("Successfully connected to Redis at startup")
         except Exception as e:  # noqa: BLE001
             logger.warning("Failed to connect to Redis at startup: %s", e)
 
     # Expose runtime dependencies via app.state
     with suppress(Exception):
-        app.state.settings = settings
-        app.state.redis_client = redis_client
+        app.state.settings = runtime_settings
+        app.state.redis_client = client
+        app.state.health_cache = _health_cache
+        app.state.request_counter = 0
 
     yield
 
     logger.info("Shutting down AKS Chaos Lab")
 
     # Clean up Redis connection
-    if redis_client:
+    if client:
         logger.info("Closing Redis connection")
-        await redis_client.close()
+        await client.close()
 
     with suppress(Exception):
         app.state.redis_client = None
@@ -141,7 +148,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="AKS Chaos Lab", lifespan=lifespan)
-setup_telemetry(app)
+app.state.settings = settings
+app.state.redis_client = None
+app.state.health_cache = _health_cache
+app.state.request_counter = 0
+setup_telemetry(app, settings=settings)
 
 
 def _is_active_requests_excluded(path: str) -> bool:
@@ -202,9 +213,10 @@ async def general_exception_handler(request: Request, exc: Exception) -> JSONRes
     """Handle all uncaught exceptions with standardized error response."""
     logging.getLogger(__name__).exception("Unhandled exception: %s", exc)
     record_span_error(exc)
+    runtime_settings = get_settings(request)
     error_response = ErrorResponse(
         error="Internal Server Error",
-        detail=str(exc) if settings.log_level.upper() == "DEBUG" else None,
+        detail=str(exc) if runtime_settings.log_level.upper() == "DEBUG" else None,
         timestamp=datetime.now(UTC).isoformat(),
         request_id=getattr(getattr(request, "state", object()), "request_id", None)
         or request.headers.get("X-Request-ID"),
@@ -234,9 +246,9 @@ async def root(
                 await client.set(key, val)
             redis_data = val
             # Reduce Redis ops: increment every 10th request deterministically
-            global _request_counter
-            _request_counter += 1
-            if _request_counter % 10 == 0:
+            counter = int(getattr(request.app.state, "request_counter", 0)) + 1
+            request.app.state.request_counter = counter
+            if counter % 10 == 0:
                 await client.increment("chaos_lab:counter:requests")
         except Exception as e:  # noqa: BLE001
             logging.getLogger(__name__).error("Redis operation failed: %s", e)
@@ -294,12 +306,13 @@ async def health(
     client: RedisClient | None = Depends(get_redis_client),
 ) -> HealthResponse | JSONResponse:
     """Return readiness status including Redis connectivity."""
-    if _is_health_cache_valid() and isinstance(
-        _health_cache.get("payload"), HealthResponse
+    health_cache = _get_health_cache(request)
+    if _is_health_cache_valid(health_cache) and isinstance(
+        health_cache.get("payload"), HealthResponse
     ):
-        cached_resp = _health_cache["payload"]
+        cached_resp = health_cache["payload"]
         assert isinstance(cached_resp, HealthResponse)
-        cached_code = int(_health_cache.get("status_code") or 200)
+        cached_code = int(health_cache.get("status_code") or 200)
         if cached_code != 200:
             return JSONResponse(
                 status_code=cached_code, content=cached_resp.model_dump()
@@ -321,7 +334,7 @@ async def health(
             from app.telemetry import record_redis_status_only
 
             record_redis_status_only(connected=False)
-        _update_health_cache(resp, 200)
+        _update_health_cache(health_cache, resp, 200)
         return resp
 
     if client and runtime_settings.redis_enabled:
@@ -346,7 +359,7 @@ async def health(
         from app.telemetry import record_redis_metrics
 
         record_redis_metrics(connected=redis_connected, latency_ms=redis_latency_ms)
-    _update_health_cache(resp, code)
+    _update_health_cache(health_cache, resp, code)
     if code != 200:
         return JSONResponse(status_code=code, content=resp.model_dump())
     return resp

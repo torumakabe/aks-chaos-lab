@@ -70,12 +70,15 @@ spec:
               protocol: TCP
             - port: "9288"
               protocol: TCP
-    # Allow egress to Azure Managed Redis (Enterprise) database port
+    # Allow egress to Azure Managed Redis (OSSCluster: gateway 10000/TCP + shard 8500-8599/TCP)
     - toFQDNs:
         - matchPattern: "*.*.redis.azure.net"
       toPorts:
         - ports:
             - port: "10000"
+              protocol: TCP
+            - port: "8500"
+              endPort: 8599
               protocol: TCP
     # Allow egress to AKS OTLP Collector Pods for telemetry export
     # hostPort DNAT causes Cilium to see Pod-to-Pod traffic (not host entity),

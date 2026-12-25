@@ -168,6 +168,7 @@ _active_requests_gauge: Any = None
 #   将来 uvicorn.error 等が必要になったら明示 allowlist 方式で拡張する。
 _logger_provider: Any = None
 _log_handler: Any = None
+_custom_metrics_enabled: bool = True
 
 # Standard OpenTelemetry Once pattern for preventing duplicate initialization
 _setup_once = _Once()
@@ -196,7 +197,7 @@ def _active_requests_callback(_options: CallbackOptions) -> list[Observation]:
     return [Observation(value)]
 
 
-def setup_telemetry(app: Any) -> None:
+def setup_telemetry(app: Any, settings: Any | None = None) -> None:
     """Configure vendor-neutral OpenTelemetry with OTLP exporter.
 
     - Respects TELEMETRY_ENABLED setting
@@ -220,10 +221,16 @@ def setup_telemetry(app: Any) -> None:
     def _setup_core():
         """Core setup function executed only once."""
         nonlocal _telemetry_active
-        from app.config import Settings
+        global _custom_metrics_enabled
+        if settings is None:
+            from app.config import Settings
 
-        settings = Settings()
-        if not settings.telemetry_enabled:
+            resolved_settings = Settings()
+        else:
+            resolved_settings = settings
+
+        _custom_metrics_enabled = resolved_settings.custom_metrics_enabled
+        if not resolved_settings.telemetry_enabled:
             logger.info("Telemetry disabled via TELEMETRY_ENABLED")
             return
 
@@ -246,7 +253,7 @@ def setup_telemetry(app: Any) -> None:
             # fall back to ParentBased(ErrorAwareSampler(rate)).
             sampler: Sampler | None = None
             if not os.getenv("OTEL_TRACES_SAMPLER"):
-                sampling_rate = float(settings.telemetry_sampling_rate or 1.0)
+                sampling_rate = float(resolved_settings.telemetry_sampling_rate or 1.0)
                 sampler = ParentBased(root=ErrorAwareSampler(sampling_rate))
 
             # TracerProvider with OTLP/HTTP exporter (binary Protobuf)
@@ -259,7 +266,7 @@ def setup_telemetry(app: Any) -> None:
 
             # MeterProvider with OTLP/HTTP exporter
             # Delta temporality required for Application Insights OTLP
-            export_interval_ms = int(settings.telemetry_export_interval_ms)
+            export_interval_ms = int(resolved_settings.telemetry_export_interval_ms)
             metric_reader = PeriodicExportingMetricReader(
                 OTLPMetricExporter(
                     preferred_temporality={
@@ -335,7 +342,7 @@ def setup_telemetry(app: Any) -> None:
                 # handler level を settings.log_level で明示し、子 logger が
                 # DEBUG に上げられた場合でも本番で流入しないようにする。
                 handler_level = getattr(
-                    logging, settings.log_level.upper(), logging.INFO
+                    logging, resolved_settings.log_level.upper(), logging.INFO
                 )
                 _log_handler = LoggingHandler(
                     level=handler_level, logger_provider=_logger_provider
@@ -407,7 +414,7 @@ def reset_telemetry() -> None:
     global _setup_once, _instrumentation_once
     global _redis_status_gauge, _redis_latency_hist, _redis_connected_state
     global _active_requests_gauge, _active_requests_count
-    global _logger_provider, _log_handler
+    global _logger_provider, _log_handler, _custom_metrics_enabled
     _setup_once = _Once()
     _instrumentation_once = _Once()
     _redis_status_gauge = None
@@ -423,6 +430,7 @@ def reset_telemetry() -> None:
             logging.getLogger("app").removeHandler(_log_handler)
     _log_handler = None
     _logger_provider = None
+    _custom_metrics_enabled = True
     logger.debug("Telemetry state reset for testing")
 
 
@@ -482,11 +490,7 @@ def record_redis_metrics(connected: bool, latency_ms: int) -> None:
     record_redis_status_only を使い、histogram に 0ms 等の偽値を入れない。
     instrument は setup_telemetry でキャッシュ済みのものを再利用する。
     """
-    # Lazy import to avoid circular dependency
-    from app.config import Settings
-
-    settings = Settings()
-    if not settings.custom_metrics_enabled or not _meter:
+    if not _custom_metrics_enabled or not _meter:
         return
     try:
         global _redis_connected_state
@@ -505,10 +509,7 @@ def record_redis_status_only(connected: bool) -> None:
     のとき、0ms 偽値を histogram に書き込むと P50/P95 が大きく歪むため、
     histogram には触れず ObservableGauge の backing state のみ更新する。
     """
-    from app.config import Settings
-
-    settings = Settings()
-    if not settings.custom_metrics_enabled or not _meter:
+    if not _custom_metrics_enabled or not _meter:
         return
     try:
         global _redis_connected_state

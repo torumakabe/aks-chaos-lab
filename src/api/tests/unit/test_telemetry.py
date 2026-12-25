@@ -164,24 +164,30 @@ def test_record_redis_metrics_no_meter() -> None:
 def test_record_redis_metrics_disabled() -> None:
     """record_redis_metrics returns early when custom_metrics_enabled is False."""
     reset_telemetry()
-    with patch("app.telemetry._meter", MagicMock()):
-        with patch("app.config.Settings") as mock_settings:
-            mock_settings.return_value.custom_metrics_enabled = False
-            record_redis_metrics(connected=True, latency_ms=5)
+    with (
+        patch("app.telemetry._meter", MagicMock()),
+        patch("app.telemetry._custom_metrics_enabled", False),
+    ):
+        record_redis_metrics(connected=True, latency_ms=5)
+    import app.telemetry as tm
+
+    assert tm._redis_connected_state == -1
+    reset_telemetry()
 
 
 def test_record_redis_metrics_success() -> None:
-    """record_redis_metrics records latency on cached histogram and updates state."""
+    """record_redis_metrics records latency on cached histogram without rebuilding Settings."""
     reset_telemetry()
     mock_hist = MagicMock()
     with (
         patch("app.telemetry._meter", MagicMock()),
         patch("app.telemetry._redis_latency_hist", mock_hist),
+        patch("app.telemetry._custom_metrics_enabled", True),
         patch("app.config.Settings") as mock_settings,
     ):
-        mock_settings.return_value.custom_metrics_enabled = True
         record_redis_metrics(connected=True, latency_ms=5)
     mock_hist.record.assert_called_once_with(5)
+    mock_settings.assert_not_called()
     # backing state は ObservableGauge callback 用
     import app.telemetry as tm
 
@@ -196,9 +202,8 @@ def test_record_redis_metrics_disconnected() -> None:
     with (
         patch("app.telemetry._meter", MagicMock()),
         patch("app.telemetry._redis_latency_hist", mock_hist),
-        patch("app.config.Settings") as mock_settings,
+        patch("app.telemetry._custom_metrics_enabled", True),
     ):
-        mock_settings.return_value.custom_metrics_enabled = True
         record_redis_metrics(connected=False, latency_ms=-1)
     mock_hist.record.assert_not_called()
     import app.telemetry as tm
@@ -214,12 +219,13 @@ def test_record_redis_status_only_does_not_write_histogram() -> None:
     with (
         patch("app.telemetry._meter", MagicMock()),
         patch("app.telemetry._redis_latency_hist", mock_hist),
+        patch("app.telemetry._custom_metrics_enabled", True),
         patch("app.config.Settings") as mock_settings,
     ):
-        mock_settings.return_value.custom_metrics_enabled = True
         record_redis_status_only(connected=True)
         record_redis_status_only(connected=False)
     mock_hist.record.assert_not_called()
+    mock_settings.assert_not_called()
     import app.telemetry as tm
 
     assert tm._redis_connected_state == 0
@@ -231,9 +237,8 @@ def test_record_redis_status_only_disabled() -> None:
     reset_telemetry()
     with (
         patch("app.telemetry._meter", MagicMock()),
-        patch("app.config.Settings") as mock_settings,
+        patch("app.telemetry._custom_metrics_enabled", False),
     ):
-        mock_settings.return_value.custom_metrics_enabled = False
         record_redis_status_only(connected=True)
     import app.telemetry as tm
 
@@ -254,9 +259,8 @@ def test_redis_status_callback_returns_state_when_known() -> None:
     reset_telemetry()
     with (
         patch("app.telemetry._meter", MagicMock()),
-        patch("app.config.Settings") as mock_settings,
+        patch("app.telemetry._custom_metrics_enabled", True),
     ):
-        mock_settings.return_value.custom_metrics_enabled = True
         record_redis_status_only(connected=True)
     obs = _redis_status_callback(MagicMock())
     assert len(obs) == 1
