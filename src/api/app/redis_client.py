@@ -15,6 +15,7 @@ from typing import Any, cast
 
 import redis.asyncio as aioredis
 from redis.asyncio.client import Redis
+from redis.asyncio.cluster import RedisCluster
 from redis.asyncio.retry import Retry
 from redis.backoff import ExponentialBackoff
 from redis.exceptions import ConnectionError as RedisConnectionError
@@ -34,6 +35,9 @@ class RedisClient:
     - Automatic token refresh before expiry
     - Object ID extraction from token for Redis AUTH username
 
+    Supports Azure Managed Redis OSSCluster policy (default) via RedisCluster,
+    with standalone Redis fallback when redis_cluster_enabled is False.
+
     Note: AZURE_CLIENT_ID environment variable is still required for
     DefaultAzureCredential to select the correct User-Assigned Managed Identity.
     """
@@ -44,10 +48,10 @@ class RedisClient:
         self._host = host
         self._port = port
         self._settings = settings
-        self._client: Redis | None = None
+        self._client: Redis | RedisCluster | None = None
         self._credential_provider: Any = None
 
-    def _build_client(self) -> Redis:
+    def _build_client(self) -> Redis | RedisCluster:
         """Build Redis client with credential_provider for Entra ID auth.
 
         The credential_provider handles:
@@ -67,41 +71,39 @@ class RedisClient:
         # DefaultAzureCredential will use AZURE_CLIENT_ID env var to select UAMI
         self._credential_provider = create_from_default_azure_credential(self._SCOPE)
 
-        client = aioredis.Redis(
-            host=self._host,
-            port=self._port,
-            ssl=self._settings.redis_ssl,
-            credential_provider=self._credential_provider,
-            socket_timeout=self._settings.redis_socket_timeout,
-            socket_connect_timeout=self._settings.redis_socket_connect_timeout,
-            max_connections=self._settings.redis_max_connections,
-            retry=retry,
-            retry_on_error=[RedisConnectionError, RedisTimeoutError],
-            health_check_interval=30,
-            decode_responses=True,
-        )
-        return client
+        common_kwargs: dict[str, Any] = {
+            "host": self._host,
+            "port": self._port,
+            "ssl": self._settings.redis_ssl,
+            "credential_provider": self._credential_provider,
+            "socket_timeout": self._settings.redis_socket_timeout,
+            "socket_connect_timeout": self._settings.redis_socket_connect_timeout,
+            "max_connections": self._settings.redis_max_connections,
+            "retry": retry,
+            "retry_on_error": [RedisConnectionError, RedisTimeoutError],
+            "health_check_interval": 30,
+            "decode_responses": True,
+        }
+        if self._settings.redis_cluster_enabled:
+            return RedisCluster(
+                **common_kwargs,
+                # Azure Managed Redis OSSCluster advertises the Private Endpoint IP
+                # in CLUSTER SLOTS; remap to the configured FQDN so TLS hostname
+                # verification and SNI stay strictly enforced.
+                address_remap=self._remap_cluster_address,
+            )
+        return aioredis.Redis(**common_kwargs)
+
+    def _remap_cluster_address(self, addr: tuple[str, int]) -> tuple[str, int]:
+        """Remap advertised shard IP to configured hostname while preserving port."""
+        return (self._host, addr[1])
 
     async def connect(self) -> None:
         """Connect to Redis and verify connectivity."""
         self._client = self._build_client()
+        if isinstance(self._client, RedisCluster):
+            await self._client.initialize()
         await self._client.ping()  # ty: ignore[invalid-await]
-
-    async def reset_connections(self) -> int:
-        """Forcefully close all connections in the pool.
-
-        Returns number of closed connections (best-effort).
-        """
-        if not self._client:
-            return 0
-        count = 0
-        try:
-            pool = self._client.connection_pool
-            await pool.disconnect(inuse_connections=True)
-            count = 1
-        except Exception as e:  # noqa: BLE001
-            logger.debug("reset_connections failed: %s", e)
-        return count
 
     async def close(self) -> None:
         """Close Redis client and cleanup resources."""

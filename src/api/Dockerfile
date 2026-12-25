@@ -9,7 +9,7 @@
 #   docker build -f src/api/Dockerfile -t aks-chaos-lab:local .
 FROM astral/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS builder
 
 # Copy uv binary from the uv image
 COPY --from=uv /uv /uvx /bin/
@@ -61,20 +61,24 @@ RUN --mount=type=cache,id=uv-${UV_INDEX_MODE}-${UV_INDEX_CONFIG_SHA256},target=/
       --python /app/.venv/bin/python --compile-bytecode \
     && rm -f /tmp/requirements.txt /tmp/uv.toml
 
-# Copy application code
-COPY src/api/app ./app
+FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS runtime
 
-# Create non-root user and set permissions
+WORKDIR /app
+
+# Create non-root user before copying runtime artifacts
 RUN groupadd -g 10001 app && \
-    useradd -r -u 10001 -g app app && \
-    chown -R app:app /app
+    useradd -r -u 10001 -g app app
+
+# Copy only the built virtualenv and application code (exclude uv, lockfiles, and build scripts)
+COPY --from=builder --chown=app:app /app/.venv /app/.venv
+COPY --chown=app:app src/api/app ./app
 
 ENV PORT=8000
 EXPOSE 8000
 
 USER app:app
 
-# Add virtual environment to PATH (uv places workspace .venv at the workspace root)
+# Add virtual environment to PATH
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Run with uvicorn directly (not uv run)
