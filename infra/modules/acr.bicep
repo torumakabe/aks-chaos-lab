@@ -1,3 +1,5 @@
+import * as roles from './role-definitions.bicep'
+
 @description('Deployment location')
 param location string
 @description('Registry name')
@@ -13,6 +15,14 @@ param privateEndpointSubnetId string
 @description('Principal object IDs to grant AcrPull role (optional)')
 param principalObjectIds array = []
 
+// Enabled by default so local `azd deploy` can push images from developer workstations.
+@description('Public network access for Azure Container Registry')
+@allowed([
+  'Enabled'
+  'Disabled'
+])
+param publicNetworkAccess string = 'Enabled'
+
 resource containerRegistry 'Microsoft.ContainerRegistry/registries@2026-11-01' = {
   name: registryName
   location: location
@@ -23,7 +33,7 @@ resource containerRegistry 'Microsoft.ContainerRegistry/registries@2026-11-01' =
   properties: {
     adminUserEnabled: false
     dataEndpointEnabled: false
-    publicNetworkAccess: 'Enabled'
+    publicNetworkAccess: publicNetworkAccess
     networkRuleBypassOptions: 'AzureServices'
     encryption: {
       status: 'disabled'
@@ -31,7 +41,7 @@ resource containerRegistry 'Microsoft.ContainerRegistry/registries@2026-11-01' =
     policies: {
       quarantinePolicy: { status: 'disabled' }
       trustPolicy: { type: 'Notary', status: 'disabled' }
-      retentionPolicy: { days: 7, status: 'disabled' }
+      retentionPolicy: { days: 7, status: 'enabled' }
     }
   }
 }
@@ -95,10 +105,7 @@ resource acrPullRoleAssignments 'Microsoft.Authorization/roleAssignments@2022-04
     name: guid(containerRegistry.id, principalId, 'AcrPull')
     scope: containerRegistry
     properties: {
-      roleDefinitionId: subscriptionResourceId(
-        'Microsoft.Authorization/roleDefinitions',
-        '7f951dda-4ed3-4680-a7ca-43fe172d538d'
-      )
+      roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.acrPull)
       principalId: principalId
       principalType: 'ServicePrincipal'
     }

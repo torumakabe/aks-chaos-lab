@@ -239,7 +239,9 @@ azd の Deployment Stacks 対応は alpha 機能です。配備前に実行端�
 azd config set alpha.deployment.stacks on
 ```
 
-project の preprovision hook は、この機能が無効なら配備前に停止します。設定を追加しただけでは既存環境を移行しません。layer の設定は azd 1.37.1 で読み込めることを確認していますが、公開 JSON schema では未定義のため、エディターが警告する場合があります。対象と撤去条件は [workarounds.md §D-15](workarounds.md#d-15-azd-layer-の-deploymentstacks-設定と公開-schema-の差) を参照してください。
+project の preprovision hook は、この機能が無効なら配備前に停止します。また、既存の `azd-stack-<env>-base` が存在する場合、直前デプロイで有効だったオプトイン機能（`AZURE_SRE_AGENT_ENABLED` や `AZURE_SRE_AGENT_AZURE_MONITOR_INCIDENTS_ENABLED`）がローカル環境変数で無効または未設定になっていれば、意図しないリソース削除を防ぐため配備前に停止します。別の git worktree など `.azure/<env>/.env` が未同期の環境で再配備する場合は、先に `azd env refresh -e <env>` で設定を取り込んでください。意図的に無効化して管理対象リソースを削除する場合は、`AKS_CHAOS_LAB_ALLOW_STACK_FEATURE_DISABLE=true` を設定して実行します。
+
+設定を追加しただけでは既存環境を移行しません。layer の設定は azd 1.37.1 で読み込めることを確認していますが、公開 JSON schema では未定義のため、エディターが警告する場合があります。対象と撤去条件は [workarounds.md §D-15](workarounds.md#d-15-azd-layer-の-deploymentstacks-設定と公開-schema-の差) を参照してください。
 
 既存環境は、opt-in フラグやリソース名を変えず、現在の構成を最初に取り込みます。初回取り込みより前に削除した定義は Stack の管理対象にならず、そのリソースは残ります。取り込みと機能の無効化を同時に行わないでください。
 

@@ -1,3 +1,5 @@
+import * as roles from '../role-definitions.bicep'
+
 @description('Target AKS cluster resource ID')
 param aksId string
 
@@ -29,15 +31,12 @@ param httpChaosPrincipalId string = ''
 param dnsChaosPrincipalId string = ''
 
 // Azure Kubernetes Service RBAC Admin Role (required for Microsoft Entra authentication)
-var aksRBACAdminRoleDefinitionId = subscriptionResourceId(
-  'Microsoft.Authorization/roleDefinitions',
-  '3498e952-d568-435e-9b2c-8d77e338d7f7'
-)
+var aksRBACAdminRoleDefinitionId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.aksRbacAdmin)
 
 // Azure Kubernetes Service Cluster User Role (required for Microsoft Entra authentication)
 var aksClusterUserRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '4abbcc35-e782-43d8-92c5-2d3f1bd2253f'
+  roles.aksClusterUser
 )
 
 #disable-next-line BCP081

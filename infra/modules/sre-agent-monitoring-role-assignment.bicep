@@ -1,11 +1,13 @@
 targetScope = 'subscription'
 
+import * as roles from './role-definitions.bicep'
+
 @description('Principal ID of the Azure SRE Agent user-assigned managed identity')
 param principalId string
 
 var monitoringContributorRoleId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '749f88d5-cbae-40b8-bcfc-e573ddc772fa'
+  roles.monitoringContributor
 )
 
 resource monitoringContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = {

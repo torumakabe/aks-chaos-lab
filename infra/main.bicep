@@ -283,8 +283,7 @@ module azureMonitorWorkspace './modules/prometheus/workspace.bicep' = if (enable
   }
 }
 
-#disable-next-line BCP318
-var prometheusWorkspaceResourceId = enablePrometheusWorkspace ? azureMonitorWorkspace.outputs.workspaceId : ''
+var prometheusWorkspaceResourceId = enablePrometheusWorkspace ? azureMonitorWorkspace!.outputs.workspaceId : ''
 var enableExternalSliEffective = enableExternalSliSignals && enablePrometheusWorkspace && enablePrometheusPipeline
 var enableAzureMonitorSliEffective = enableAzureMonitorSli && enableExternalSliEffective
 var normalizedAzureMonitorSliParentServiceGroupId = azureMonitorSliParentServiceGroupId == 'none'
@@ -374,8 +373,7 @@ module externalSliPublisher './modules/functions/external-sli-publisher.bicep' =
     privateEndpointSubnetId: network.outputs.peSubnetId
     deploymentPrincipalId: externalSliDeploymentPrincipalId
     applicationInsightsConnectionString: azmonitorCore.outputs.applicationInsightsConnectionString
-    #disable-next-line BCP318
-    prometheusRemoteWriteUrl: prometheusPipeline.outputs.prometheusRemoteWriteUrl
+    prometheusRemoteWriteUrl: prometheusPipeline!.outputs.prometheusRemoteWriteUrl
     probeUrl: externalSliProbeUrl
     probeName: effectiveExternalSliProbeName
     probeTimeoutSeconds: externalSliProbeTimeoutSeconds
@@ -391,12 +389,9 @@ module externalSliPublisherRbac './modules/azmonitor/external-sli-publisher-rbac
   scope: resourceGroup
   params: {
     prometheusWorkspaceResourceId: prometheusWorkspaceResourceId
-    #disable-next-line BCP318
-    prometheusDataCollectionRuleId: prometheusPipeline.outputs.dataCollectionRuleId
-    #disable-next-line BCP318
-    publisherName: externalSliPublisher.outputs.functionAppName
-    #disable-next-line BCP318
-    publisherPrincipalId: externalSliPublisher.outputs.publisherPrincipalId
+    prometheusDataCollectionRuleId: prometheusPipeline!.outputs.dataCollectionRuleId
+    publisherName: externalSliPublisher!.outputs.functionAppName
+    publisherPrincipalId: externalSliPublisher!.outputs.publisherPrincipalId
   }
 }
 
@@ -427,11 +422,9 @@ module azureMonitorSliRbac './modules/azmonitor/sli-rbac.bicep' = if (enableAzur
   name: 'azureMonitorSliRbac'
   scope: resourceGroup
   params: {
-    #disable-next-line BCP318
-    sliIdentityPrincipalId: azureMonitorSliIdentity.outputs.principalId
+    sliIdentityPrincipalId: azureMonitorSliIdentity!.outputs.principalId
     prometheusWorkspaceName: azureMonitorWorkspaceName
-    #disable-next-line BCP318
-    prometheusDataCollectionRuleId: prometheusPipeline.outputs.dataCollectionRuleId
+    prometheusDataCollectionRuleId: prometheusPipeline!.outputs.dataCollectionRuleId
   }
 }
 
@@ -442,8 +435,7 @@ module azureMonitorSliManagedDcrRbac './modules/azmonitor/sli-managed-dcr-rbac.b
     azureMonitorWorkspace
   ]
   params: {
-    #disable-next-line BCP318
-    sliIdentityPrincipalId: azureMonitorSliIdentity.outputs.principalId
+    sliIdentityPrincipalId: azureMonitorSliIdentity!.outputs.principalId
     prometheusWorkspaceName: azureMonitorWorkspaceName
   }
 }

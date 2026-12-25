@@ -1,3 +1,5 @@
+import * as roles from '../role-definitions.bicep'
+
 @description('Principal ID of the user-assigned managed identity used by Azure Monitor SLI')
 param sliIdentityPrincipalId string
 
@@ -9,15 +11,15 @@ param prometheusDataCollectionRuleId string
 
 var monitoringReaderRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '43d0d8ad-25c7-4714-9337-8ba259a9fe05'
+  roles.monitoringReader
 )
 var monitoringDataReaderRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  'b0d8363b-8ddd-447d-831f-62ca05bff136'
+  roles.monitoringDataReader
 )
 var monitoringMetricsPublisherRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
-  '3913510d-42f4-4e42-8a64-420c390055eb'
+  roles.monitoringMetricsPublisher
 )
 var prometheusDataCollectionRuleName = last(split(prometheusDataCollectionRuleId, '/'))
 

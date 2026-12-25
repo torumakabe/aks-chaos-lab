@@ -1,3 +1,5 @@
+import * as roles from './role-definitions.bicep'
+
 @description('Deployment location (same region as the VNet and Agent)')
 param location string
 param tags object
@@ -86,10 +88,7 @@ resource signingRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(vault.id, agentPrincipalId, 'crypto-user')
   scope: vault
   properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      '12338af0-0e69-4776-bea7-57ae8d297424'
-    )
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.keyVaultCryptoUser)
     principalId: agentPrincipalId
     principalType: 'ServicePrincipal'
   }

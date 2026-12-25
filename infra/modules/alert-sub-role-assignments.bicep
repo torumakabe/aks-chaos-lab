@@ -1,5 +1,7 @@
 targetScope = 'subscription'
 
+import * as roles from './role-definitions.bicep'
+
 @description('Principal ID for AKS Node OS auto-upgrade alert rule')
 param aksAlertPrincipalId string
 
@@ -10,10 +12,7 @@ param fleetAlertPrincipalId string = ''
 param enableFleet bool = false
 
 // Reader role definition
-var readerRoleDefinitionId = subscriptionResourceId(
-  'Microsoft.Authorization/roleDefinitions',
-  'acdd72a7-3385-48ef-bd42-f606fba81ae7'
-)
+var readerRoleDefinitionId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.reader)
 
 // Subscription-scoped Reader role for AKS Node OS auto-upgrade alert
 // Required for ARG queries per official documentation
