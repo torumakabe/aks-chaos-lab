@@ -206,7 +206,7 @@ def validate_bicep_parameter_files(root: Path) -> list[Finding]:
                     "fail",
                     parameter_path.as_posix(),
                     name,
-                    f"parameter is not declared by {template_path}",
+                    f"parameter is not declared by {template_path.as_posix()}",
                 )
             )
         for name, has_default in declarations.items():
@@ -217,7 +217,7 @@ def validate_bicep_parameter_files(root: Path) -> list[Finding]:
                         "fail",
                         parameter_path.as_posix(),
                         name,
-                        f"required parameter from {template_path} is missing",
+                        f"required parameter from {template_path.as_posix()} is missing",
                     )
                 )
     return findings

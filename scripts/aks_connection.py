@@ -142,6 +142,28 @@ class _WindowsJob:
                 ("peak_job_memory", ctypes.c_size_t),
             ]
 
+        class BasicAccounting(ctypes.Structure):
+            _fields_ = [
+                ("total_user_time", ctypes.c_longlong),
+                ("total_kernel_time", ctypes.c_longlong),
+                ("this_period_total_user_time", ctypes.c_longlong),
+                ("this_period_total_kernel_time", ctypes.c_longlong),
+                ("total_page_fault_count", wintypes.DWORD),
+                ("total_processes", wintypes.DWORD),
+                ("active_processes", wintypes.DWORD),
+                ("total_terminated_processes", wintypes.DWORD),
+            ]
+
+        class ProcessIdList(ctypes.Structure):
+            _fields_ = [
+                ("number_of_assigned_processes", wintypes.DWORD),
+                ("number_of_process_ids_in_list", wintypes.DWORD),
+                ("process_id_list", ctypes.c_size_t * 64),
+            ]
+
+        self._basic_accounting_type = BasicAccounting
+        self._process_id_list_type = ProcessIdList
+
         if sys.platform == "win32":
             self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         else:
@@ -154,6 +176,18 @@ class _WindowsJob:
             ctypes.c_void_p,
             wintypes.DWORD,
         ]
+        self.kernel.QueryInformationJobObject.argtypes = [
+            wintypes.HANDLE,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+            ctypes.POINTER(wintypes.DWORD),
+        ]
+        self.kernel.QueryInformationJobObject.restype = wintypes.BOOL
+        self.kernel.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        self.kernel.TerminateJobObject.restype = wintypes.BOOL
+        self.kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        self.kernel.WaitForSingleObject.restype = wintypes.DWORD
         self.kernel.AssignProcessToJobObject.argtypes = [
             wintypes.HANDLE,
             wintypes.HANDLE,
@@ -186,10 +220,65 @@ class _WindowsJob:
         finally:
             self.kernel.CloseHandle(handle)
 
+    def _assigned_pids(self) -> list[int]:
+        if not self.handle:
+            return []
+        pid_list = self._process_id_list_type()
+        if not self.kernel.QueryInformationJobObject(
+            self.handle,
+            3,
+            ctypes.byref(pid_list),
+            ctypes.sizeof(pid_list),
+            None,
+        ):
+            return []
+        count = min(
+            int(pid_list.number_of_process_ids_in_list),
+            len(pid_list.process_id_list),
+        )
+        return [int(pid_list.process_id_list[index]) for index in range(count)]
+
+    def terminate(
+        self, *, exit_code: int = 1, timeout: float = STOP_TIMEOUT_SECONDS
+    ) -> None:
+        if not self.handle:
+            return
+        deadline = time.monotonic() + timeout
+        handles: list[int] = []
+        try:
+            for pid in self._assigned_pids():
+                handle = self.kernel.OpenProcess(0x00100000, False, pid)
+                if handle:
+                    handles.append(handle)
+            self.kernel.TerminateJobObject(self.handle, exit_code)
+            for handle in handles:
+                remaining_ms = max(0, int((deadline - time.monotonic()) * 1000))
+                self.kernel.WaitForSingleObject(handle, remaining_ms)
+        finally:
+            for handle in handles:
+                self.kernel.CloseHandle(handle)
+        accounting = self._basic_accounting_type()
+        while time.monotonic() < deadline:
+            if not self.kernel.QueryInformationJobObject(
+                self.handle,
+                1,
+                ctypes.byref(accounting),
+                ctypes.sizeof(accounting),
+                None,
+            ):
+                break
+            if accounting.active_processes == 0:
+                break
+            time.sleep(0.01)
+        self.close()
+
     def close(self) -> None:
         if self.handle:
             self.kernel.CloseHandle(self.handle)
             self.handle = None
+
+
+WindowsProcessJob = _WindowsJob
 
 
 def _stop_process(process: subprocess.Popen[bytes], job: _WindowsJob | None) -> None:

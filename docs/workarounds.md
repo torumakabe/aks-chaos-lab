@@ -202,11 +202,14 @@ Stack の `state` が `succeeded`、対象リソースの `status` が `managed`
 - **解消条件**: macOS と Windows の両方で、Copilot が Docker 29 の接続拒否を検知し、サンドボックス外での再実行の承認へ進むようになる。
 - **確認方法**: Docker の接続先を許可していない macOS と Windows のサンドボックスで `docker ps` を実行し、サンドボックス外で再実行されることを確認する。解消後は関数、3つの呼び出し、対応するテストを削除する。
 
-### D-19. Windows の Copilot サンドボックスで commit 時の pre-commit hook が失敗する
+### D-19. Windows の Copilot サンドボックスで commit 時の pre-commit hook と一部のテストが失敗する
 
-- **対象範囲**: Windows の Copilot でローカルサンドボックスを有効にしたセッションで `git commit` を実行する場合。
-- **対応**: commit の前に、そのセッションのサンドボックスを一時的に無効にする。無効化はセッションの再起動または再接続で元に戻る。`--no-verify` で hook を省略しない。
-- **理由**: Git for Windows は hook を MSYS2 の `sh.exe` で起動し、Lefthook も各 job を Git の `bash.exe` 経由で実行する。サンドボックス内では MSYS2 の shell が起動時に `NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0...): 0xC0000022` で、または fork 時に `0xC0000142` で失敗する。hook を fork しない形にしても、Lefthook の job が同じ理由で失敗するため、リポジトリ側では回避できない。Copilot CLI `1.0.129-4`、Git `2.56.1.windows.2`、Lefthook `2.3.3` で確認した。
-- **追跡**: [microsoft/mxc#1962](https://github.com/microsoft/mxc/issues/1962)、[microsoft/mxc#1061](https://github.com/microsoft/mxc/issues/1061)
-- **解消条件**: サンドボックス内で Git for Windows の MSYS2 shell が起動でき、fork も成功するようになる。
-- **確認方法**: サンドボックスを有効にしたセッションで `& "C:\Program Files\Git\bin\sh.exe" -c '(echo ok)'` が成功し、`git commit` で pre-commit hook が通ることを確認する。解消後はこの項目を削除する。
+- **対象範囲**: Windows の Copilot でローカルサンドボックスを有効にしたセッションで `git commit` または `test-hooks`（`scripts/tests/test_lefthook.py` および `scripts/tests/test_uv_workflow.py` のローカル index 接続テストを含む）を実行する場合。
+- **対応**: commit または該当テストの実行前に、そのセッションのサンドボックスを一時的に無効にする。無効化はセッションの再起動または再接続で元に戻る。`--no-verify` で hook を省略せず、テストの失敗もスキップで隠さない。
+- **理由**: 次の 2 つのサンドボックス制約により、リポジトリ側では回避できない。
+  1. Git for Windows は hook を MSYS2 の `sh.exe` で起動し、Lefthook も各 job を Git の `bash.exe` 経由で実行する。サンドボックス内では MSYS2 の shell が起動時に `NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0...): 0xC0000022` で、または fork 時に `0xC0000142` で失敗する。hook を fork しない形にしても Lefthook の job が同じ理由で失敗するため、`git commit` と `scripts/tests/test_lefthook.py` が通らない。
+  2. Windows のサンドボックス（MXC ProcessContainer）はプロキシモードで動作し、同じコマンド内で起動したローカルサーバーへの `127.0.0.1` ループバック接続を OS レベルで拒否する（`WinError 10013`）。このため、ローカル HTTP サーバーに対して `uv` から認証リクエストを送る `scripts/tests/test_uv_workflow.py::test_private_sync_fails_against_local_index[auth]` が失敗する。
+  Copilot CLI `1.0.129-4`、Git `2.56.1.windows.2`、Lefthook `2.3.3` で確認した。
+- **追跡**: [microsoft/mxc#1962](https://github.com/microsoft/mxc/issues/1962)、[microsoft/mxc#1061](https://github.com/microsoft/mxc/issues/1061)、[microsoft/mxc#1731](https://github.com/microsoft/mxc/issues/1731)
+- **解消条件**: サンドボックス内で Git for Windows の MSYS2 shell が起動でき fork も成功するようになること、かつプロキシモードの ProcessContainer 内で同一コマンドが起動したローカルサーバーへの `127.0.0.1` ループバック接続が許可されるようになること。
+- **確認方法**: サンドボックスを有効にしたセッションで `& "C:\Program Files\Git\bin\sh.exe" -c '(echo ok)'` が成功し、`git commit` の pre-commit hook と `uv run --no-project "${PWD}\scripts\tasks.py" test-hooks` がすべて通ることを確認する。解消後はこの項目を削除する。

@@ -415,6 +415,19 @@ def test_private_sync_fails_against_local_index(
         if failure == "auth":
             monkeypatch.setenv("UV_INDEX_APPROVED_INDEX_USERNAME", "fixture-user")
             monkeypatch.setenv("UV_INDEX_APPROVED_INDEX_PASSWORD", "fixture-password")
+        for proxy_var in (
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "ALL_PROXY",
+            "http_proxy",
+            "https_proxy",
+            "all_proxy",
+        ):
+            monkeypatch.delenv(proxy_var, raising=False)
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+        monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+        monkeypatch.setenv("UV_HTTP_RETRIES", "0")
+        monkeypatch.setenv("UV_HTTP_TIMEOUT", "5")
 
         with pytest.raises(SystemExit) as raised:
             tasks.run_private_index_sync(
@@ -1146,14 +1159,20 @@ def test_private_sync_uses_frozen_hash_requirements_and_preserves_lock(
     assert commands[1][-2] == "--output-file"
     assert private_syncs[0][0][:3] == ["uv", "pip", "sync"]
     assert "--require-hashes" in private_syncs[0][0]
+    expected_python = tmp_path / (
+        ".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python"
+    )
+    expected_pth = tmp_path / (
+        ".venv/Lib/site-packages/aks-chaos-lab-workspace.pth"
+        if os.name == "nt"
+        else ".venv/lib/python3.14/site-packages/aks-chaos-lab-workspace.pth"
+    )
     assert private_syncs[0][0][-2:] == [
         "--python",
-        str(tmp_path / ".venv/bin/python"),
+        str(expected_python),
     ]
     assert private_syncs[0][1] == config_path
-    assert (
-        tmp_path / ".venv/lib/python3.14/site-packages/aks-chaos-lab-workspace.pth"
-    ).is_file()
+    assert expected_pth.is_file()
 
 
 def test_private_sync_fails_if_lock_changes_during_install(

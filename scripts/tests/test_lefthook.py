@@ -221,9 +221,9 @@ def staged_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     )
     shutil.copyfile(ROOT / "lefthook.yml", repository / "lefthook.yml")
     shutil.copytree(ROOT / ".lefthook", repository / ".lefthook")
-    (repository / "pyproject.toml").write_text(PROJECT, encoding="utf-8")
-    (repository / "uv.lock").write_text(PUBLIC_LOCK, encoding="utf-8")
-    (repository / "README.md").write_text("example\n", encoding="utf-8")
+    (repository / "pyproject.toml").write_text(PROJECT, encoding="utf-8", newline="\n")
+    (repository / "uv.lock").write_text(PUBLIC_LOCK, encoding="utf-8", newline="\n")
+    (repository / "README.md").write_text("example\n", encoding="utf-8", newline="\n")
     _git(repository, "add", ".")
     return repository
 

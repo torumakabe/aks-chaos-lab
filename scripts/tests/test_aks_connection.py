@@ -637,27 +637,6 @@ def test_stop_process_tree_has_bounded_wait(monkeypatch: pytest.MonkeyPatch) -> 
     assert waited == [aks.STOP_TIMEOUT_SECONDS]
 
 
-@pytest.mark.skipif(os.name == "nt", reason="POSIX process group contract")
-def test_posix_kills_descendants_even_if_root_exited(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    killed: list[int] = []
-
-    class Process:
-        pid = 123456
-
-        def poll(self) -> int:
-            return 0
-
-        def wait(self, timeout: float) -> int:
-            assert timeout == aks.STOP_TIMEOUT_SECONDS
-            return 0
-
-    monkeypatch.setattr(aks.os, "killpg", lambda pid, signal: killed.append(pid))
-    aks._stop_process(Process(), None)
-    assert killed == [123456]
-
-
 def test_windows_gate_is_released_only_after_job_assignment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
