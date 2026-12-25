@@ -68,6 +68,12 @@ RESOURCE_TYPE_SPEC_ROOTS: dict[str, str] = {
     "microsoft.insights/scheduledqueryrules": (
         "specification/monitor/resource-manager/Microsoft.Insights"
     ),
+    "microsoft.monitor/accounts": (
+        "specification/monitoringservice/resource-manager/Microsoft.Monitor/Accounts"
+    ),
+    "microsoft.monitor/slis": (
+        "specification/monitoringservice/resource-manager/Microsoft.Monitor/Slis"
+    ),
     "microsoft.network/privatednszones": (
         "specification/privatedns/resource-manager/Microsoft.Network"
     ),

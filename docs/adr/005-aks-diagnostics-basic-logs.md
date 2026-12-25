@@ -8,7 +8,7 @@ Accepted
 
 AKS のコントロールプレーンの診断ログを収集していなかった。Chaos 実験とトラブルシューティングでは、コントロールプレーンの挙動を事後に分析する必要がある。一方、診断ログは量が大きく、Analytics プランで収集するとインジェストコストが高くなる。
 
-Log Analytics のリソース固有テーブル（AKSAuditAdmin、AKSControlPlane）は Basic プランに対応し、インジェスト単価が低い。Basic プランでは、クエリ対象が直近 8 日間に限られ、join と union、ログアラートを使えない。
+Log Analytics のリソース固有テーブル（AKSAuditAdmin、AKSControlPlane）は Basic プランに対応し、Analytics プランよりインジェスト単価が低い。診断ログは主に事後調査で使うため、取り込みコストを抑えられる Basic プランを選ぶ。
 
 ## Decision
 
@@ -19,5 +19,5 @@ Log Analytics のリソース固有テーブル（AKSAuditAdmin、AKSControlPlan
 ## Consequences
 
 - インジェストコストを抑えながら、コントロールプレーンの挙動を事後に確認できる。
-- 直近 8 日間を超えるクエリ、join を使う横断分析、ログアラートはできない。長期保持が必要な場合は保持期間を調整する。
+- [Basic テーブルの通常クエリ](https://learn.microsoft.com/azure/azure-monitor/logs/basic-logs-query#considerations)の対象は直近 30 日間である。長期保持したデータは検索ジョブで調べる。Basic プランのログアラートは [Simple Log Alerts](https://learn.microsoft.com/azure/azure-monitor/logs/data-platform-logs#table-plans) に限られる。
 - 全操作の監査ログが必要になった場合は、同じ方式で追加できる。

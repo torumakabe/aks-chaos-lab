@@ -37,7 +37,7 @@ param autoUpgradeChannel string = 'Stable'
 var memberGroupName = fleetMemberName
 
 #disable-next-line BCP081
-resource fleet 'Microsoft.ContainerService/fleets@2026-06-01' = {
+resource fleet 'Microsoft.ContainerService/fleets@2026-11-01' = {
   name: fleetName
   location: location
   tags: tags
@@ -50,7 +50,7 @@ var pendingApprovalGateKqlTemplate = sys.loadTextContent('./templates/pending-ap
 var pendingApprovalGateKql = replace(pendingApprovalGateKqlTemplate, '{{FLEET_RESOURCE_ID}}', toLower(fleet.id))
 
 #disable-next-line BCP081
-resource fleetMember 'Microsoft.ContainerService/fleets/members@2026-06-01' = {
+resource fleetMember 'Microsoft.ContainerService/fleets/members@2026-11-01' = {
   name: fleetMemberName
   parent: fleet
   properties: {
@@ -60,7 +60,7 @@ resource fleetMember 'Microsoft.ContainerService/fleets/members@2026-06-01' = {
 }
 
 #disable-next-line BCP081
-resource fleetUpdateStrategy 'Microsoft.ContainerService/fleets/updateStrategies@2026-06-01' = {
+resource fleetUpdateStrategy 'Microsoft.ContainerService/fleets/updateStrategies@2026-11-01' = {
   name: updateStrategyName
   parent: fleet
   properties: {
@@ -89,7 +89,7 @@ resource fleetUpdateStrategy 'Microsoft.ContainerService/fleets/updateStrategies
 }
 
 #disable-next-line BCP081
-resource autoUpgradeProfile 'Microsoft.ContainerService/fleets/autoUpgradeProfiles@2026-06-01' = {
+resource autoUpgradeProfile 'Microsoft.ContainerService/fleets/autoUpgradeProfiles@2026-11-01' = {
   name: 'default-auto-upgrade'
   parent: fleet
   properties: {

@@ -7,7 +7,7 @@ param privateEndpointSubnetId string
 param workspaceId string
 param agentPrincipalId string
 
-resource vault 'Microsoft.KeyVault/vaults@2025-05-01' = {
+resource vault 'Microsoft.KeyVault/vaults@2026-05-15' = {
   name: vaultName
   location: location
   tags: tags

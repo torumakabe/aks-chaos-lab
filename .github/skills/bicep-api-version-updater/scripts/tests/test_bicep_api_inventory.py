@@ -165,6 +165,43 @@ class TestVersionExtractionAndClassification(unittest.TestCase):
         self.assertEqual(result["versions"], [])
         self.assertIsNone(result["latest_ga"])
 
+    def test_fetch_rest_api_specs_keeps_monitor_service_versions_separate(self) -> None:
+        root = "specification/monitoringservice/resource-manager/Microsoft.Monitor"
+        directories = {
+            f"{root}/Accounts": ["stable"],
+            f"{root}/Accounts/stable": ["2023-04-03", "2025-10-03"],
+            f"{root}/Slis": ["preview"],
+            f"{root}/Slis/preview": ["2025-03-01-preview"],
+        }
+
+        def list_directory(
+            path: str, **_kwargs: object
+        ) -> tuple[int, list[dict[str, str]], str | None]:
+            if path not in directories:
+                return 404, [], "Not Found"
+            return (
+                200,
+                [{"type": "dir", "name": name} for name in directories[path]],
+                None,
+            )
+
+        with patch.object(inv, "_list_github_dir", side_effect=list_directory):
+            for resource_type, versions, latest_ga in (
+                (
+                    "Microsoft.Monitor/accounts",
+                    ["2023-04-03", "2025-10-03"],
+                    "2025-10-03",
+                ),
+                ("Microsoft.Monitor/slis", ["2025-03-01-preview"], None),
+            ):
+                with self.subTest(resource_type=resource_type):
+                    result = inv.fetch_rest_api_specs_versions(
+                        inv.resolve_spec_root(resource_type), timeout=5.0, token=None
+                    )
+                    self.assertEqual(result["status"], "ok")
+                    self.assertEqual(result["versions"], versions)
+                    self.assertEqual(result["latest_ga"], latest_ga)
+
     def test_classify_comparison(self) -> None:
         self.assertEqual(
             inv.classify_comparison("2025-05-01", "2025-05-01", "2025-05-01"),
