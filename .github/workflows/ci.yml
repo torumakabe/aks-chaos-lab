@@ -100,7 +100,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euxo pipefail
-          LEFTHOOK_VERSION=2.1.10
+          LEFTHOOK_VERSION=2.3.3
           mkdir -p "$HOME/.local/bin"
           asset_name="lefthook_${LEFTHOOK_VERSION}_Linux_x86_64.gz"
           release_json="$(curl -fsSL \
