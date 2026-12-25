@@ -74,6 +74,7 @@ def test_renovate_covers_the_scheduled_update_targets() -> None:
         "kubeconform-docker-image",
         "renovate-validator-image",
         "bicep-cli-version",
+        "lefthook-cli-version",
         "azd-required-version",
         "uv-required-version",
     }
@@ -184,7 +185,6 @@ def test_documentation_exposes_maintenance_entry_points() -> None:
     )
 
     assert ".github/renovate.json" in dependencies
-    assert "update-lefthook-pin" in dependencies
     assert "refresh-uv-lock.yml" in dependencies
     assert "`.github/dependabot.yml`は存在せず" in dependencies
     assert "## fastとfullの境界" in dependencies

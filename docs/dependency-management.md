@@ -4,10 +4,9 @@
 
 ## 原則
 
-更新候補の検出と意味評価を分ける。Renovateが扱える対象は定期実行で検出し、生成物やchecksumとの一体更新が必要な対象は保守者が明示的に更新する。
+更新候補の検出と意味評価を分ける。Renovateが扱える対象は定期実行で検出し、生成物や互換性の確認が必要な対象は保守者が明示的に更新する。
 
 - **定期検出はRenovateに限定する**: 通常のversion更新候補はRenovateが検出する。
-- **複合更新は明示的に実行する**: Lefthookはversionとchecksumを同じ変更で更新する。
 - **レビューでは通常のversion更新候補を再検出しない**: fastはリポジトリ内で完結する不変条件を検査する。fullはfastの検査に加え、QAやビルドなどの機械検査、公開情報の照合、文書とAI運用資産の意味評価を行う。
 
 ## 更新責務
@@ -22,11 +21,11 @@
 | actionlint、kubeconform、Renovate validator image | Renovate（custom manager。Renovate validator imageの更新は週1回） | `check-version-pins`、`check-renovate-config` |
 | Chaos Mesh Helm chart | Renovate（custom manager） | `check-version-pins`、`validate-helm-values` |
 | Bicep CLI | Renovate（custom manager。`ci.yml`の`BICEP_VERSION`をローカルの`build-bicep`も使う） | `build-bicep` |
-| Lefthook | 保守者が`update-lefthook-pin`を実行 | `check-version-pins`、`test-hooks` |
+| Lefthook | Renovate（custom manager。CI実行時にGitHub Releases APIの公開digestで検証） | `check-version-pins`、`test-hooks` |
 | azd minimum version range | Renovate（custom manager、公開後の保留期間つき） | `check-version-pins`（構文と座標数） |
 | Azure Functions extension bundleのsupport範囲 | `review-repo full`の意味評価 | `check-version-pins`（構文と座標数）、`repository-freshness-checker` |
 
-定期更新の管理元は[Renovate設定](../.github/renovate.json)である。Lefthookの更新手順は、この文書の「LefthookをRenovateに含めない理由」で定める。
+定期更新の管理元は[Renovate設定](../.github/renovate.json)である。
 
 ## Renovate
 
@@ -78,14 +77,6 @@ uv run --no-project "${PWD}/scripts/tasks.py" check-renovate-config
 
 週次workflowと検証用Copilot Automationは停止した。元workflowの[#359](https://github.com/torumakabe/aks-chaos-lab/issues/359)は調査記録として残す。必要時の確認と更新には、別用途でも使う[bicep-api-version-updaterスキル](../.github/skills/bicep-api-version-updater/SKILL.md)を使う。
 
-## LefthookをRenovateに含めない理由
-
-Lefthookはversionと配布物のSHA256を対で固定する。Renovateはchecksumを計算できないため、versionだけを更新するPull Requestは必ずCIで失敗する（[workarounds.md](workarounds.md)のD-12）。更新時は次のtaskでversionとchecksumを一体で書き換え、`check-version-pins`と`test-hooks`を実行する。
-
-```bash
-uv run --no-project "${PWD}/scripts/tasks.py" update-lefthook-pin --version <lefthook-version>
-```
-
 ## fastとfullの境界
 
 `review-repo-fast`はオフラインで完結する。外部API、container registry、Docker daemonのいずれにも触れないため、結果は実行環境に依存しない。scheduledが検出する更新候補をfastは検出しない。
@@ -94,7 +85,6 @@ fastが実行するversion関連の検査は`check-version-pins`である。検�
 
 - Renovate設定の静的構造（enabledManagers、prHourlyLimit、ignorePaths、packageRules、custom managerの期待座標とmatch数、manager重複禁止、automerge禁止）
 - Dependabot version updateの停止
-- Lefthookの座標がちょうど一組であることとchecksumの形式
 - azdとAzure Functions extension bundleのrange構文と座標数
 - Chaos Mesh chart versionの正本座標
 

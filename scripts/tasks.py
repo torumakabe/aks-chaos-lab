@@ -123,12 +123,6 @@ RENOVATE_VALIDATOR_TIMEOUT_SECONDS = 300
 # error, so its presence separates "the validator ran and rejected the config"
 # (a repository defect) from "the container never got that far" (evidence gap).
 RENOVATE_VALIDATOR_RAN_MARKER = "Validating"
-LEFTHOOK_CI_WORKFLOW = Path(".github/workflows/ci.yml")
-LEFTHOOK_CHECKSUMS_URL_TEMPLATE = (
-    "https://github.com/evilmartians/lefthook/releases/download/"
-    "v{version}/lefthook_checksums.txt"
-)
-LEFTHOOK_LINUX_ASSET_TEMPLATE = "lefthook_{version}_Linux_x86_64.gz"
 # build-bicep uses the Bicep CLI version pinned in ci.yml (Renovate keeps it
 # current) instead of `az bicep build`, so a local build never reads the Azure
 # CLI configuration directory, which also holds the token cache.
@@ -138,7 +132,6 @@ BICEP_RELEASE_API_URL_TEMPLATE = (
     "https://api.github.com/repos/Azure/bicep/releases/tags/v{version}"
 )
 BICEP_NETWORK_TIMEOUT_SECONDS = 60
-LEFTHOOK_NETWORK_TIMEOUT_SECONDS = 15
 APPROVED_INDEX_CACHE_DIRECTORY = Path(".uv-state") / "cache"
 REVIEW_CHECK_TIMEOUT_SECONDS = 300
 REVIEW_TOOL_PREFLIGHT_TIMEOUT_SECONDS = 10
@@ -1637,146 +1630,6 @@ def open_github_url(url: str, timeout: int) -> Any:
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-_LEFTHOOK_VERSION_PATTERN = re.compile(
-    r"^[ \t]*LEFTHOOK_VERSION=(?P<value>[0-9]+\.[0-9]+\.[0-9]+)[ \t]*\r?$",
-    re.MULTILINE,
-)
-_LEFTHOOK_SHA256_PATTERN = re.compile(
-    r"^[ \t]*LEFTHOOK_SHA256=(?P<value>[0-9a-f]{64})[ \t]*\r?$", re.MULTILINE
-)
-_LEFTHOOK_CHECKSUM_LINE_PATTERN = re.compile(
-    r"^(?P<checksum>[0-9a-f]{64})[ \t]+(?P<filename>\S+)$", re.MULTILINE
-)
-
-
-class LefthookChecksumUnavailableError(RuntimeError):
-    pass
-
-
-def _lefthook_pin_matches(
-    text: str,
-) -> tuple[list[re.Match[str]], list[re.Match[str]]]:
-    return (
-        list(_LEFTHOOK_VERSION_PATTERN.finditer(text)),
-        list(_LEFTHOOK_SHA256_PATTERN.finditer(text)),
-    )
-
-
-def _replace_pin_value(match: re.Match[str], value: str) -> str:
-    """Rewrite only the ``value`` capture span of an already-located pin.
-
-    The pin patterns anchor on the whole line, so their match includes the
-    YAML block-scalar indentation. Substituting the whole match would delete
-    that indentation and produce an invalid workflow, so this splices the new
-    value into the original text and leaves every surrounding byte untouched.
-    """
-    text = match.string
-    start, end = match.span("value")
-    return text[:start] + value + text[end:]
-
-
-def fetch_lefthook_checksum(version: str) -> str:
-    """Fetch the official Linux x86_64 checksum for a Lefthook release.
-
-    Reads evilmartians/lefthook's published `lefthook_checksums.txt` release
-    asset. Network failures raise LefthookChecksumUnavailableError instead of
-    falling back silently, so the maintenance command fails instead of writing
-    an unverified checksum.
-    """
-    url = LEFTHOOK_CHECKSUMS_URL_TEMPLATE.format(version=version)
-    try:
-        with open_github_url(url, LEFTHOOK_NETWORK_TIMEOUT_SECONDS) as response:
-            payload = response.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise LefthookChecksumUnavailableError(
-            f"could not resolve host or network unreachable while fetching {url}: "
-            f"{error}"
-        ) from error
-    asset_name = LEFTHOOK_LINUX_ASSET_TEMPLATE.format(version=version)
-    matches = [
-        match
-        for match in _LEFTHOOK_CHECKSUM_LINE_PATTERN.finditer(payload)
-        if match.group("filename") == asset_name
-    ]
-    if len(matches) != 1:
-        raise LefthookChecksumUnavailableError(
-            f"expected exactly one checksum line for {asset_name} in {url}, "
-            f"found {len(matches)}"
-        )
-    return matches[0].group("checksum")
-
-
-def _atomic_write_text(path: Path, content: str) -> None:
-    mode = stat.S_IMODE(path.stat().st_mode)
-    temporary_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            newline="",
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            dir=path.parent,
-            delete=False,
-        ) as temporary:
-            temporary_path = Path(temporary.name)
-            temporary.write(content)
-            temporary.flush()
-            os.fsync(temporary.fileno())
-        os.chmod(temporary_path, mode)
-        os.replace(temporary_path, path)
-    finally:
-        if temporary_path is not None:
-            with suppress(FileNotFoundError):
-                temporary_path.unlink()
-
-
-def target_update_lefthook_pin(version: str) -> None:
-    print_step(f"Updating the Lefthook pin to v{version}")
-    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is None:
-        print(
-            "error: --version must be a bare X.Y.Z Lefthook release version, got "
-            f"{version!r}",
-            file=sys.stderr,
-        )
-        raise SystemExit(1)
-    try:
-        checksum = fetch_lefthook_checksum(version)
-    except LefthookChecksumUnavailableError as error:
-        print(f"error: {error}", file=sys.stderr)
-        raise SystemExit(1) from error
-    workflow_path = ROOT / LEFTHOOK_CI_WORKFLOW
-    # newline="" keeps the workflow's own line endings byte-for-byte, so a pin
-    # bump never rewrites a CRLF file as LF (or the reverse) as a side effect.
-    text = workflow_path.read_text(encoding="utf-8", newline="")
-    version_matches, checksum_matches = _lefthook_pin_matches(text)
-    if len(version_matches) != 1 or len(checksum_matches) != 1:
-        print(
-            "error: expected exactly one LEFTHOOK_VERSION= and one LEFTHOOK_SHA256= "
-            f"in {LEFTHOOK_CI_WORKFLOW}; found {len(version_matches)} and "
-            f"{len(checksum_matches)}",
-            file=sys.stderr,
-        )
-        raise SystemExit(1)
-    updated = _replace_pin_value(version_matches[0], version)
-    checksum_match = _LEFTHOOK_SHA256_PATTERN.search(updated)
-    if checksum_match is None:
-        print(
-            "error: the LEFTHOOK_SHA256 pin disappeared while rewriting "
-            f"{LEFTHOOK_CI_WORKFLOW}",
-            file=sys.stderr,
-        )
-        raise SystemExit(1)
-    updated = _replace_pin_value(checksum_match, checksum)
-    _atomic_write_text(workflow_path, updated)
-    print(f"  Lefthook version:  {version}")
-    print(f"  Lefthook checksum: {checksum}")
-    print_success(
-        "Updated LEFTHOOK_VERSION and LEFTHOOK_SHA256 together; run test-hooks to "
-        "verify the new pin"
-    )
-
-
 AZURE_YAML_PATH = Path("azure.yaml")
 FUNCTIONS_HOST_JSON_PATH = Path("src/external-sli-publisher/host.json")
 _AZD_REQUIRED_VERSION_RANGE_PATTERN = re.compile(
@@ -1836,25 +1689,6 @@ def functions_bundle_support_range() -> str:
     return bundle_version
 
 
-def lefthook_pin_coordinates() -> tuple[str, str]:
-    """Return the pinned Lefthook version and checksum from ci.yml.
-
-    Only the shape of the pin is checked here: exactly one version and exactly
-    one 64-hex checksum, so ``update-lefthook-pin`` always has an unambiguous
-    pair to rewrite. ``update-lefthook-pin`` obtains the official checksum when
-    a maintainer explicitly updates the pin.
-    """
-    text = (ROOT / LEFTHOOK_CI_WORKFLOW).read_text(encoding="utf-8")
-    version_matches, checksum_matches = _lefthook_pin_matches(text)
-    if len(version_matches) != 1 or len(checksum_matches) != 1:
-        raise VersionPinError(
-            "expected exactly one LEFTHOOK_VERSION= and one LEFTHOOK_SHA256= in "
-            f"{LEFTHOOK_CI_WORKFLOW}; found {len(version_matches)} and "
-            f"{len(checksum_matches)}"
-        )
-    return version_matches[0].group("value"), checksum_matches[0].group("value")
-
-
 def dependabot_version_updates_stopped() -> None:
     """Reject a Dependabot version-update configuration.
 
@@ -1893,11 +1727,6 @@ def target_check_version_pins() -> None:
             f"{len(RENOVATE_ENABLED_MANAGERS)} built-in/custom groups, "
             f"{len(RENOVATE_MANAGER_EXPECTATIONS)} custom coordinates"
         )
-    except VersionPinError as error:
-        violations.append(str(error))
-    try:
-        version, checksum = lefthook_pin_coordinates()
-        print(f"  Lefthook pin:               {version} ({checksum[:12]}...)")
     except VersionPinError as error:
         violations.append(str(error))
     try:
@@ -1973,6 +1802,16 @@ RENOVATE_MANAGER_EXPECTATIONS = (
         r"BICEP_VERSION=v(?P<currentValue>[0-9]+\.[0-9]+\.[0-9]+)",
         1,
         dep_name_template="Azure/bicep",
+        datasource_template="github-releases",
+        versioning_template="semver",
+        extract_version_template=r"^v(?P<version>.+)$",
+    ),
+    RenovateManagerExpectation(
+        "lefthook-cli-version",
+        ".github/workflows/ci.yml",
+        r"LEFTHOOK_VERSION=(?P<currentValue>[0-9]+\.[0-9]+\.[0-9]+)",
+        1,
+        dep_name_template="evilmartians/lefthook",
         datasource_template="github-releases",
         versioning_template="semver",
         extract_version_template=r"^v(?P<version>.+)$",
@@ -3665,12 +3504,6 @@ def _main(argv: Sequence[str]) -> int:
         parser = argparse.ArgumentParser(prog="tasks.py check-repo-health")
         parser.parse_args(argv[1:])
         target_check_repo_health()
-        return 0
-    if target == "update-lefthook-pin":
-        parser = argparse.ArgumentParser(prog="tasks.py update-lefthook-pin")
-        parser.add_argument("--version", required=True)
-        args = parser.parse_args(argv[1:])
-        target_update_lefthook_pin(args.version)
         return 0
     if target in {"review-repo-fast", "review-repo-full"}:
         parser = argparse.ArgumentParser(prog=f"tasks.py {target}")
