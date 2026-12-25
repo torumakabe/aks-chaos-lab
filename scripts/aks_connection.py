@@ -195,7 +195,7 @@ class _WindowsJob:
 def _stop_process(process: subprocess.Popen[bytes], job: _WindowsJob | None) -> None:
     if job is not None:
         job.close()
-    else:
+    elif os.name != "nt":
         with suppress(ProcessLookupError):
             os.killpg(process.pid, signal.SIGKILL)
     if process.poll() is None:
