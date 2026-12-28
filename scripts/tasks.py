@@ -104,7 +104,7 @@ CHAOS_MESH_REPOSITORY = "https://charts.chaos-mesh.org"
 CHAOS_MESH_VALUES = Path("infra/helm/chaos-mesh-values.yaml")
 # .github/renovate.json contains a customManagers regex entry that keeps this
 # pin current; Renovate updates its own validator image through that entry.
-RENOVATE_VALIDATOR_IMAGE = "renovate/renovate:45.56.2"
+RENOVATE_VALIDATOR_IMAGE = "renovate/renovate:45.57.0"
 # build-bicep uses the Bicep CLI version pinned in ci.yml (Renovate keeps it
 # current) instead of `az bicep build`, so a local build never reads the Azure
 # CLI configuration directory, which also holds the token cache.
