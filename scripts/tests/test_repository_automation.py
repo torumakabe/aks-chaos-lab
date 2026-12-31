@@ -145,6 +145,7 @@ def test_repository_health_cli_checks_consistency_without_specialist_inventory()
     assert {item["id"] for item in result["checks"]} == {
         "kubernetes-version",
         "docker-base-digest",
+        "line-endings",
     }
     assert result["findings"] == []
     assert result["coverage"]["excluded_kubernetes_documents"]

@@ -19,6 +19,7 @@ SCHEMA_VERSION = "3.0"
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = Path(".github/repo-health.toml")
 GIT_TIMEOUT_SECONDS = 30
+_LINE_ENDING_REPORT_LIMIT = 20
 BICEP_PARAMETER_ENTRYPOINTS = (
     (Path("infra/main.bicep"), Path("infra/main.parameters.json")),
     (Path("infra/sli/main.bicep"), Path("infra/sli/main.parameters.json")),
@@ -292,10 +293,38 @@ def _check_versions(root: Path, files: Sequence[Path]) -> list[Check]:
     return checks
 
 
+def _check_line_endings(root: Path) -> Check:
+    # text=auto keeps files already stored with CRLF as CRLF on later adds,
+    # so only an explicit renormalization fixes them; report them here.
+    try:
+        output = _git(root, "ls-files", "--eol", "-z")
+    except RepoHealthError as error:
+        return Check("line-endings", "fail", str(error))
+    stored_crlf = [
+        path
+        for info, _, path in (
+            entry.partition("\t") for entry in output.split("\0") if entry
+        )
+        if info.split()[0] in {"i/crlf", "i/mixed"}
+    ]
+    if not stored_crlf:
+        return Check("line-endings", "pass", "tracked text files are stored with LF")
+    shown = ", ".join(stored_crlf[:_LINE_ENDING_REPORT_LIMIT])
+    if len(stored_crlf) > _LINE_ENDING_REPORT_LIMIT:
+        shown += ", ..."
+    return Check(
+        "line-endings",
+        "fail",
+        f"{len(stored_crlf)} tracked files are stored with CRLF line endings "
+        f"({shown}); run git add --renormalize on them",
+    )
+
+
 def build_result(root: Path) -> dict[str, Any]:
     files = list_repository_files(root)
     parameter_findings = validate_bicep_parameter_files(root)
     checks = _check_versions(root, files)
+    checks.append(_check_line_endings(root))
     findings = [
         Finding(check.id, check.status, "", check.id, check.message)
         for check in checks
