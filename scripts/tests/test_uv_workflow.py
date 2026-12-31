@@ -1082,6 +1082,125 @@ def test_post_edit_reports_missing_project_ruff(
     ]
 
 
+def write_bicep_ci_workflow(root: Path, content: bytes) -> None:
+    workflow = root / ".github" / "workflows" / "ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_bytes(content)
+
+
+def install_fake_bicep(root: Path, version: str, name: str = "bicep") -> Path:
+    executable = root / ".tools" / "bicep" / version / name
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    return executable
+
+
+def write_bicep_source(root: Path) -> Path:
+    source_path = root / "main.bicep"
+    source_path.write_text("param value string\n", encoding="utf-8")
+    return source_path
+
+
+def forbid_subprocess(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(command: list[str], **_kwargs: object) -> object:
+        raise AssertionError(f"unexpected command: {command}")
+
+    monkeypatch.setattr(post_edit.subprocess, "run", fail)
+
+
+@pytest.mark.parametrize(
+    ("system", "executable_name"), (("Darwin", "bicep"), ("Windows", "bicep.exe"))
+)
+def test_post_edit_formats_bicep_with_pinned_cli(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    system: str,
+    executable_name: str,
+) -> None:
+    configure_root(monkeypatch, tmp_path)
+    monkeypatch.setattr("platform.system", lambda: system)
+    write_bicep_ci_workflow(tmp_path, b"          BICEP_VERSION=v1.2.3\n")
+    bicep = install_fake_bicep(tmp_path, "1.2.3", executable_name)
+    source_path = write_bicep_source(tmp_path)
+    calls: list[tuple[list[str], dict[str, str]]] = []
+
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((command, kwargs["env"]))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(post_edit.subprocess, "run", run)
+
+    assert post_edit.process_bicep_format(source_path) == []
+    [(command, env)] = calls
+    assert command == [str(bicep), "format", str(source_path)]
+    assert env["DOTNET_BUNDLE_EXTRACT_BASE_DIR"] == str(bicep.parent / "extract")
+
+
+def test_post_edit_reports_bicep_format_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    configure_root(monkeypatch, tmp_path)
+    monkeypatch.setattr("platform.system", lambda: "Linux")
+    write_bicep_ci_workflow(tmp_path, b"          BICEP_VERSION=v1.2.3\n")
+    install_fake_bicep(tmp_path, "1.2.3")
+    source_path = write_bicep_source(tmp_path)
+
+    def run(command: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(command, 1, "", "Error BCP018: invalid")
+
+    monkeypatch.setattr(post_edit.subprocess, "run", run)
+
+    [message] = post_edit.process_bicep_format(source_path)
+    assert "exited with code 1" in message
+    assert "Error BCP018: invalid" in message
+
+
+def test_post_edit_skips_bicep_format_when_pinned_cli_is_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    configure_root(monkeypatch, tmp_path)
+    monkeypatch.setattr("platform.system", lambda: "Linux")
+    write_bicep_ci_workflow(tmp_path, b"          BICEP_VERSION=v1.2.3\n")
+    install_fake_bicep(tmp_path, "1.2.2")
+    source_path = write_bicep_source(tmp_path)
+    forbid_subprocess(monkeypatch)
+
+    assert post_edit.process_bicep_format(source_path) == [
+        f"Skipped Bicep format for `{source_path}`: Bicep CLI v1.2.3 pinned in "
+        "ci.yml is not installed. Run the build-bicep target to install it."
+    ]
+
+
+@pytest.mark.parametrize(
+    "workflow",
+    (
+        None,
+        b"",
+        b"          BICEP_VERSION=v1.2.3\n          BICEP_VERSION=v1.2.4\n",
+        b"\xff          BICEP_VERSION=v1.2.3\n",
+    ),
+    ids=("missing", "unpinned", "ambiguous", "undecodable"),
+)
+def test_post_edit_reports_unresolvable_bicep_version(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, workflow: bytes | None
+) -> None:
+    configure_root(monkeypatch, tmp_path)
+    monkeypatch.setattr("platform.system", lambda: "Linux")
+    if workflow is not None:
+        write_bicep_ci_workflow(tmp_path, workflow)
+    install_fake_bicep(tmp_path, "1.2.3")
+    source_path = write_bicep_source(tmp_path)
+    forbid_subprocess(monkeypatch)
+
+    [message] = post_edit.process_bicep_format(source_path)
+    assert message.startswith(
+        f"Skipped Bicep format for `{source_path}`: cannot determine the pinned "
+        "Bicep CLI version:"
+    )
+    assert "ci.yml" in message
+    assert "build-bicep" not in message
+
+
 def test_approved_index_config_rejects_find_links_setting(
     tmp_path: Path,
 ) -> None:

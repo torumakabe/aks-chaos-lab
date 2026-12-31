@@ -5,7 +5,7 @@
 
 Runs after edit/create/write tool use:
   *.py    -> ruff check --fix + ruff format (workspace ruff config at the repo root)
-  *.bicep -> az bicep format
+  *.bicep -> bicep format with the CLI pinned in ci.yml, installed by build-bicep
 
 When checks modify files or fail, emits additionalContext JSON for Copilot.
 """
@@ -26,6 +26,16 @@ MAX_OUTPUT_CHARS = 1600
 MAX_CONTEXT_CHARS = 4000
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from bicep_cli import (  # noqa: E402
+    BicepCliUnavailableError,
+    bicep_executable,
+    bicep_runtime_env,
+    pinned_bicep_version,
+)
 
 
 @dataclass(frozen=True)
@@ -83,11 +93,14 @@ def run_command(
     *,
     cwd: Path | None = None,
     timeout_sec: int = COMMAND_TIMEOUT_SEC,
+    extra_env: dict[str, str] | None = None,
 ) -> CommandResult:
     resolved_command = resolve_command(command)
     env = os.environ.copy()
     env.pop("VIRTUAL_ENV", None)
     env.setdefault("PYTHONUTF8", "1")
+    if extra_env:
+        env.update(extra_env)
     try:
         completed = subprocess.run(
             resolved_command,
@@ -271,11 +284,27 @@ def _normalize_eol(content: bytes, eol: bytes) -> bytes:
 
 
 def process_bicep_format(path: Path) -> list[str]:
+    try:
+        version = pinned_bicep_version(REPO_ROOT)
+    except BicepCliUnavailableError as error:
+        return [
+            f"Skipped Bicep format for `{path}`: cannot determine the pinned "
+            f"Bicep CLI version: {error}"
+        ]
+    bicep = bicep_executable(REPO_ROOT, version)
+    if not bicep.is_file():
+        return [
+            f"Skipped Bicep format for `{path}`: Bicep CLI v{version} pinned in "
+            "ci.yml is not installed. Run the build-bicep target to install it."
+        ]
+
     before = path.read_bytes()
     original_eol = _detect_eol(before)
     messages: list[str] = []
 
-    format_result = run_command(["az", "bicep", "format", "--file", str(path)])
+    format_result = run_command(
+        [str(bicep), "format", str(path)], extra_env=bicep_runtime_env(bicep)
+    )
     if format_result.failed:
         messages.append(failure_message(path, format_result))
     else:
