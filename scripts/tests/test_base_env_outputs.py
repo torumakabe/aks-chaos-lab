@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
         ),
         ("AKS_SKU_NAME", "aksSkuName", "string"),
         ("AZURE_AKS_SAFEGUARDS_LEVEL", "aksSafeguardsLevel", "string"),
+        ("AZURE_AKS_EBPF_HOST_ROUTING_MODE", "ebpfHostRoutingMode", "string"),
+        (
+            "AZURE_AKS_SYSTEM_NODE_UPGRADE_STRATEGY",
+            "systemNodeUpgradeStrategy",
+            "string",
+        ),
         ("AZURE_SRE_AGENT_ENABLED", "enableSreAgent", "bool"),
         (
             "AZURE_SRE_AGENT_AZURE_MONITOR_INCIDENTS_ENABLED",

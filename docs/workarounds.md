@@ -200,3 +200,26 @@ Stack の `state` が `succeeded`、対象リソースの `status` が `managed`
 - **追跡**: [microsoft/mxc#1962](https://github.com/microsoft/mxc/issues/1962)、[microsoft/mxc#1731](https://github.com/microsoft/mxc/issues/1731)
 - **解消条件**: サンドボックス内で Git for Windows の MSYS2 shell が起動でき fork も成功するようになること、かつプロキシモードの ProcessContainer 内で同一コマンドが起動したローカルサーバーへの `127.0.0.1` ループバック接続が許可されるようになること。
 - **確認方法**: サンドボックスを有効にしたセッションで `& "C:\Program Files\Git\bin\sh.exe" -c '(echo ok)'` が成功し、`git commit` の pre-commit hook と `uv run --no-project "${PWD}\scripts\tasks.py" test-hooks` がすべて通ることを確認する。解消後はこの項目を削除する。
+
+### D-20. BlueGreen では eBPF ホストルーティングを切り替えられない
+
+- **対象範囲**: BlueGreen 更新方式を設定した System ノードプールを持つ既存ラボで、eBPF ホストルーティングを有効化または無効化する場合。既定値を有効に変更する前に作成した環境を、既定の構成へ移行する場合も含む。
+- **理由**: AKS はホストルーティングの変更に伴ってノードを再イメージ化する。BlueGreen による更新は Kubernetes とノードイメージのバージョン変更に限られるため、`eval` では `AdvancedNetworkingProfile` の変更が `OperationNotAllowed` で拒否された。
+- **対応**: ホストルーティングの変更前に更新方式を `Rolling` にする。有効化と無効化のどちらも接続が一時中断する可能性があるため、実行中の Chaos 実験を止めてから操作する。
+- **解消条件**: AKS が BlueGreen のままホストルーティングの変更を受理してノードに反映する。承認を得た既存の検証環境で、BlueGreen を維持したまま有効化と無効化の両方を行い、System ノードプールの全ノードでラベルの付与と削除を確認してから切り替え手順を簡略化する。
+
+各段階で[既存環境の base layer 構成変更手順](deployment.md#既存環境の-base-layer-構成変更)に従い、差分を確認してから適用する。
+
+1. `AZURE_AKS_EBPF_HOST_ROUTING_MODE` に現在の値を明示し（未設定の旧環境では `None`）、`AZURE_AKS_SYSTEM_NODE_UPGRADE_STRATEGY` を `Rolling` にして適用する。差分が更新方式だけであることを確認する。
+2. `AZURE_AKS_EBPF_HOST_ROUTING_MODE` を目的の値（有効化は `BpfVeth`、無効化は `None`）にして適用する。`kubectl get nodes -L kubernetes.azure.com/ebpf-host-routing` で全ノードが `Ready` であり、System ノードプールのノードのラベルの値が有効時は `true`、無効時は空であることを確認する。Pod の名前解決と Gateway 経由の API 応答も確認する。
+3. `AZURE_AKS_SYSTEM_NODE_UPGRADE_STRATEGY` を `BlueGreen` に戻して適用する。
+
+### D-21. NAP が作成するノードでは eBPF ホストルーティングが有効にならない
+
+- **対象範囲**: eBPF ホストルーティングを有効にし（`AZURE_AKS_EBPF_HOST_ROUTING_MODE` が `BpfVeth`）、NAP も有効にしたラボ。NAP が作成したノードに配置された Pod の通信が対象になる。
+- **対応**: 対応せず、そのまま運用する。NAP ノードは従来のホストルーティングで動作し、通信もできる。NAP ノードに配置された Pod の通信では、ホストルーティングによる遅延とスループットの改善が得られない。ラベル `kubernetes.azure.com/ebpf-host-routing` を NodePool で付けて回避する方法は使わない。このラベルは AKS の予約ラベルで、NodePool での指定は禁止される予定である（[Azure/karpenter-provider-azure#1707](https://github.com/Azure/karpenter-provider-azure/issues/1707)）。
+- **理由**: AKS は、ホストルーティングを有効にする Cilium の設定（`kube-system/acns-performance-config` の `CiliumNodeConfig`）を、ラベル `kubernetes.azure.com/ebpf-host-routing` を持つノードだけに適用する。NAP が作成したノードにはこのラベルが付かず、Cilium が `Host: Legacy` で起動した。`eval` の Arm64 の on-demand ノードと、新規クラスターの x86 の on-demand ノードと Arm64 の spot ノードで確認した。新規クラスターでは、作成時に有効にした場合と、作成後に有効にした場合のどちらでも起きた。公式文書の [Limitations](https://learn.microsoft.com/azure/aks/container-network-performance-ebpf-host-routing#limitations) は、クラスター内のすべてのノードで有効にすることを前提としており、NAP が作成するノードには触れていない。
+- **場所**: `infra/modules/aks.bicep`（`accelerationMode` のコメント）
+- **追跡**: [Azure/AKS#6184](https://github.com/Azure/AKS/issues/6184)
+- **解消条件**: NAP が作成したノードでもホストルーティングが有効になる。または、AKS が NAP との併用を拒否するか、公式文書が NAP を未対応と明記する。
+- **確認方法**: Azure/AKS#6184 の状態と、公式文書の更新を確認する。修正が示された場合は、承認を得た検証環境で NAP ノードを作り直し、各ノードの Cilium エージェントで `cilium-dbg status --verbose` を実行する。`Routing:` 行が `Host: BPF` であり、ラベル `kubernetes.azure.com/ebpf-host-routing=true` が付くことを確認する。解消後は、この項目と `infra/modules/aks.bicep` の該当コメントを削除する。未対応と明記された場合は、ホストルーティングと NAP のどちらを既定にするかを ADR-028 で見直す。

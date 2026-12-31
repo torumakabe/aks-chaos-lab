@@ -20,6 +20,12 @@
     "localDnsMode": {
       "value": "${AZURE_AKS_LOCAL_DNS_MODE=Required}"
     },
+    "ebpfHostRoutingMode": {
+      "value": "${AZURE_AKS_EBPF_HOST_ROUTING_MODE:BpfVeth}"
+    },
+    "systemNodeUpgradeStrategy": {
+      "value": "${AZURE_AKS_SYSTEM_NODE_UPGRADE_STRATEGY:BlueGreen}"
+    },
     "vnetAddressPrefix": {
       "value": "10.10.0.0/16"
     },

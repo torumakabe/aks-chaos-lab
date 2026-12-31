@@ -29,5 +29,6 @@ Status 列は基本 Status の要約である。適用範囲は各 ADR 本文の
 | 025 | [Azure SRE Agent の診断とレビュー型アラート対応を opt-in で導入する](025-azure-sre-agent-diagnostics-and-alert-response.md) | Accepted (削除の扱いは ADR-026 で変更) | 2026-10-19 |
 | 026 | [Deployment Stacks でインフラの削除を管理する](026-manage-infrastructure-with-deployment-stacks.md) | Accepted | 2026-10-24 |
 | 027 | [AKS Standard に Deployment Safeguards を段階的に導入する](027-adopt-aks-deployment-safeguards.md) | Accepted | 2026-11-19 |
+| 028 | [eBPF ホストルーティングを既定で有効にする](028-enable-ebpf-host-routing-by-default.md) | Accepted | 2026-12-30 |
 
 021 と 022 は ADR の作成基準を満たさないため削除した。番号は再利用しない。

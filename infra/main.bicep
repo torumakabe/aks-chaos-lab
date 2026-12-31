@@ -22,6 +22,20 @@ param enableNodeAutoProvisioning bool = true
 ])
 param localDnsMode string = 'Required'
 
+@description('ACNS eBPF host routing mode')
+@allowed([
+  'None'
+  'BpfVeth'
+])
+param ebpfHostRoutingMode string = 'BpfVeth'
+
+@description('Upgrade strategy for the AKS System node pool')
+@allowed([
+  'BlueGreen'
+  'Rolling'
+])
+param systemNodeUpgradeStrategy string = 'BlueGreen'
+
 @description('Virtual network address prefix')
 param vnetAddressPrefix string = '10.10.0.0/16'
 
@@ -475,6 +489,8 @@ module aksCluster './modules/aks.bicep' = {
     enableNodeAutoProvisioning: enableNodeAutoProvisioning
     safeguardsLevel: aksSafeguardsLevel
     localDnsMode: localDnsMode
+    ebpfHostRoutingMode: ebpfHostRoutingMode
+    systemNodeUpgradeStrategy: systemNodeUpgradeStrategy
     aksSubnetId: network.outputs.aksSubnetId
     aksApiSubnetId: network.outputs.aksApiSubnetId
     kubernetesVersion: kubernetesVersion
@@ -666,6 +682,9 @@ output AZURE_AKS_SAFEGUARDS_LEVEL string = aksSafeguardsLevel
 
 @description('Local DNS mode for System and Node Auto Provisioning nodes')
 output AZURE_AKS_LOCAL_DNS_MODE string = localDnsMode
+
+output AZURE_AKS_EBPF_HOST_ROUTING_MODE string = ebpfHostRoutingMode
+output AZURE_AKS_SYSTEM_NODE_UPGRADE_STRATEGY string = systemNodeUpgradeStrategy
 
 @description('ACR endpoint for azd to push images')
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.outputs.loginServer
