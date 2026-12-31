@@ -65,7 +65,7 @@ build や deploy の失敗を理由に新しい経路を実装する前に、`do
 
 依存不足の場合は `docs/deployment.md` の同期手順を使う。public / private を問わず workspace task の前に明示 `sync-dev` を実行し、task runner は準備済み `.venv` を `--no-sync` で使う。検査の成功後は、新しい変更、失敗、未解決の懸念がなければ同じ検査を繰り返したり全体検査へ広げたりしない。
 
-`.github/hooks/hooks.json` の postToolUse hook は、`.py` の編集で project `.venv` の ruff、`.bicep` の編集で `az bicep format` を実行する。変更や失敗は `additionalContext` に返る。hook の実行を依存の整合性や品質ゲート全体の成功と扱わない。Lefthook の pre-commit は毎回 Git index 内の public lock を検査し、ステージされた Bicep 変更がある場合は Bicep 検証も実行する。public lock 検査は修復や再ステージを行わない。
+`.github/hooks/hooks.json` の postToolUse hook は、`.py` の編集で project `.venv` の ruff、`.bicep` の編集で `.github/workflows/ci.yml` の `BICEP_VERSION` と同じ版の Bicep CLI（`build-bicep` が `.tools/bicep/` に取得したもの）による `bicep format` を実行する。CLI が未取得の場合は format せず、`build-bicep` の実行を促す。`ci.yml` から版を特定できない場合も format せず、その理由を返す。変更や失敗は `additionalContext` に返る。hook の実行を依存の整合性や品質ゲート全体の成功と扱わない。Lefthook の pre-commit は毎回 Git index 内の public lock を検査し、ステージされた Bicep 変更がある場合は Bicep 検証も実行する。public lock 検査は修復や再ステージを行わない。
 
 ## 文書と完了報告
 

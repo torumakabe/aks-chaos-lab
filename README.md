@@ -6,6 +6,8 @@ AKS Chaos Lab は、Azure Kubernetes Service (AKS) 上で動くアプリケー�
 
 AKS Local DNS は既定で有効です。設定と既存環境への適用は [Local DNS の構築手順](docs/deployment.md#local-dns)を参照してください。
 
+eBPF ホストルーティングも既定で有効です。既存環境への適用手順は [eBPF ホストルーティングの構築手順](docs/deployment.md#ebpf-ホストルーティング)を参照してください。
+
 ## 何を学ぶか
 
 - Kubernetes / AKS の自己修復がどこまで効くかを実環境で確認する

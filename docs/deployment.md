@@ -420,6 +420,12 @@ azd 1.33.0 は ZIP を Function App の SCM エンドポイント `/api/publish`
 
 適用後は新規 Pod の名前解決と[ノード別メトリクス](observability.md#local-dns)を確認してください。API が返す Local DNS の状態が `state: Enabled` でも既存ノードに反映されない場合だけ、[D-14](workarounds.md#d-14-local-dns-の-api-更新が既存ノードへ反映されない場合)の追加対応を使います。DNS 障害注入の範囲は [Chaos 実験ガイド](chaos-experiments.md#local-dns-の比較検証)を参照してください。
 
+### eBPF ホストルーティング
+
+[eBPF ホストルーティング](https://learn.microsoft.com/ja-jp/azure/aks/container-network-performance-ebpf-host-routing)を制御する `AZURE_AKS_EBPF_HOST_ROUTING_MODE` の既定は `BpfVeth`（有効）です。未設定の既存環境も有効化対象です。無効化する場合は値を `None` にします。ACNS の可観測性と L7 ポリシーは有効のままです。採用判断は [ADR-028](adr/028-enable-ebpf-host-routing-by-default.md) を参照してください。
+
+設定はクラスター単位です。NAP が作成するノードでは有効にならない問題があり、対象と解消条件は [D-21](workarounds.md#d-21-nap-が作成するノードでは-ebpf-ホストルーティングが有効にならない) を参照してください。既存環境で System ノードプールの更新方式（`AZURE_AKS_SYSTEM_NODE_UPGRADE_STRATEGY`、既定は `BlueGreen`）が `BlueGreen` の場合、ホストルーティングの切り替えは拒否されます。有効化と無効化は [D-20](workarounds.md#d-20-bluegreen-では-ebpf-ホストルーティングを切り替えられない) の手順で行ってください。
+
 ### Node Auto Provisioning
 
 Node Auto Provisioning（NAP）は既定で有効です。`AZURE_AKS_ENABLE_NODE_AUTO_PROVISIONING` が未設定の環境も有効化対象です。設計判断と採用条件は[ADR-018](adr/018-adopt-aks-node-auto-provisioning-for-arm64-capacity.md)、既定有効化の判断は[ADR-020](adr/020-enable-node-auto-provisioning-by-default.md)を参照してください。

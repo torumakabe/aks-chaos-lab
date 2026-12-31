@@ -109,6 +109,7 @@ def test_check_validates_repository_invariants(repository: Path) -> None:
     assert [(item["id"], item["status"]) for item in result["checks"]] == [
         ("kubernetes-version", "pass"),
         ("docker-base-digest", "pass"),
+        ("line-endings", "pass"),
     ]
     assert result["findings"] == []
 
@@ -145,6 +146,7 @@ def test_kubernetes_read_failure_preserves_other_results(
     assert [(item["id"], item["status"]) for item in result["checks"]] == [
         ("kubernetes-version", "pass"),
         ("docker-base-digest", "pass"),
+        ("line-endings", "pass"),
     ]
     assert {item["rule_id"] for item in result["findings"]} == {
         "bicep-parameters",
@@ -177,6 +179,24 @@ def test_check_reports_version_and_digest_mismatches(repository: Path) -> None:
 
     failed = {item["rule_id"] for item in result["findings"]}
     assert failed == {"kubernetes-version", "docker-base-digest"}
+
+
+def test_check_reports_files_stored_with_crlf(repository: Path) -> None:
+    (repository / "README.md").write_bytes(b"See https://example.com/docs.\r\n")
+    git = shutil.which("git")
+    assert git is not None
+    subprocess.run(
+        [git, "-c", "core.autocrlf=false", "add", "README.md"],
+        cwd=repository,
+        check=True,
+    )
+
+    result = repo_health.build_result(repository)
+
+    [finding] = result["findings"]
+    assert finding["rule_id"] == "line-endings"
+    assert "1 tracked files are stored with CRLF" in finding["message"]
+    assert "README.md" in finding["message"]
 
 
 def test_bicep_parameters_reject_unknown_and_missing_values(repository: Path) -> None:
@@ -245,10 +265,9 @@ def test_unreadable_dockerfile_is_not_reported_as_digest_pinned(
 
     result = repo_health.build_result(repository)
 
-    assert [(item["id"], item["status"]) for item in result["checks"]][-1] == (
-        "docker-base-digest",
-        "fail",
-    )
+    assert {item["id"]: item["status"] for item in result["checks"]}[
+        "docker-base-digest"
+    ] == "fail"
 
 
 def test_missing_base_images_has_explicit_failure(repository: Path) -> None:
@@ -256,7 +275,7 @@ def test_missing_base_images_has_explicit_failure(repository: Path) -> None:
 
     result = repo_health.build_result(repository)
 
-    assert result["checks"][-1] == {
+    assert result["checks"][1] == {
         "id": "docker-base-digest",
         "status": "fail",
         "message": "no Docker base images found",

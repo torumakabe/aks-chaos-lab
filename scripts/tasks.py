@@ -44,6 +44,12 @@ from approved_index_config import (  # noqa: E402
     user_uv_config_path,
     validate_approved_index_config,
 )
+from bicep_cli import (  # noqa: E402
+    BicepCliUnavailableError,
+    bicep_executable,
+    bicep_runtime_env,
+    pinned_bicep_version,
+)
 from public_lock import (  # noqa: E402
     PUBLIC_PYPI_INDEX,
     PublicLockError,
@@ -108,8 +114,6 @@ RENOVATE_VALIDATOR_IMAGE = "renovate/renovate:45.57.0"
 # build-bicep uses the Bicep CLI version pinned in ci.yml (Renovate keeps it
 # current) instead of `az bicep build`, so a local build never reads the Azure
 # CLI configuration directory, which also holds the token cache.
-BICEP_CI_WORKFLOW = Path(".github/workflows/ci.yml")
-BICEP_TOOL_DIRECTORY = Path(".tools") / "bicep"
 BICEP_RELEASE_API_URL_TEMPLATE = (
     "https://api.github.com/repos/Azure/bicep/releases/tags/v{version}"
 )
@@ -619,25 +623,8 @@ def target_check_repo_health() -> None:
     print_success("Repository health checks passed")
 
 
-_BICEP_VERSION_PATTERN = re.compile(
-    r"^[ \t]*BICEP_VERSION=v(?P<value>[0-9]+\.[0-9]+\.[0-9]+)[ \t]*\r?$",
-    re.MULTILINE,
-)
-
-
-class BicepCliUnavailableError(RuntimeError):
-    pass
-
-
 def bicep_cli_version() -> str:
-    text = (ROOT / BICEP_CI_WORKFLOW).read_text(encoding="utf-8")
-    matches = list(_BICEP_VERSION_PATTERN.finditer(text))
-    if len(matches) != 1:
-        raise BicepCliUnavailableError(
-            f"expected exactly one BICEP_VERSION= in {BICEP_CI_WORKFLOW}, "
-            f"found {len(matches)}"
-        )
-    return matches[0].group("value")
+    return pinned_bicep_version(ROOT)
 
 
 def bicep_asset_name() -> str:
@@ -684,8 +671,8 @@ def bicep_release_asset(version: str, asset_name: str) -> tuple[str, str]:
 def install_bicep_cli(version: str) -> Path:
     """Download the pinned Bicep CLI into the worktree once and reuse it."""
     asset_name = bicep_asset_name()
-    directory = ROOT / BICEP_TOOL_DIRECTORY / version
-    executable = directory / ("bicep.exe" if asset_name.endswith(".exe") else "bicep")
+    executable = bicep_executable(ROOT, version)
+    directory = executable.parent
     if executable.is_file():
         return executable
     print_step(f"Downloading Bicep CLI v{version} ({asset_name})")
@@ -733,9 +720,7 @@ def target_build_bicep() -> None:
     except BicepCliUnavailableError as error:
         print(f"error: {error}", file=sys.stderr)
         raise SystemExit(1) from error
-    # The single-file Bicep CLI extracts its runtime under HOME by default,
-    # which a sandboxed agent shell cannot write.
-    env = {"DOTNET_BUNDLE_EXTRACT_BASE_DIR": str(bicep.parent / "extract")}
+    env = bicep_runtime_env(bicep)
     for template in ("infra/main.bicep", "infra/sli/main.bicep"):
         print_step(f"Building Bicep template {template}")
         command_output([str(bicep), "build", template, "--stdout"], env=env)

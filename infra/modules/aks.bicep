@@ -26,6 +26,18 @@ param safeguardsLevel string = 'Warn'
   'Required'
 ])
 param localDnsMode string = 'Required'
+@description('ACNS eBPF host routing mode')
+@allowed([
+  'None'
+  'BpfVeth'
+])
+param ebpfHostRoutingMode string = 'BpfVeth'
+@description('Upgrade strategy for the AKS System node pool')
+@allowed([
+  'BlueGreen'
+  'Rolling'
+])
+param systemNodeUpgradeStrategy string = 'BlueGreen'
 @description('AKS subnet id')
 param aksSubnetId string
 @description('AKS API Server subnet id')
@@ -184,6 +196,10 @@ var aksBaseSpecificProperties = {
         enabled: true
         advancedNetworkPolicies: 'L7'
       }
+      performance: {
+        // NAP nodes stay on legacy host routing (docs/workarounds.md D-21).
+        accelerationMode: ebpfHostRoutingMode
+      }
     }
   }
   agentPoolProfiles: [
@@ -206,14 +222,17 @@ var aksBaseSpecificProperties = {
       count: enableNodeAutoProvisioning ? 2 : null
       minCount: enableNodeAutoProvisioning ? null : 1
       maxCount: enableNodeAutoProvisioning ? null : 3
-      // Blue-green upgrade strategy for safer node OS auto-upgrades.
-      upgradeStrategy: 'BlueGreen'
-      upgradeSettingsBlueGreen: {
-        drainBatchSize: '50%'
-        drainTimeoutInMinutes: 30
-        batchSoakDurationInMinutes: 15
-        finalSoakDurationInMinutes: 60
-      }
+      upgradeStrategy: systemNodeUpgradeStrategy
+      ...(systemNodeUpgradeStrategy == 'BlueGreen'
+        ? {
+            upgradeSettingsBlueGreen: {
+              drainBatchSize: '50%'
+              drainTimeoutInMinutes: 30
+              batchSoakDurationInMinutes: 15
+              finalSoakDurationInMinutes: 60
+            }
+          }
+        : {})
     }
   ]
 }

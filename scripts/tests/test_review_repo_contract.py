@@ -265,6 +265,7 @@ def test_install_bicep_cli_verifies_the_published_digest(
     downloads: list[str] = []
     monkeypatch.setattr(tasks, "ROOT", tmp_path)
     monkeypatch.setattr(tasks, "bicep_asset_name", lambda: "bicep-osx-arm64")
+    monkeypatch.setattr(tasks.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(
         tasks,
         "bicep_release_asset",
@@ -277,7 +278,7 @@ def test_install_bicep_cli_verifies_the_published_digest(
         return io.BytesIO(payload)
 
     monkeypatch.setattr(tasks.urllib.request, "urlopen", urlopen)
-    directory = tmp_path / tasks.BICEP_TOOL_DIRECTORY / "1.2.3"
+    directory = tmp_path / ".tools" / "bicep" / "1.2.3"
     if published_matches:
         executable = tasks.install_bicep_cli("1.2.3")
         assert executable == directory / "bicep"

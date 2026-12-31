@@ -111,7 +111,7 @@ JSONの`command_exit_code`は既存のtask終了規則による値で、レビ�
 
 `review-repo`はfullでスキルを選び、対象リポジトリを渡し、返された確認範囲、根拠、完了状況をレビューへ組み込む。スキルの専門確認を組み立て直さない。文書本文と実装の一致など、スキルの確認範囲外の意味評価はレビュー側で行う。
 
-`inventory-repo`と`--inventory-json`は提供しない。`check-repo-health`はローカルの整合性検査だけを行い、Docker digest検査はDockerfileを読む。Kubernetesのschema検証から除外した文書は、既存のkind除外設定に基づいて報告する。Kubernetes文書の読取失敗はファイルごとの`fail`として記録し、他の検査結果と読めた文書の除外情報を保持する。専門スキル用の入力は生成しない。
+`inventory-repo`と`--inventory-json`は提供しない。`check-repo-health`はローカルの整合性検査だけを行い、Docker digest検査はDockerfileを読む。改行コード検査は、Gitのインデックスに CRLF で格納されたファイルを`fail`とする。`.gitattributes`の`text=auto`は既存の CRLF を通常の`git add`で変換しないため、該当ファイルには`git add --renormalize`を使う。Kubernetesのschema検証から除外した文書は、既存のkind除外設定に基づいて報告する。Kubernetes文書の読取失敗はファイルごとの`fail`として記録し、他の検査結果と読めた文書の除外情報を保持する。専門スキル用の入力は生成しない。
 
 未処理、対象の読取や解釈の失敗、公開根拠の取得不能、仕様判断の未完了は区別する。未読ファイルや未検証対象が残る場合は確認未完了として報告し、結果の形式検査やworkflowのcompile成功を公開仕様照合の成功とは扱わない。
 
